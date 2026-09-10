@@ -62,7 +62,7 @@ Checklist ordonnée pour implémenter la V1 telle que définie dans `cahier-des-
 - [ ] Niveau 5 : introduction Électricité
 - [ ] Définition des vagues par niveau (durée progressive ~2-3 min → ~5 min, §5.2)
 - [ ] 2-3 types d'ennemis : standard, un second type (rapide ou résistant — à trancher), mini-boss (§7)
-- [ ] Application du multiplicateur de PV selon la difficulté choisie (§4.3)
+- [x] Application du multiplicateur de PV selon la difficulté choisie (§4.3)
 
 ## Phase 7 — Audio & finitions V1
 - [ ] SFX : tir, impact, victoire, défaite (§8)
