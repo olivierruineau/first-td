@@ -58,7 +58,7 @@ Checklist ordonnée pour implémenter la V1 telle que définie dans `cahier-des-
 - [x] Niveau 1 : introduction tour simple (déjà couvert en Phase 3, à finaliser en contenu)
 - [x] Niveau 2 : introduction évolution simple
 - [x] Niveau 3 : introduction Glace
-- [ ] Niveau 4 : introduction Feu
+- [x] Niveau 4 : introduction Feu
 - [ ] Niveau 5 : introduction Électricité
 - [ ] Définition des vagues par niveau (durée progressive ~2-3 min → ~5 min, §5.2)
 - [x] 2-3 types d'ennemis : standard, un second type (rapide ou résistant — à trancher), mini-boss (§7) — tranché pour "rapide" (plus véloce, moins de PV, teinte jaune distincte)
