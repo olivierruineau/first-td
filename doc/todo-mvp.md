@@ -53,14 +53,14 @@ Checklist ordonnée pour implémenter la V1 telle que définie dans `cahier-des-
 
 **Jalon : arbre de tour complet (simple → évolution → 1 élément) fonctionnel sur un niveau. ✅ Vérifié en headless (tests isolés par élément) : Glace ralentit, Feu inflige un DoT sans double-comptage de mort, Électricité inflige des dégâts de zone dégressifs.**
 
-## Phase 6 — Contenu des 5 niveaux
+## Phase 6 — Contenu des 5 niveaux ✅
 *Objectif : construire le contenu complet de la campagne V1.*
 - [x] Niveau 1 : introduction tour simple (déjà couvert en Phase 3, à finaliser en contenu)
 - [x] Niveau 2 : introduction évolution simple
 - [x] Niveau 3 : introduction Glace
 - [x] Niveau 4 : introduction Feu
 - [x] Niveau 5 : introduction Électricité
-- [ ] Définition des vagues par niveau (durée progressive ~2-3 min → ~5 min, §5.2)
+- [x] Définition des vagues par niveau (durée progressive ~2-3 min → ~5 min, §5.2)
 - [x] 2-3 types d'ennemis : standard, un second type (rapide ou résistant — à trancher), mini-boss (§7) — tranché pour "rapide" (plus véloce, moins de PV, teinte jaune distincte)
 - [x] Application du multiplicateur de PV selon la difficulté choisie (§4.3)
 
