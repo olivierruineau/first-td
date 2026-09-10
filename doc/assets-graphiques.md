@@ -117,8 +117,61 @@ Prompt générique en attendant un thème par niveau : `wide top-down game backg
 
 Prompt carte du monde : `stylized fantasy world map illustration, top-down, flat vector style, clusters of islands or regions connected by a path, no UI elements, wide landscape format`
 
-Taille recommandée : 1280×720 (fonds de niveau), 1200×700 (carte du monde) —
-la fenêtre par défaut du projet fait 1152×648, donc ça laisse une marge.
+Taille recommandée : 1280×720 pour la plupart des fonds de niveau, 1200×700
+pour la carte du monde — la fenêtre par défaut du projet fait 1152×648, donc
+ça laisse une marge. **Exception : `level5.png` fait 1536×864** parce que la
+caméra du niveau 5 est dézoomée (`zoom = 0.85`), donc elle montre plus de
+terrain que les autres niveaux ; un fond 1280×720 y laisserait des bords
+vides. Si tu changes le zoom d'une caméra de niveau, régénère son fond à la
+bonne taille (voir la formule dans le script `tools/generate_layout_guides.py`
+— il lit la taille réelle du PNG, donc au moins l'incohérence est visible
+tout de suite si le fond est trop petit).
+
+#### Où sont le chemin et les emplacements de tours ?
+
+Le chemin (`Line2D` texturé) et les spots de pose de tours (`Sprite2D`) sont
+des objets de jeu dessinés **par-dessus** le fond — techniquement le fond
+n'a donc pas besoin de "connaître" leur position pour que le jeu tourne.
+Mais pour un rendu cohérent (le chemin qui a l'air de faire vraiment partie
+du terrain, des clairières logiques pour les tours plutôt qu'un cercle posé
+au milieu d'un rocher), il vaut mieux que l'image générée soit composée en
+connaissant le tracé réel.
+
+Donner des coordonnées chiffrées en texte à une IA d'image ne marche pas
+bien. Ce qui marche : lui donner une **image de référence de composition**.
+`tools/generate_layout_guides.py` génère cette image automatiquement à
+partir des scènes (`Curve2D` du chemin, positions des `TowerSpot`/
+`LevelNode`, position de la caméra) — donc toujours à jour si tu changes un
+tracé de niveau. Sortie dans `doc/layout_guides/` :
+`level1_guide.png` … `level5_guide.png`, `world_map_guide.png` — même
+dimensions et même cadrage que le fond correspondant, chemin en marron semi-
+transparent, points de départ/arrivée en vert/rouge, emplacements de tours
+en cercles cyan numérotés, sur fond transparent.
+
+Régénérer les guides (à refaire si tu changes un tracé de niveau) :
+
+```
+python3 tools/generate_layout_guides.py
+```
+
+Workflow suggéré avec Nano Banana :
+1. Donne-lui le guide du niveau correspondant **en entrée** (image de
+   référence), avec un prompt du type : *"Use this reference image as a
+   strict composition/layout guide — do not include its lines, dots or text
+   in the final image. Follow the brown band as the dirt path route through
+   the terrain, and keep the marked circular areas open/clear as buildable
+   ground. [gabarit de style] + [prompt du fond ci-dessus]"*
+2. Récupère le rendu, vérifie que le chemin correspond visuellement à la
+   bande marron du guide (pas besoin d'être pixel-perfect — Nano Banana ne
+   respecte jamais une image de référence au pixel près, l'objectif est que
+   la composition générale corresponde).
+3. Exporte en PNG à la taille indiquée dans le tableau ci-dessus et remplace
+   le fichier dans `assets/sprites/backgrounds/`.
+
+Ces guides ne sont **pas** des assets de jeu (ils ne sont jamais chargés par
+Godot) — ce sont des béquilles de génération, à garder dans
+`doc/layout_guides/` pour t'y retrouver, ou à jeter une fois les vrais fonds
+en place si tu préfères.
 
 ### Nœuds de la carte du monde — `assets/sprites/map_nodes/`
 

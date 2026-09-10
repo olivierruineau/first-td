@@ -10,7 +10,9 @@ Usage:
 Bundles, relative to the project root:
     assets/sprites/       (PNG files actually used by Godot)
     assets/sprites_src/    (editable SVG sources)
+    doc/layout_guides/    (path/tower-spot reference images per level)
     doc/assets-graphiques.md  (style guide + per-asset prompts)
+    tools/                (this script + generate_layout_guides.py, for reference)
 """
 import argparse
 import datetime
@@ -18,10 +20,10 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-INCLUDED_DIRS = ["assets/sprites", "assets/sprites_src"]
+INCLUDED_DIRS = ["assets/sprites", "assets/sprites_src", "doc/layout_guides", "tools"]
 INCLUDED_FILES = ["doc/assets-graphiques.md"]
 SKIP_NAMES = {".gitkeep", ".gdignore"}
-SKIP_SUFFIXES = {".import"}
+SKIP_SUFFIXES = {".import", ".pyc"}
 
 
 def collect_files() -> list[Path]:
