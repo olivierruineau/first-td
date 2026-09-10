@@ -17,6 +17,9 @@ var is_boss: bool = false
 var slow_multiplier: float = 1.0
 var slow_time_remaining: float = 0.0
 
+var dot_dps: float = 0.0
+var dot_time_remaining: float = 0.0
+
 
 func setup(p_path: Path2D, p_max_hp: float, p_speed: float, p_gold_reward: int, p_lives_cost: int = 1, p_diamond_reward: int = 0, p_is_boss: bool = false) -> void:
 	path = p_path
@@ -42,6 +45,13 @@ func _physics_process(delta: float) -> void:
 		slow_time_remaining -= delta
 		if slow_time_remaining <= 0.0:
 			slow_multiplier = 1.0
+	if dot_time_remaining > 0.0:
+		dot_time_remaining -= delta
+		take_damage(dot_dps * delta)
+		if hp <= 0.0:
+			return
+		if dot_time_remaining <= 0.0:
+			dot_dps = 0.0
 	progress += speed * slow_multiplier * delta
 	var length := path.curve.get_baked_length()
 	if progress >= length:
@@ -54,6 +64,11 @@ func _physics_process(delta: float) -> void:
 func apply_slow(multiplier: float, duration: float) -> void:
 	slow_multiplier = multiplier
 	slow_time_remaining = duration
+
+
+func apply_dot(dps: float, duration: float) -> void:
+	dot_dps = dps
+	dot_time_remaining = duration
 
 
 func take_damage(amount: float) -> void:

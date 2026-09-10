@@ -48,7 +48,7 @@ Checklist ordonnée pour implémenter la V1 telle que définie dans `cahier-des-
 - [x] Déblocage de spécialisation élémentaire via diamants (un déblocage global par élément, §6.2)
 - [x] Choix d'élément sur une tour évoluée (gratuit une fois débloqué), définitif (§6.1)
 - [x] Implémentation Glace : ralentissement à l'impact
-- [ ] Implémentation Feu : dégâts continus dans le temps (DoT)
+- [x] Implémentation Feu : dégâts continus dans le temps (DoT)
 - [ ] Implémentation Électricité : dégâts de zone
 
 **Jalon : arbre de tour complet (simple → évolution → 1 élément) fonctionnel sur un niveau.**

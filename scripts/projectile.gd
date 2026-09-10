@@ -35,3 +35,5 @@ func _impact() -> void:
 	match element:
 		"ice":
 			target.apply_slow(element_params.get("multiplier", 0.5), element_params.get("duration", 1.5))
+		"fire":
+			target.apply_dot(element_params.get("dps", 4.0), element_params.get("duration", 3.0))

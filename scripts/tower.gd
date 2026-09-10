@@ -50,6 +50,7 @@ const ELEMENT_COLORS := {
 ## Paramètres passés au projectile pour l'effet de chaque élément (§6.1).
 const ELEMENT_PARAMS := {
 	"ice": {"multiplier": 0.5, "duration": 1.5},
+	"fire": {"dps": 4.0, "duration": 3.0},
 }
 
 
