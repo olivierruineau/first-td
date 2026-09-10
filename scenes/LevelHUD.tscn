@@ -1,0 +1,171 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_gold.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_life.png" id="2"]
+
+[node name="UI" type="CanvasLayer"]
+
+[node name="HUD" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopBar" type="HBoxContainer" parent="HUD"]
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 16.0
+offset_right = 260.0
+offset_bottom = 50.0
+grow_horizontal = 2
+theme_override_constants/separation = 24
+
+[node name="IconGold" type="TextureRect" parent="HUD/TopBar"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("1")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GoldLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Or : 0"
+
+[node name="IconLife" type="TextureRect" parent="HUD/TopBar"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LivesLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Vies : 0"
+
+[node name="WaveLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Vague : 0/0"
+
+[node name="NextWaveButton" type="Button" parent="HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_top = -76.0
+offset_right = 110.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 20
+text = "Vague suivante ▶"
+
+[node name="TowerPopup" type="PopupPanel" parent="HUD"]
+size = Vector2i(320, 160)
+
+[node name="Box" type="VBoxContainer" parent="HUD/TowerPopup"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 304.0
+offset_bottom = 144.0
+theme_override_constants/separation = 12
+
+[node name="TowerMenuPopup" type="PopupPanel" parent="HUD"]
+size = Vector2i(320, 220)
+
+[node name="Box" type="VBoxContainer" parent="HUD/TowerMenuPopup"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 304.0
+offset_bottom = 204.0
+theme_override_constants/separation = 12
+
+[node name="TowerCostLabel" type="Label" parent="HUD/TowerPopup/Box"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "Poser une tour (20 or)"
+
+[node name="ConfirmButton" type="Button" parent="HUD/TowerPopup/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+text = "Confirmer"
+
+[node name="CancelButton" type="Button" parent="HUD/TowerPopup/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+text = "Annuler"
+
+[node name="EndScreen" type="Control" parent="HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="HUD/EndScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="EndLabel" type="Label" parent="HUD/EndScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.4
+anchor_right = 0.5
+anchor_bottom = 0.4
+offset_left = -160.0
+offset_right = 160.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+text = "Victoire !"
+
+[node name="RetryButton" type="Button" parent="HUD/EndScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.55
+anchor_right = 0.5
+anchor_bottom = 0.55
+offset_left = -100.0
+offset_top = 0.0
+offset_right = 100.0
+offset_bottom = 44.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Rejouer"
+
+[node name="MapButton" type="Button" parent="HUD/EndScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.65
+anchor_right = 0.5
+anchor_bottom = 0.65
+offset_left = -100.0
+offset_top = 0.0
+offset_right = 100.0
+offset_bottom = 44.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Retour à la carte"
