@@ -17,8 +17,10 @@ const TOWER_UPGRADE_DAMAGE_BONUS := 0.15
 const ELEMENT_IDS := ["ice", "fire", "electric"]
 
 ## Chaque entrée : {"count", "interval", "delay", "hp", "speed", "gold", "lives_cost",
+## "type": "standard"|"fast",
 ## "boss": {"hp", "speed", "gold", "lives_cost", "diamonds", "delay_after"}}
-## "boss" est optionnel et fait apparaître un mini-boss une fois la vague spawnée (§7).
+## "type" est optionnel (défaut "standard") ; "boss" est optionnel et fait apparaître
+## un mini-boss une fois la vague spawnée (§7).
 @export var waves: Array[Dictionary] = []
 
 @onready var enemy_path: Path2D = $Level/EnemyPath
@@ -193,7 +195,7 @@ func _spawn_enemy(wave: Dictionary) -> void:
 	var enemy: Enemy = enemy_scene.instantiate()
 	enemies_container.add_child(enemy)
 	var hp: float = wave.get("hp", 10.0) * GameState.get_difficulty_hp_multiplier()
-	enemy.setup(enemy_path, hp, wave.get("speed", 80.0), wave.get("gold", 5), wave.get("lives_cost", 1))
+	enemy.setup(enemy_path, hp, wave.get("speed", 80.0), wave.get("gold", 5), wave.get("lives_cost", 1), 0, false, wave.get("type", "standard"))
 	enemy.died.connect(_on_enemy_died)
 	enemy.reached_end.connect(_on_enemy_reached_end)
 	enemies_alive += 1

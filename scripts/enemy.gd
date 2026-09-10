@@ -13,6 +13,7 @@ var gold_reward: int = 5
 var lives_cost: int = 1
 var diamond_reward: int = 0
 var is_boss: bool = false
+var enemy_type: String = "standard"
 
 var slow_multiplier: float = 1.0
 var slow_time_remaining: float = 0.0
@@ -21,7 +22,7 @@ var dot_dps: float = 0.0
 var dot_time_remaining: float = 0.0
 
 
-func setup(p_path: Path2D, p_max_hp: float, p_speed: float, p_gold_reward: int, p_lives_cost: int = 1, p_diamond_reward: int = 0, p_is_boss: bool = false) -> void:
+func setup(p_path: Path2D, p_max_hp: float, p_speed: float, p_gold_reward: int, p_lives_cost: int = 1, p_diamond_reward: int = 0, p_is_boss: bool = false, p_enemy_type: String = "standard") -> void:
 	path = p_path
 	max_hp = p_max_hp
 	hp = p_max_hp
@@ -30,12 +31,17 @@ func setup(p_path: Path2D, p_max_hp: float, p_speed: float, p_gold_reward: int, 
 	lives_cost = p_lives_cost
 	diamond_reward = p_diamond_reward
 	is_boss = p_is_boss
+	enemy_type = p_enemy_type
 	progress = 0.0
 	global_position = path.to_global(path.curve.sample_baked(0.0))
 	if is_boss:
 		# Mini-boss visuellement distinct (§7) : plus gros et de couleur différente.
 		modulate = Color(0.6, 0.1, 0.8, 1)
 		scale = Vector2(1.8, 1.8)
+	elif enemy_type == "fast":
+		# Second type du bestiaire (§7) : plus rapide, moins résistant, teinte distincte.
+		modulate = Color(1.0, 0.85, 0.2, 1)
+		scale = Vector2(0.8, 0.8)
 
 
 func _physics_process(delta: float) -> void:
