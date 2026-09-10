@@ -47,7 +47,7 @@ waves = [{
 "count": 11,
 "interval": 1.1,
 "delay": 20.0,
-"hp": 40.0,
+"hp": 46.0,
 "speed": 82.0,
 "gold": 6,
 "lives_cost": 2
@@ -64,7 +64,7 @@ waves = [{
 "count": 14,
 "interval": 1.0,
 "delay": 20.0,
-"hp": 46.0,
+"hp": 55.0,
 "speed": 84.0,
 "gold": 7,
 "lives_cost": 2
@@ -72,7 +72,7 @@ waves = [{
 "count": 15,
 "interval": 0.95,
 "delay": 20.0,
-"hp": 52.0,
+"hp": 64.0,
 "speed": 86.0,
 "gold": 7,
 "lives_cost": 2
@@ -80,7 +80,7 @@ waves = [{
 "count": 16,
 "interval": 0.9,
 "delay": 18.0,
-"hp": 58.0,
+"hp": 74.0,
 "speed": 88.0,
 "gold": 8,
 "lives_cost": 3
