@@ -6,6 +6,7 @@ class_name Level
 @export var initial_gold: int = 100
 @export var tower_cost: int = 20
 @export var tower_evolve_cost: int = 30
+@export var tower_evolve_cost_2: int = 55
 @export var tower_damage: float = 5.0
 @export var tower_range: float = 100.0
 @export var tower_fire_rate: float = 1.0
@@ -29,9 +30,12 @@ const ELEMENT_IDS := ["ice", "fire", "electric"]
 @onready var enemies_container: Node2D = $Enemies
 @onready var projectiles_container: Node2D = $Projectiles
 
+@onready var hud: Control = $UI/HUD
+
 @onready var gold_label: Label = $UI/HUD/TopBar/GoldLabel
 @onready var lives_label: Label = $UI/HUD/TopBar/LivesLabel
 @onready var wave_label: Label = $UI/HUD/TopBar/WaveLabel
+@onready var next_wave_button: Button = $UI/HUD/NextWaveButton
 
 @onready var tower_popup: PopupPanel = $UI/HUD/TowerPopup
 @onready var tower_cost_label: Label = $UI/HUD/TowerPopup/Box/TowerCostLabel
@@ -56,6 +60,16 @@ var enemies_alive: int = 0
 var waves_finished_spawning: bool = false
 var level_ended: bool = false
 var _pending_spot: TowerSpot = null
+var _is_waiting_for_next_wave: bool = false
+var _menu_tower: Tower = null
+var _wave_gap_token: int = 0
+var debug_immortal: bool = false
+
+const DEBUG_GOLD_GRANT := 100
+const DEBUG_DIAMONDS_GRANT := 50
+const DEBUG_SPEEDS := [1.0, 2.0, 4.0]
+
+signal _wave_gap_done
 
 
 func _ready() -> void:
@@ -66,13 +80,182 @@ func _ready() -> void:
 	tower_cancel_button.pressed.connect(_on_tower_cancel)
 	retry_button.pressed.connect(_on_retry)
 	map_button.pressed.connect(_on_return_to_map)
+	next_wave_button.pressed.connect(_on_next_wave_pressed)
+	tower_menu_popup.popup_hide.connect(_on_tower_menu_closed)
 
 	for spot in tower_spots.get_children():
 		spot.tapped.connect(_on_spot_tapped)
 
 	end_screen.visible = false
+	_draw_enemy_path()
+	_build_debug_panel()
 	_update_hud()
+	_update_next_wave_button()
 	_start_waves()
+
+
+## Panneau de debug (§ debug) : accélérer/ralentir le temps, immortalité,
+## ajout d'or/diamants. Construit entièrement en code pour ne pas dupliquer
+## de nœuds dans les 5 scènes de niveau.
+func _build_debug_panel() -> void:
+	var debug_button := Button.new()
+	debug_button.text = "Debug"
+	debug_button.anchor_left = 1.0
+	debug_button.anchor_right = 1.0
+	debug_button.offset_left = -86.0
+	debug_button.offset_top = 12.0
+	debug_button.offset_right = -16.0
+	debug_button.offset_bottom = 44.0
+	debug_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	hud.add_child(debug_button)
+
+	var popup := PopupPanel.new()
+	popup.size = Vector2i(280, 280)
+	hud.add_child(popup)
+	debug_button.pressed.connect(popup.popup_centered)
+
+	var box := VBoxContainer.new()
+	box.offset_left = 16.0
+	box.offset_top = 16.0
+	box.offset_right = 264.0
+	box.offset_bottom = 264.0
+	box.add_theme_constant_override("separation", 10)
+	popup.add_child(box)
+
+	var title := Label.new()
+	title.text = "Debug"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+
+	var speed_label := Label.new()
+	speed_label.text = "Vitesse du jeu"
+	box.add_child(speed_label)
+
+	var speed_row := HBoxContainer.new()
+	speed_row.add_theme_constant_override("separation", 8)
+	box.add_child(speed_row)
+	for s in DEBUG_SPEEDS:
+		var speed_button := Button.new()
+		speed_button.text = "x%d" % int(s)
+		speed_button.custom_minimum_size = Vector2(0, 36)
+		speed_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		speed_button.pressed.connect(_on_debug_speed.bind(s))
+		speed_row.add_child(speed_button)
+
+	var immortal_button := CheckButton.new()
+	immortal_button.text = "Immortel (vies infinies)"
+	immortal_button.button_pressed = debug_immortal
+	immortal_button.toggled.connect(_on_debug_immortal_toggled)
+	box.add_child(immortal_button)
+
+	var gold_button := Button.new()
+	gold_button.text = "+%d or" % DEBUG_GOLD_GRANT
+	gold_button.custom_minimum_size = Vector2(0, 36)
+	gold_button.pressed.connect(_on_debug_add_gold)
+	box.add_child(gold_button)
+
+	var diamonds_button := Button.new()
+	diamonds_button.text = "+%d diamants" % DEBUG_DIAMONDS_GRANT
+	diamonds_button.custom_minimum_size = Vector2(0, 36)
+	diamonds_button.pressed.connect(_on_debug_add_diamonds)
+	box.add_child(diamonds_button)
+
+	var close_button := Button.new()
+	close_button.text = "Fermer"
+	close_button.custom_minimum_size = Vector2(0, 36)
+	close_button.pressed.connect(popup.hide)
+	box.add_child(close_button)
+
+
+func _on_debug_speed(speed: float) -> void:
+	Engine.time_scale = speed
+
+
+func _on_debug_immortal_toggled(enabled: bool) -> void:
+	debug_immortal = enabled
+
+
+func _on_debug_add_gold() -> void:
+	gold += DEBUG_GOLD_GRANT
+	_update_hud()
+
+
+func _on_debug_add_diamonds() -> void:
+	GameState.add_diamonds(DEBUG_DIAMONDS_GRANT)
+
+
+func _draw_enemy_path() -> void:
+	var points := enemy_path.curve.get_baked_points()
+	if points.is_empty():
+		return
+
+	var line := Line2D.new()
+	line.points = points
+	line.width = 28.0
+	line.default_color = Color(0.55, 0.42, 0.28, 0.85)
+	line.joint_mode = Line2D.LINE_JOINT_ROUND
+	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	line.end_cap_mode = Line2D.LINE_CAP_ROUND
+	line.z_index = -1
+	enemy_path.add_child(line)
+
+	_add_spawn_marker(points[0])
+	_add_goal_marker(points[points.size() - 1])
+
+
+func _circle_points(center: Vector2, radius: float, segments: int = 32) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in segments:
+		var angle := TAU * i / float(segments)
+		pts.append(center + Vector2(cos(angle), sin(angle)) * radius)
+	return pts
+
+
+## Anneau vert creux : là où les ennemis apparaissent.
+func _add_spawn_marker(local_pos: Vector2) -> void:
+	var color := Color(0.35, 0.9, 0.45, 0.95)
+	var ring := Line2D.new()
+	var pts := _circle_points(local_pos, 18.0)
+	pts.append(pts[0])
+	ring.points = pts
+	ring.width = 4.0
+	ring.default_color = color
+	ring.z_index = -1
+	enemy_path.add_child(ring)
+	_add_marker_label(local_pos, "Départ", color)
+
+
+## Disque rouge plein : là où les ennemis arrivent et coûtent des vies.
+func _add_goal_marker(local_pos: Vector2) -> void:
+	var color := Color(0.95, 0.3, 0.25, 0.95)
+	var disc := Polygon2D.new()
+	disc.polygon = _circle_points(local_pos, 14.0)
+	disc.color = Color(color.r, color.g, color.b, 0.35)
+	disc.z_index = -1
+	enemy_path.add_child(disc)
+
+	var ring := Line2D.new()
+	var pts := _circle_points(local_pos, 18.0)
+	pts.append(pts[0])
+	ring.points = pts
+	ring.width = 4.0
+	ring.default_color = color
+	ring.z_index = -1
+	enemy_path.add_child(ring)
+	_add_marker_label(local_pos, "Arrivée", color)
+
+
+func _add_marker_label(local_pos: Vector2, text: String, color: Color) -> void:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_font_size_override("font_size", 16)
+	label.position = local_pos + Vector2(-40, -46)
+	label.size = Vector2(80, 20)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.z_index = -1
+	enemy_path.add_child(label)
 
 
 func _update_hud() -> void:
@@ -87,7 +270,10 @@ func _on_spot_tapped(spot: TowerSpot) -> void:
 	if level_ended:
 		return
 	if spot.built:
+		_menu_tower = spot.tower
+		_menu_tower.set_range_visible(true)
 		_open_tower_menu(spot.tower)
+		tower_menu_popup.popup_centered()
 		return
 	_pending_spot = spot
 	tower_cost_label.text = "Poser une tour (%d or)" % tower_cost
@@ -104,11 +290,12 @@ func _open_tower_menu(tower: Tower) -> void:
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tower_menu_box.add_child(status)
 
-	if not tower.evolved:
+	if tower.can_evolve():
+		var cost := _evolve_cost_for(tower.evolution_level)
 		var evolve_button := Button.new()
-		evolve_button.text = "Évoluer (%d or)" % tower_evolve_cost
+		evolve_button.text = "Évoluer (%d or)" % cost
 		evolve_button.custom_minimum_size = Vector2(0, 40)
-		evolve_button.disabled = gold < tower_evolve_cost
+		evolve_button.disabled = gold < cost
 		evolve_button.pressed.connect(_on_evolve_tower.bind(tower))
 		tower_menu_box.add_child(evolve_button)
 	elif tower.element == "":
@@ -143,13 +330,26 @@ func _on_choose_element(tower: Tower, element_id: String) -> void:
 	tower_menu_popup.popup_centered()
 
 
+func _evolve_cost_for(evolution_level: int) -> int:
+	return tower_evolve_cost if evolution_level == 0 else tower_evolve_cost_2
+
+
 func _on_evolve_tower(tower: Tower) -> void:
-	if tower.evolved or gold < tower_evolve_cost:
+	if not tower.can_evolve():
 		return
-	gold -= tower_evolve_cost
+	var cost := _evolve_cost_for(tower.evolution_level)
+	if gold < cost:
+		return
+	gold -= cost
 	tower.evolve()
 	_update_hud()
 	_open_tower_menu(tower)
+
+
+func _on_tower_menu_closed() -> void:
+	if is_instance_valid(_menu_tower):
+		_menu_tower.set_range_visible(false)
+	_menu_tower = null
 
 
 func _on_tower_cancel() -> void:
@@ -172,6 +372,14 @@ func _on_tower_confirm() -> void:
 	_pending_spot.mark_built(tower)
 	_pending_spot = null
 	_update_hud()
+	_flash_tower_range(tower)
+
+
+func _flash_tower_range(tower: Tower) -> void:
+	tower.set_range_visible(true)
+	await get_tree().create_timer(2.0).timeout
+	if is_instance_valid(tower) and tower != _menu_tower:
+		tower.set_range_visible(false)
 
 
 func _start_waves() -> void:
@@ -179,7 +387,7 @@ func _start_waves() -> void:
 		current_wave_index = i
 		_update_hud()
 		var wave: Dictionary = waves[i]
-		await get_tree().create_timer(wave.get("delay", 1.0)).timeout
+		await _wait_or_skip(wave.get("delay", 1.0))
 		for _n in range(wave.get("count", 1)):
 			_spawn_enemy(wave)
 			await get_tree().create_timer(wave.get("interval", 1.0)).timeout
@@ -188,7 +396,40 @@ func _start_waves() -> void:
 			await get_tree().create_timer(boss.get("delay_after", 1.0)).timeout
 			_spawn_boss(boss)
 	waves_finished_spawning = true
+	_update_next_wave_button()
 	_check_victory()
+
+
+## Attend `delay` secondes, ou moins si le joueur clique sur "Vague suivante"
+## alors que le plateau est vide (§ bouton vague suivante).
+## `_wave_gap_token` évite qu'un minuteur d'une attente déjà sautée ne vienne
+## résoudre par erreur l'attente suivante (elles partagent le même signal).
+func _wait_or_skip(delay: float) -> void:
+	_wave_gap_token += 1
+	var token := _wave_gap_token
+	_is_waiting_for_next_wave = true
+	_update_next_wave_button()
+	var timer := get_tree().create_timer(delay)
+	timer.timeout.connect(_on_wave_gap_timeout.bind(token))
+	await _wave_gap_done
+	_is_waiting_for_next_wave = false
+	_update_next_wave_button()
+
+
+func _on_wave_gap_timeout(token: int) -> void:
+	if token == _wave_gap_token:
+		_wave_gap_done.emit()
+
+
+func _on_next_wave_pressed() -> void:
+	if not _is_waiting_for_next_wave or enemies_alive > 0:
+		return
+	_wave_gap_token += 1
+	_wave_gap_done.emit()
+
+
+func _update_next_wave_button() -> void:
+	next_wave_button.visible = _is_waiting_for_next_wave and enemies_alive <= 0 and not level_ended
 
 
 func _spawn_enemy(wave: Dictionary) -> void:
@@ -219,6 +460,7 @@ func _on_enemy_died(enemy: Enemy) -> void:
 	if enemy.diamond_reward > 0:
 		GameState.add_diamonds(enemy.diamond_reward)
 	_update_hud()
+	_update_next_wave_button()
 	_check_victory()
 
 
@@ -226,8 +468,10 @@ func _on_enemy_reached_end(enemy: Enemy) -> void:
 	if level_ended:
 		return
 	enemies_alive -= 1
-	lives -= enemy.lives_cost
+	if not debug_immortal:
+		lives -= enemy.lives_cost
 	_update_hud()
+	_update_next_wave_button()
 	if lives <= 0:
 		_end_level(false)
 	else:
@@ -243,6 +487,7 @@ func _check_victory() -> void:
 
 func _end_level(victory: bool) -> void:
 	level_ended = true
+	_update_next_wave_button()
 	if victory:
 		end_label.text = "Victoire !"
 		GameState.complete_level(level_id)
@@ -258,4 +503,5 @@ func _on_retry() -> void:
 
 
 func _on_return_to_map() -> void:
+	Engine.time_scale = 1.0
 	get_tree().change_scene_to_file("res://scenes/WorldMap.tscn")

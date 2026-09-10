@@ -9,6 +9,10 @@ Godot est installé via flatpak (`org.godotengine.Godot`). Deux façons de l'ouv
 - `./open_editor.sh` depuis ce dossier
 - ou dans Godot : "Import", puis sélectionner `project.godot` dans ce dossier
 
+## Bonnes pratiques
+
+- Les commits se font sur la branche `dev` (pas directement sur `main`/`master`).
+
 ## Structure
 
 - `scenes/` — les scènes `.tscn`

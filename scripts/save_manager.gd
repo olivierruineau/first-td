@@ -31,7 +31,22 @@ func load_slot(slot: int) -> Dictionary:
 	var parsed = JSON.parse_string(text)
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return {}
-	return parsed
+	return _normalize_ints(parsed)
+
+
+## JSON.parse_string() renvoie tous les nombres en float (ex: 1 -> 1.0), ce qui
+## casse les comparaisons `in` sur completed_levels (1 in [1.0] est faux).
+## On reconvertit ici les champs qui doivent rester des int.
+func _normalize_ints(data: Dictionary) -> Dictionary:
+	var completed: Array = data.get("completed_levels", [])
+	data["completed_levels"] = completed.map(func(id): return int(id))
+	var upgrades: Dictionary = data.get("tower_upgrades", {})
+	for key in upgrades.keys():
+		upgrades[key] = int(upgrades[key])
+	data["tower_upgrades"] = upgrades
+	if data.has("diamonds"):
+		data["diamonds"] = int(data["diamonds"])
+	return data
 
 
 func save_slot(slot: int, data: Dictionary) -> void:
