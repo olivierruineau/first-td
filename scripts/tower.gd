@@ -47,6 +47,11 @@ const ELEMENT_COLORS := {
 	"electric": Color(1.0, 0.9, 0.2, 1),
 }
 
+## Paramètres passés au projectile pour l'effet de chaque élément (§6.1).
+const ELEMENT_PARAMS := {
+	"ice": {"multiplier": 0.5, "duration": 1.5},
+}
+
 
 func set_element(p_element: String) -> void:
 	if not evolved or element != "":
@@ -118,4 +123,4 @@ func _fire(target: Enemy) -> void:
 	var proj: Projectile = projectile_scene.instantiate()
 	projectile_parent.add_child(proj)
 	proj.global_position = global_position
-	proj.setup(target, projectile_speed, damage)
+	proj.setup(target, projectile_speed, damage, element, ELEMENT_PARAMS.get(element, {}))
