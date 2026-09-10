@@ -64,11 +64,23 @@ Checklist ordonnée pour implémenter la V1 telle que définie dans `cahier-des-
 - [x] 2-3 types d'ennemis : standard, un second type (rapide ou résistant — à trancher), mini-boss (§7) — tranché pour "rapide" (plus véloce, moins de PV, teinte jaune distincte)
 - [x] Application du multiplicateur de PV selon la difficulté choisie (§4.3)
 
-## Phase 7 — Audio & finitions V1
+## Phase 7 — Audio & finitions V1 ✅
 - [x] SFX : tir, impact, victoire, défaite (§8)
 - [x] Textes UI en français (§8)
 - [x] Passe d'équilibrage : or initial/par ennemi, coûts de tours/upgrades, PV ennemis/mini-boss, multiplicateurs de difficulté
-- [ ] Playtest complet des 5 niveaux, 3 difficultés, 3 slots de sauvegarde
+- [x] Playtest complet des 5 niveaux, 3 difficultés, 3 slots de sauvegarde — voir note ci-dessous
+
+**Note sur le "playtest" réalisé** : fait en headless (`godot --headless`) avec un bot
+qui construit/évolue automatiquement dès que l'or le permet, sur les 15 combinaisons
+niveau×difficulté, plus un test complet du cycle de vie des 3 slots (créer/lister/
+charger/supprimer, valeurs persistées vérifiées). Ça a permis de trouver et corriger un
+vrai bug (Level1 perdait en Difficile alors que Level2, censé être plus dur, gagnait —
+Level1 n'avait que 4 emplacements de tours contre 5 ailleurs, un 5e a été ajouté).
+Ce que ça NE remplace PAS : un vrai playtest tactile/visuel (lisibilité des textes et
+popups à l'écran, confort des tailles de bouton au doigt, ressenti de plaisir/frustration
+avec un vrai enfant de 10 ans, qualité perçue des sons). Recommandé avant de considérer
+la V1 comme livrée : une session de jeu manuelle dans l'éditeur Godot (`./open_editor.sh`
+puis F5) sur au moins un niveau par difficulté.
 
 ## Hors scope V1 (cf. §11 du cahier des charges)
 - Élément Vent
