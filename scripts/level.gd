@@ -10,7 +10,9 @@ class_name Level
 @export var tower_fire_rate: float = 1.0
 @export var projectile_speed: float = 300.0
 
-## Chaque entrée : {"count", "interval", "delay", "hp", "speed", "gold", "lives_cost"}
+## Chaque entrée : {"count", "interval", "delay", "hp", "speed", "gold", "lives_cost",
+## "boss": {"hp", "speed", "gold", "lives_cost", "diamonds", "delay_after"}}
+## "boss" est optionnel et fait apparaître un mini-boss une fois la vague spawnée (§7).
 @export var waves: Array[Dictionary] = []
 
 @onready var enemy_path: Path2D = $Level/EnemyPath
@@ -108,6 +110,10 @@ func _start_waves() -> void:
 		for _n in range(wave.get("count", 1)):
 			_spawn_enemy(wave)
 			await get_tree().create_timer(wave.get("interval", 1.0)).timeout
+		if wave.has("boss"):
+			var boss: Dictionary = wave["boss"]
+			await get_tree().create_timer(boss.get("delay_after", 1.0)).timeout
+			_spawn_boss(boss)
 	waves_finished_spawning = true
 	_check_victory()
 
@@ -122,11 +128,23 @@ func _spawn_enemy(wave: Dictionary) -> void:
 	enemies_alive += 1
 
 
+func _spawn_boss(boss: Dictionary) -> void:
+	var enemy: Enemy = enemy_scene.instantiate()
+	enemies_container.add_child(enemy)
+	var hp: float = boss.get("hp", 80.0) * GameState.get_difficulty_hp_multiplier()
+	enemy.setup(enemy_path, hp, boss.get("speed", 60.0), boss.get("gold", 10), boss.get("lives_cost", 2), boss.get("diamonds", 10), true)
+	enemy.died.connect(_on_enemy_died)
+	enemy.reached_end.connect(_on_enemy_reached_end)
+	enemies_alive += 1
+
+
 func _on_enemy_died(enemy: Enemy) -> void:
 	if level_ended:
 		return
 	enemies_alive -= 1
 	gold += enemy.gold_reward
+	if enemy.diamond_reward > 0:
+		GameState.add_diamonds(enemy.diamond_reward)
 	_update_hud()
 	_check_victory()
 

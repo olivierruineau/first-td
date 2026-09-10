@@ -33,7 +33,15 @@ waves = [{
 "hp": 16.0,
 "speed": 75.0,
 "gold": 5,
-"lives_cost": 1
+"lives_cost": 1,
+"boss": {
+"hp": 90.0,
+"speed": 55.0,
+"gold": 15,
+"lives_cost": 2,
+"diamonds": 10,
+"delay_after": 1.5
+}
 }, {
 "count": 10,
 "interval": 0.9,

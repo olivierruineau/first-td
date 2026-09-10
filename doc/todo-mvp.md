@@ -37,7 +37,7 @@ Checklist ordonnée pour implémenter la V1 telle que définie dans `cahier-des-
 
 ## Phase 4 — Diamants & méta-progression
 *Objectif : le mini-boss rapporte des diamants, dépensables entre les niveaux.*
-- [ ] Ennemi mini-boss : PV élevés, apparition 1-2 fois par niveau, donne des diamants à la mort (§7)
+- [x] Ennemi mini-boss : PV élevés, apparition 1-2 fois par niveau, donne des diamants à la mort (§7)
 - [ ] Écran/panneau d'amélioration des tours (accessible depuis la carte du monde) : dépenser des diamants en améliorations permanentes par type de tour (§5.4, §6.2)
 - [ ] Diamants et achats persistés dans la sauvegarde du slot
 
