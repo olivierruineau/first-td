@@ -5,35 +5,35 @@ Checklist ordonnée pour implémenter la V1 telle que définie dans `cahier-des-
 ## Phase 0 — Fait ✅
 - [x] Projet Godot 4.7 initialisé, structure de dossiers, scènes placeholder (`Enemy`, `Tower`, `Projectile`), `Main.tscn` avec chemin d'exemple.
 
-## Phase 1 — Architecture & sauvegarde
+## Phase 1 — Architecture & sauvegarde ✅
 *Objectif : pouvoir créer/charger une partie dans l'un des 3 slots.*
-- [ ] Autoload `SaveManager` : lecture/écriture d'un fichier de sauvegarde par slot (`user://save_1.json`, etc.)
-- [ ] Structure de données de sauvegarde : niveaux complétés, diamants, upgrades de tours (par type), déblocages d'éléments, difficulté courante (cf. §9)
-- [ ] Autoload `GameState` : slot actif, accès en mémoire aux données du slot chargé
-- [ ] Écran menu (§4.1) : liste des 3 slots (vide / en cours), création / suppression / chargement d'un slot
-- [ ] Sélection de la difficulté à la création d'un slot (§4.3)
+- [x] Autoload `SaveManager` : lecture/écriture d'un fichier de sauvegarde par slot (`user://save_1.json`, etc.)
+- [x] Structure de données de sauvegarde : niveaux complétés, diamants, upgrades de tours (par type), déblocages d'éléments, difficulté courante (cf. §9)
+- [x] Autoload `GameState` : slot actif, accès en mémoire aux données du slot chargé
+- [x] Écran menu (§4.1) : liste des 3 slots (vide / en cours), création / suppression / chargement d'un slot
+- [x] Sélection de la difficulté à la création d'un slot (§4.3)
 
-## Phase 2 — Carte du monde
+## Phase 2 — Carte du monde ✅
 *Objectif : naviguer entre les 5 niveaux et changer la difficulté.*
-- [ ] Scène `WorldMap.tscn` : chemin reliant 5 nœuds de niveau (§4.4)
-- [ ] Déverrouillage progressif des nœuds selon `niveaux complétés`
-- [ ] Sélecteur de difficulté accessible depuis la carte (modifiable à tout moment, §4.3)
-- [ ] Entrée dans un niveau → charge la scène de niveau correspondante avec la difficulté courante
+- [x] Scène `WorldMap.tscn` : chemin reliant 5 nœuds de niveau (§4.4)
+- [x] Déverrouillage progressif des nœuds selon `niveaux complétés`
+- [x] Sélecteur de difficulté accessible depuis la carte (modifiable à tout moment, §4.3)
+- [x] Entrée dans un niveau → charge la scène de niveau correspondante avec la difficulté courante
 
-## Phase 3 — Boucle de niveau minimale (tour simple uniquement)
+## Phase 3 — Boucle de niveau minimale (tour simple uniquement) ✅
 *Objectif : un niveau jouable du début à la fin avec une seule tour, sans évolution ni élément.*
-- [ ] Ennemi : déplacement le long de la courbe (`Curve2D.sample_baked`), PV, vitesse (§5.1)
-- [ ] Vagues : spawner à vagues chronométrées, définies par niveau
-- [ ] Emplacements de tours prédéfinis (`Marker2D`) par niveau (§5.3)
-- [ ] Pose de tour : tap emplacement → popup choix → tap confirmer → décrément de l'or (§5.3, §5.4)
-- [ ] Tour simple : détection de portée, ciblage (ennemi le plus avancé), tir de projectile à cadence fixe
-- [ ] Projectile : déplacement vers la cible, dégâts à l'impact
-- [ ] Vies partagées : PV du joueur, décrément quand un ennemi atteint la fin du chemin (§5.1)
-- [ ] Or : montant initial + gain par ennemi tué, affiché en UI
-- [ ] Condition de victoire : toutes les vagues repoussées → retour carte, niveau marqué complété
-- [ ] Condition de défaite : PV à 0 → retour carte, retry libre immédiat (§5.1)
+- [x] Ennemi : déplacement le long de la courbe (`Curve2D.sample_baked`), PV, vitesse (§5.1)
+- [x] Vagues : spawner à vagues chronométrées, définies par niveau
+- [x] Emplacements de tours prédéfinis (`Marker2D`) par niveau (§5.3) — implémenté via `TowerSpot.tscn` (`Area2D` cliquable/tactile) plutôt qu'un simple `Marker2D`, pour porter aussi la détection du tap
+- [x] Pose de tour : tap emplacement → popup choix → tap confirmer → décrément de l'or (§5.3, §5.4)
+- [x] Tour simple : détection de portée, ciblage (ennemi le plus avancé), tir de projectile à cadence fixe
+- [x] Projectile : déplacement vers la cible, dégâts à l'impact
+- [x] Vies partagées : PV du joueur, décrément quand un ennemi atteint la fin du chemin (§5.1)
+- [x] Or : montant initial + gain par ennemi tué, affiché en UI
+- [x] Condition de victoire : toutes les vagues repoussées → retour carte, niveau marqué complété
+- [x] Condition de défaite : PV à 0 → retour carte, retry libre immédiat (§5.1)
 
-**Jalon : niveau 1 entièrement jouable (pose de tours simples, vagues, victoire/défaite).**
+**Jalon : niveau 1 entièrement jouable (pose de tours simples, vagues, victoire/défaite). ✅ Vérifié en headless (`godot --headless --fixed-fps 60`) : défaite si aucune tour posée, victoire avec tours posées, or/vies mis à jour, `GameState.complete_level` appelé.**
 
 ## Phase 4 — Diamants & méta-progression
 *Objectif : le mini-boss rapporte des diamants, dépensables entre les niveaux.*

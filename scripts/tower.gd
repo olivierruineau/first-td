@@ -1,1 +1,65 @@
 extends Node2D
+class_name Tower
+
+var damage: float = 5.0
+var fire_rate: float = 1.0
+var projectile_speed: float = 300.0
+var projectile_parent: Node2D
+
+var _enemies_in_range: Array = []
+var _cooldown: float = 0.0
+
+var projectile_scene: PackedScene = preload("res://scenes/Projectile.tscn")
+
+@onready var range_area: Area2D = $Range
+
+
+func _ready() -> void:
+	range_area.area_entered.connect(_on_area_entered)
+	range_area.area_exited.connect(_on_area_exited)
+
+
+func setup(p_damage: float, p_range: float, p_fire_rate: float, p_projectile_speed: float, p_projectile_parent: Node2D) -> void:
+	damage = p_damage
+	fire_rate = p_fire_rate
+	projectile_speed = p_projectile_speed
+	projectile_parent = p_projectile_parent
+	var shape := range_area.get_node("CollisionShape2D") as CollisionShape2D
+	if shape.shape is CircleShape2D:
+		(shape.shape as CircleShape2D).radius = p_range
+
+
+func _on_area_entered(area: Area2D) -> void:
+	if area is Enemy:
+		_enemies_in_range.append(area)
+
+
+func _on_area_exited(area: Area2D) -> void:
+	_enemies_in_range.erase(area)
+
+
+func _physics_process(delta: float) -> void:
+	_enemies_in_range = _enemies_in_range.filter(func(e): return is_instance_valid(e))
+	_cooldown -= delta
+	if _cooldown <= 0.0:
+		var target := _pick_target()
+		if target:
+			_fire(target)
+			_cooldown = 1.0 / fire_rate
+
+
+func _pick_target() -> Enemy:
+	var best: Enemy = null
+	var best_progress := -1.0
+	for e in _enemies_in_range:
+		if e.progress > best_progress:
+			best_progress = e.progress
+			best = e
+	return best
+
+
+func _fire(target: Enemy) -> void:
+	var proj: Projectile = projectile_scene.instantiate()
+	projectile_parent.add_child(proj)
+	proj.global_position = global_position
+	proj.setup(target, projectile_speed, damage)
