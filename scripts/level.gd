@@ -10,6 +10,9 @@ class_name Level
 @export var tower_fire_rate: float = 1.0
 @export var projectile_speed: float = 300.0
 
+## Bonus de dégâts par niveau d'amélioration permanente (achetée en diamants, §6.2).
+const TOWER_UPGRADE_DAMAGE_BONUS := 0.15
+
 ## Chaque entrée : {"count", "interval", "delay", "hp", "speed", "gold", "lives_cost",
 ## "boss": {"hp", "speed", "gold", "lives_cost", "diamonds", "delay_after"}}
 ## "boss" est optionnel et fait apparaître un mini-boss une fois la vague spawnée (§7).
@@ -95,7 +98,9 @@ func _on_tower_confirm() -> void:
 	var tower: Tower = tower_scene.instantiate()
 	towers_container.add_child(tower)
 	tower.global_position = _pending_spot.global_position
-	tower.setup(tower_damage, tower_range, tower_fire_rate, projectile_speed, projectiles_container)
+	var upgrade_level: int = GameState.get_tower_upgrade_level("simple")
+	var effective_damage: float = tower_damage * (1.0 + TOWER_UPGRADE_DAMAGE_BONUS * upgrade_level)
+	tower.setup(effective_damage, tower_range, tower_fire_rate, projectile_speed, projectiles_container)
 	_pending_spot.mark_built()
 	_pending_spot = null
 	_update_hud()

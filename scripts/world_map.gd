@@ -19,10 +19,12 @@ const LEVEL_SCENES := {
 @onready var level_nodes_container: Node2D = $LevelNodes
 @onready var difficulty_box: HBoxContainer = $UI/HUD/DifficultyBar
 @onready var menu_button: Button = $UI/HUD/MenuButton
+@onready var upgrades_button: Button = $UI/HUD/UpgradesButton
 
 
 func _ready() -> void:
 	menu_button.pressed.connect(_on_menu_pressed)
+	upgrades_button.pressed.connect(_on_upgrades_pressed)
 	for node in level_nodes_container.get_children():
 		node.tapped.connect(_on_level_tapped)
 	_build_difficulty_buttons()
@@ -67,3 +69,7 @@ func _on_level_tapped(level_id: int) -> void:
 
 func _on_menu_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
+
+
+func _on_upgrades_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/TowerUpgrades.tscn")
