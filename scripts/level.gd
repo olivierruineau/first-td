@@ -246,8 +246,10 @@ func _end_level(victory: bool) -> void:
 	if victory:
 		end_label.text = "Victoire !"
 		GameState.complete_level(level_id)
+		Sfx.play("victory")
 	else:
 		end_label.text = "Défaite..."
+		Sfx.play("defeat")
 	end_screen.visible = true
 
 

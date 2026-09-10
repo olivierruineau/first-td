@@ -126,3 +126,4 @@ func _fire(target: Enemy) -> void:
 	projectile_parent.add_child(proj)
 	proj.global_position = global_position
 	proj.setup(target, projectile_speed, damage, element, ELEMENT_PARAMS.get(element, {}))
+	Sfx.play("shoot")

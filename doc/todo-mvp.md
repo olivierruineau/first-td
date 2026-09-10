@@ -65,7 +65,7 @@ Checklist ordonnée pour implémenter la V1 telle que définie dans `cahier-des-
 - [x] Application du multiplicateur de PV selon la difficulté choisie (§4.3)
 
 ## Phase 7 — Audio & finitions V1
-- [ ] SFX : tir, impact, victoire, défaite (§8)
+- [x] SFX : tir, impact, victoire, défaite (§8)
 - [ ] Textes UI en français (§8)
 - [ ] Passe d'équilibrage : or initial/par ennemi, coûts de tours/upgrades, PV ennemis/mini-boss, multiplicateurs de difficulté
 - [ ] Playtest complet des 5 niveaux, 3 difficultés, 3 slots de sauvegarde

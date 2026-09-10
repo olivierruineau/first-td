@@ -32,6 +32,7 @@ func _physics_process(delta: float) -> void:
 
 func _impact() -> void:
 	target.take_damage(damage)
+	Sfx.play("impact")
 	match element:
 		"ice":
 			target.apply_slow(element_params.get("multiplier", 0.5), element_params.get("duration", 1.5))
