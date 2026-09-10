@@ -43,7 +43,7 @@ Checklist ordonnée pour implémenter la V1 telle que définie dans `cahier-des-
 
 ## Phase 5 — Évolution simple & spécialisation élémentaire
 *Objectif : une tour posée peut évoluer, puis se spécialiser.*
-- [ ] Menu d'amélioration sur une tour posée (tap tour → popup, §5.3)
+- [x] Menu d'amélioration sur une tour posée (tap tour → popup, §5.3)
 - [ ] Évolution simple : paliers de stats (dégâts/portée/cadence), achetée en or dans le niveau (§6.2)
 - [ ] Déblocage de spécialisation élémentaire via diamants (un déblocage global par élément, §6.2)
 - [ ] Choix d'élément sur une tour évoluée (gratuit une fois débloqué), définitif (§6.1)

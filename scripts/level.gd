@@ -33,6 +33,9 @@ const TOWER_UPGRADE_DAMAGE_BONUS := 0.15
 @onready var tower_confirm_button: Button = $UI/HUD/TowerPopup/Box/ConfirmButton
 @onready var tower_cancel_button: Button = $UI/HUD/TowerPopup/Box/CancelButton
 
+@onready var tower_menu_popup: PopupPanel = $UI/HUD/TowerMenuPopup
+@onready var tower_menu_box: VBoxContainer = $UI/HUD/TowerMenuPopup/Box
+
 @onready var end_screen: Control = $UI/HUD/EndScreen
 @onready var end_label: Label = $UI/HUD/EndScreen/EndLabel
 @onready var retry_button: Button = $UI/HUD/EndScreen/RetryButton
@@ -78,10 +81,31 @@ func _update_hud() -> void:
 func _on_spot_tapped(spot: TowerSpot) -> void:
 	if level_ended:
 		return
+	if spot.built:
+		_open_tower_menu(spot.tower)
+		return
 	_pending_spot = spot
 	tower_cost_label.text = "Poser une tour (%d or)" % tower_cost
 	tower_confirm_button.disabled = gold < tower_cost
 	tower_popup.popup_centered()
+
+
+func _open_tower_menu(tower: Tower) -> void:
+	for child in tower_menu_box.get_children():
+		child.queue_free()
+
+	var status := Label.new()
+	status.text = tower.get_status_text()
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tower_menu_box.add_child(status)
+
+	var close_button := Button.new()
+	close_button.text = "Fermer"
+	close_button.custom_minimum_size = Vector2(0, 40)
+	close_button.pressed.connect(tower_menu_popup.hide)
+	tower_menu_box.add_child(close_button)
+
+	tower_menu_popup.popup_centered()
 
 
 func _on_tower_cancel() -> void:
@@ -101,7 +125,7 @@ func _on_tower_confirm() -> void:
 	var upgrade_level: int = GameState.get_tower_upgrade_level("simple")
 	var effective_damage: float = tower_damage * (1.0 + TOWER_UPGRADE_DAMAGE_BONUS * upgrade_level)
 	tower.setup(effective_damage, tower_range, tower_fire_rate, projectile_speed, projectiles_container)
-	_pending_spot.mark_built()
+	_pending_spot.mark_built(tower)
 	_pending_spot = null
 	_update_hud()
 

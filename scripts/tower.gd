@@ -2,9 +2,12 @@ extends Node2D
 class_name Tower
 
 var damage: float = 5.0
+var range_radius: float = 100.0
 var fire_rate: float = 1.0
 var projectile_speed: float = 300.0
 var projectile_parent: Node2D
+var evolved: bool = false
+var element: String = ""
 
 var _enemies_in_range: Array = []
 var _cooldown: float = 0.0
@@ -24,9 +27,34 @@ func setup(p_damage: float, p_range: float, p_fire_rate: float, p_projectile_spe
 	fire_rate = p_fire_rate
 	projectile_speed = p_projectile_speed
 	projectile_parent = p_projectile_parent
+	_set_range(p_range)
+
+
+func _set_range(p_range: float) -> void:
+	range_radius = p_range
 	var shape := range_area.get_node("CollisionShape2D") as CollisionShape2D
 	if shape.shape is CircleShape2D:
 		(shape.shape as CircleShape2D).radius = p_range
+
+
+func get_status_text() -> String:
+	if not evolved:
+		return "Tour simple"
+	if element == "":
+		return "Tour évoluée"
+	return "Tour évoluée — %s" % _element_label(element)
+
+
+static func _element_label(id: String) -> String:
+	match id:
+		"ice":
+			return "Glace"
+		"fire":
+			return "Feu"
+		"electric":
+			return "Électricité"
+		_:
+			return id
 
 
 func _on_area_entered(area: Area2D) -> void:
