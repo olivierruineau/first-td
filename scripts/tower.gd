@@ -9,6 +9,10 @@ var projectile_parent: Node2D
 var evolved: bool = false
 var element: String = ""
 
+const EVOLVE_DAMAGE_MULT := 1.5
+const EVOLVE_RANGE_MULT := 1.2
+const EVOLVE_FIRE_RATE_MULT := 1.3
+
 var _enemies_in_range: Array = []
 var _cooldown: float = 0.0
 
@@ -35,6 +39,16 @@ func _set_range(p_range: float) -> void:
 	var shape := range_area.get_node("CollisionShape2D") as CollisionShape2D
 	if shape.shape is CircleShape2D:
 		(shape.shape as CircleShape2D).radius = p_range
+
+
+func evolve() -> void:
+	if evolved:
+		return
+	evolved = true
+	damage *= EVOLVE_DAMAGE_MULT
+	fire_rate *= EVOLVE_FIRE_RATE_MULT
+	_set_range(range_radius * EVOLVE_RANGE_MULT)
+	scale = Vector2(1.25, 1.25)
 
 
 func get_status_text() -> String:

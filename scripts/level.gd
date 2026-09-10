@@ -5,6 +5,7 @@ class_name Level
 @export var initial_lives: int = 20
 @export var initial_gold: int = 100
 @export var tower_cost: int = 20
+@export var tower_evolve_cost: int = 30
 @export var tower_damage: float = 5.0
 @export var tower_range: float = 100.0
 @export var tower_fire_rate: float = 1.0
@@ -99,6 +100,14 @@ func _open_tower_menu(tower: Tower) -> void:
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tower_menu_box.add_child(status)
 
+	if not tower.evolved:
+		var evolve_button := Button.new()
+		evolve_button.text = "Évoluer (%d or)" % tower_evolve_cost
+		evolve_button.custom_minimum_size = Vector2(0, 40)
+		evolve_button.disabled = gold < tower_evolve_cost
+		evolve_button.pressed.connect(_on_evolve_tower.bind(tower))
+		tower_menu_box.add_child(evolve_button)
+
 	var close_button := Button.new()
 	close_button.text = "Fermer"
 	close_button.custom_minimum_size = Vector2(0, 40)
@@ -106,6 +115,15 @@ func _open_tower_menu(tower: Tower) -> void:
 	tower_menu_box.add_child(close_button)
 
 	tower_menu_popup.popup_centered()
+
+
+func _on_evolve_tower(tower: Tower) -> void:
+	if tower.evolved or gold < tower_evolve_cost:
+		return
+	gold -= tower_evolve_cost
+	tower.evolve()
+	_update_hud()
+	_open_tower_menu(tower)
 
 
 func _on_tower_cancel() -> void:
