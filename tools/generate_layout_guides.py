@@ -49,6 +49,13 @@ def parse_camera(text: str) -> tuple[float, float]:
     return (float(m.group(1)), float(m.group(2)))
 
 
+def parse_background_size(text: str) -> tuple[int, int]:
+    """Levels tile a small ground texture over an explicit region_rect — read
+    that rect's size instead of a background image's pixel size."""
+    m = re.search(r'region_rect = Rect2\([^,]+,\s*[^,]+,\s*([^,]+),\s*([^)]+)\)', text)
+    return (int(float(m.group(1))), int(float(m.group(2))))
+
+
 def parse_level_scene(text: str) -> dict:
     curve_raw = re.search(r'"points":\s*PackedVector2Array\(([^)]*)\)', text).group(1)
     triples = _vec_pairs(curve_raw)
@@ -120,10 +127,9 @@ def main() -> None:
 
     for n in range(1, 6):
         scene_path = ROOT / "scenes" / f"Level{n}.tscn"
-        bg_path = ROOT / "assets/sprites/backgrounds" / f"level{n}.png"
         text = scene_path.read_text()
         layout = parse_level_scene(text)
-        size = Image.open(bg_path).size
+        size = parse_background_size(text)
         img = draw_guide(layout, size, f"Level {n} — layout guide", "Spot")
         out = OUT_DIR / f"level{n}_guide.png"
         img.save(out)

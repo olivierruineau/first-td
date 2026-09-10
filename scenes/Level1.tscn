@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/TowerSpot.tscn" id="2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/level1.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/ground_tile.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_gold.png" id="4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_life.png" id="5"]
 
@@ -67,6 +67,9 @@ waves = [{
 z_index = -10
 position = Vector2(350, 150)
 texture = ExtResource("3")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 1280, 720)
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(350, 150)

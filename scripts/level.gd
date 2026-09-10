@@ -25,6 +25,7 @@ const ELEMENT_IDS := ["ice", "fire", "electric"]
 @export var waves: Array[Dictionary] = []
 
 @onready var enemy_path: Path2D = $Level/EnemyPath
+@onready var background_sprite: Sprite2D = $Background
 @onready var tower_spots: Node2D = $TowerSpots
 @onready var towers_container: Node2D = $Towers
 @onready var enemies_container: Node2D = $Enemies
@@ -53,6 +54,29 @@ const ELEMENT_IDS := ["ice", "fire", "electric"]
 var enemy_scene: PackedScene = preload("res://scenes/Enemy.tscn")
 var tower_scene: PackedScene = preload("res://scenes/Tower.tscn")
 const PATH_TILE_TEXTURE: Texture2D = preload("res://assets/sprites/path/path_tile.png")
+
+## Décors procéduraux (§ décor de niveau) : piochés au hasard (seed = level_id,
+## donc stable d'une partie à l'autre) en évitant le chemin et les spots de
+## tours. Les arbres sont volontairement plus fréquents que les ruines.
+const DECOR_TEXTURES: Array[Texture2D] = [
+	preload("res://assets/sprites/decor/tree_a.png"),
+	preload("res://assets/sprites/decor/tree_b.png"),
+	preload("res://assets/sprites/decor/tree_c.png"),
+	preload("res://assets/sprites/decor/tree_a.png"),
+	preload("res://assets/sprites/decor/tree_b.png"),
+	preload("res://assets/sprites/decor/tree_c.png"),
+	preload("res://assets/sprites/decor/rock_a.png"),
+	preload("res://assets/sprites/decor/rock_b.png"),
+	preload("res://assets/sprites/decor/rock_c.png"),
+	preload("res://assets/sprites/decor/ruin_a.png"),
+	preload("res://assets/sprites/decor/ruin_b.png"),
+]
+const DECOR_ATTEMPTS := 60
+const DECOR_MAX_COUNT := 20
+const DECOR_PATH_CLEARANCE := 40.0
+const DECOR_SPOT_CLEARANCE := 46.0
+const DECOR_MIN_SPACING := 50.0
+const DECOR_SCALE_RANGE := Vector2(0.28, 0.42)
 
 var gold: int = 0
 var lives: int = 0
@@ -89,6 +113,7 @@ func _ready() -> void:
 
 	end_screen.visible = false
 	_draw_enemy_path()
+	_scatter_decor()
 	_build_debug_panel()
 	_update_hud()
 	_update_next_wave_button()
@@ -259,6 +284,72 @@ func _add_marker_label(local_pos: Vector2, text: String, color: Color) -> void:
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.z_index = -1
 	enemy_path.add_child(label)
+
+
+## Parsème des décors (arbres/rochers/ruines) sur le fond, en évitant le
+## chemin et les spots de tours — seed = level_id pour un placement stable
+## d'une partie à l'autre plutôt qu'aléatoire à chaque lancement.
+func _scatter_decor() -> void:
+	var path_points := enemy_path.curve.get_baked_points()
+	if path_points.is_empty():
+		return
+
+	var spot_positions: Array[Vector2] = []
+	for spot in tower_spots.get_children():
+		spot_positions.append(spot.position)
+
+	var area_size: Vector2 = background_sprite.region_rect.size
+	var area_center: Vector2 = background_sprite.position
+	var half := area_size * 0.5
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = level_id
+
+	var decor_container := Node2D.new()
+	decor_container.name = "Decor"
+	decor_container.z_index = -5
+	add_child(decor_container)
+
+	var placed: Array[Vector2] = []
+	for _i in DECOR_ATTEMPTS:
+		if placed.size() >= DECOR_MAX_COUNT:
+			break
+		var candidate := area_center + Vector2(
+			rng.randf_range(-half.x, half.x),
+			rng.randf_range(-half.y, half.y)
+		)
+		if _distance_to_polyline(candidate, path_points) < DECOR_PATH_CLEARANCE:
+			continue
+		if spot_positions.any(func(p): return candidate.distance_to(p) < DECOR_SPOT_CLEARANCE):
+			continue
+		if placed.any(func(p): return candidate.distance_to(p) < DECOR_MIN_SPACING):
+			continue
+
+		var sprite := Sprite2D.new()
+		sprite.texture = DECOR_TEXTURES[rng.randi_range(0, DECOR_TEXTURES.size() - 1)]
+		var scale_factor: float = rng.randf_range(DECOR_SCALE_RANGE.x, DECOR_SCALE_RANGE.y)
+		sprite.scale = Vector2(scale_factor, scale_factor)
+		sprite.flip_h = rng.randf() < 0.5
+		sprite.position = candidate
+		decor_container.add_child(sprite)
+		placed.append(candidate)
+
+
+func _distance_to_polyline(point: Vector2, points: PackedVector2Array) -> float:
+	var best := INF
+	for i in points.size() - 1:
+		var d := _distance_to_segment(point, points[i], points[i + 1])
+		best = minf(best, d)
+	return best
+
+
+func _distance_to_segment(point: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var len_sq := ab.length_squared()
+	if len_sq == 0.0:
+		return point.distance_to(a)
+	var t: float = clamp((point - a).dot(ab) / len_sq, 0.0, 1.0)
+	return point.distance_to(a + ab * t)
 
 
 func _update_hud() -> void:

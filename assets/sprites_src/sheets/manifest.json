@@ -1,0 +1,43 @@
+{
+  "trees_sheet": {
+    "sheet": "assets/sprites_src/sheets/trees_sheet.png",
+    "cell_size": [
+      160,
+      160
+    ],
+    "columns": 3,
+    "cells": [
+      "tree_a",
+      "tree_b",
+      "tree_c"
+    ],
+    "out_dir": "assets/sprites/decor"
+  },
+  "rocks_sheet": {
+    "sheet": "assets/sprites_src/sheets/rocks_sheet.png",
+    "cell_size": [
+      160,
+      160
+    ],
+    "columns": 3,
+    "cells": [
+      "rock_a",
+      "rock_b",
+      "rock_c"
+    ],
+    "out_dir": "assets/sprites/decor"
+  },
+  "ruins_sheet": {
+    "sheet": "assets/sprites_src/sheets/ruins_sheet.png",
+    "cell_size": [
+      160,
+      160
+    ],
+    "columns": 2,
+    "cells": [
+      "ruin_a",
+      "ruin_b"
+    ],
+    "out_dir": "assets/sprites/decor"
+  }
+}

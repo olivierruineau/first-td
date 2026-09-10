@@ -13,3 +13,4 @@ data_*/
 
 # Exported asset packages (see tools/export_assets_package.py)
 /dist/
+__pycache__/

@@ -51,9 +51,41 @@ canal alpha transparent).
 ## Ambiance par niveau
 
 Pas encore définie — à remplir quand on choisira un thème par niveau (forêt,
-désert, neige, volcan, ruines...). Pour l'instant les 5 fonds
-(`backgrounds/level1..5.png`) sont un simple placeholder "prairie" avec une
-teinte différente par niveau, juste pour les distinguer visuellement.
+désert, neige, volcan, ruines...). Le terrain de niveau est maintenant un
+fond neutre partagé (`ground_tile.png`) + des décors placés par le code
+(voir plus bas) : pour distinguer un niveau visuellement, on joue sur le
+mélange de décors (plus de ruines pour un niveau "ancien", plus de rochers
+pour un niveau "montagne"...) plutôt que sur un fond peint différent par
+niveau.
+
+## Planches (sheets) — technique de génération
+
+Certaines familles d'assets homogènes (plusieurs variantes d'un même type
+d'objet) sont générées comme **une seule image contenant toutes les
+variantes côte à côte**, puis découpées. Demander "3 variantes de X, même
+style, dans une seule image" à un générateur donne des variantes bien plus
+cohérentes entre elles que 3 prompts séparés. C'est utilisé pour les décors
+(arbres/rochers/ruines) ci-dessous ; les tours n'en ont pas eu besoin (déjà
+cohérentes, générées dans un seul passage de script partageant les mêmes
+constantes de style).
+
+Deux scripts, à utiliser dans l'ordre :
+
+- `tools/generate_decor_sheets.py` — génère les planches placeholder
+  (`assets/sprites_src/sheets/<famille>_sheet.svg` + `.png`) et le fichier
+  `assets/sprites_src/sheets/manifest.json` qui décrit comment chaque
+  planche est découpée (taille de cellule, nombre de colonnes, noms des
+  fichiers de sortie).
+- `tools/import_sheet.py` — lit `manifest.json` et découpe chaque planche en
+  fichiers individuels dans `assets/sprites/decor/`, ceux réellement chargés
+  par Godot.
+
+Pour remplacer une planche par un vrai rendu IA : régénère-la avec Nano
+Banana en gardant **la même disposition en grille** que le placeholder
+(même nombre de cellules, même ordre), écrase le fichier `*_sheet.png` au
+même endroit, puis relance `python3 tools/import_sheet.py`. Si tu changes le
+nombre de variantes ou la disposition, mets à jour `manifest.json` en
+conséquence (ou passe `--only <nom>` pour ne redécouper qu'une planche).
 
 ## Inventaire des assets
 
@@ -106,43 +138,94 @@ Prompt : `seamless tileable dirt path texture, brown earthy tones (#8C6B47), sma
 
 Prompt : `circular ground marker/placement indicator, dashed ring, green color (#4DD971), semi-transparent center`
 
-### Fonds de niveau — `assets/sprites/backgrounds/`
+### Terrain de niveau — fond neutre + décors
+
+Le fond peint par niveau a été retiré : `Level1.tscn` … `Level5.tscn`
+tuilent maintenant un **fond neutre unique** (`ground_tile.png`), et des
+**décors séparés** (arbres/rochers/ruines) sont placés par le code
+par-dessus, en évitant explicitement le chemin et les spots de tours. Deux
+avantages : moins d'images à produire/entretenir, et plus aucun risque
+qu'un décor peint se retrouve visuellement sous une tour ou en travers du
+chemin.
+
+#### Fond neutre — `assets/sprites/backgrounds/ground_tile.png`
+
+| Fichier | Utilisé par | Notes |
+|---|---|---|
+| `ground_tile.png` | `Level1.tscn` … `Level5.tscn` (nœud `Background`, `Sprite2D` avec `region_enabled`/`region_rect` + `texture_repeat` pour le tuilage) | 256×256, doit rester "seamless" comme `path_tile.png` |
+
+Prompt : `seamless tileable grass ground texture, green tones, subtle patch variation, seen from directly above, flat vector style`
+
+La taille de la zone tuilée (`region_rect`) est définie par niveau dans
+chaque `.tscn` — 1280×720 pour la plupart, **1536×864 pour le niveau 5**
+parce que sa caméra est dézoomée (`zoom = 0.85`) et montre donc plus de
+terrain. Si tu changes le zoom d'une caméra de niveau, ajuste `region_rect`
+en conséquence (`tools/generate_layout_guides.py` lit cette valeur
+directement dans le `.tscn`, donc les guides restent cohérents
+automatiquement).
+
+#### Décors — `assets/sprites/decor/`
+
+| Fichier | Notes |
+|---|---|
+| `tree_a.png` | Arbre rond (feuillu) |
+| `tree_b.png` | Arbre conique (pin) |
+| `tree_c.png` | Arbre mort/sec (sans feuillage) |
+| `rock_a.png` | Rocher isolé |
+| `rock_b.png` | Paire de rochers |
+| `rock_c.png` | Amas de 3 rochers |
+| `ruin_a.png` | Colonne brisée |
+| `ruin_b.png` | Pan de mur en ruine |
+
+Générés en planches (voir section "Planches" ci-dessus) : `trees_sheet`,
+`rocks_sheet`, `ruins_sheet`. Placés par `level.gd::_scatter_decor()` — piochés
+au hasard dans un pool où les arbres sont deux fois plus fréquents que les
+rochers/ruines, `seed = level_id` donc le placement est stable d'une partie
+à l'autre plutôt que différent à chaque lancement. Constantes de tuning en
+haut de `level.gd` (`DECOR_ATTEMPTS`, `DECOR_MAX_COUNT`,
+`DECOR_PATH_CLEARANCE`, `DECOR_SPOT_CLEARANCE`, `DECOR_MIN_SPACING`,
+`DECOR_SCALE_RANGE`).
+
+Prompts :
+- **tree_a** (feuillu) : `simple round deciduous tree, green rounded canopy, brown trunk`
+- **tree_b** (pin) : `simple conical pine tree, layered dark green triangular canopy, brown trunk`
+- **tree_c** (mort) : `simple bare dead tree, no leaves, brown/grey trunk and branches`
+- **rock_a** : `single rounded boulder, grey stone, top-down view`
+- **rock_b** : `pair of overlapping grey boulders, top-down view`
+- **rock_c** : `small cluster of three grey rocks, top-down view`
+- **ruin_a** : `broken stone pillar fragment, weathered beige stone, jagged broken top edge`
+- **ruin_b** : `ruined stone wall fragment, weathered beige stone, jagged broken top edge, small crack or hole`
+
+#### Fond de la carte du monde — `assets/sprites/backgrounds/world_map.png`
+
+Non concerné par le changement ci-dessus : c'est un écran à part (pas un
+niveau jouable), il garde un fond peint unique.
 
 | Fichier | Utilisé par |
 |---|---|
-| `level1.png` … `level5.png` | `Level1.tscn` … `Level5.tscn` (nœud `Background`, `Sprite2D` placé derrière tout, à la position de la caméra) |
 | `world_map.png` | `WorldMap.tscn` (nœud `Background`) |
 
-Prompt générique en attendant un thème par niveau : `wide top-down game background, grass field terrain, seen from directly above, subtle texture variation, no characters or objects, flat vector style`
+Prompt : `stylized fantasy world map illustration, top-down, flat vector style, clusters of islands or regions connected by a path, no UI elements, wide landscape format`
 
-Prompt carte du monde : `stylized fantasy world map illustration, top-down, flat vector style, clusters of islands or regions connected by a path, no UI elements, wide landscape format`
-
-Taille recommandée : 1280×720 pour la plupart des fonds de niveau, 1200×700
-pour la carte du monde — la fenêtre par défaut du projet fait 1152×648, donc
-ça laisse une marge. **Exception : `level5.png` fait 1536×864** parce que la
-caméra du niveau 5 est dézoomée (`zoom = 0.85`), donc elle montre plus de
-terrain que les autres niveaux ; un fond 1280×720 y laisserait des bords
-vides. Si tu changes le zoom d'une caméra de niveau, régénère son fond à la
-bonne taille (voir la formule dans le script `tools/generate_layout_guides.py`
-— il lit la taille réelle du PNG, donc au moins l'incohérence est visible
-tout de suite si le fond est trop petit).
+Taille recommandée : 1200×700 (la fenêtre par défaut du projet fait
+1152×648, donc ça laisse une marge).
 
 #### Où sont le chemin et les emplacements de tours ?
 
 Le chemin (`Line2D` texturé) et les spots de pose de tours (`Sprite2D`) sont
-des objets de jeu dessinés **par-dessus** le fond — techniquement le fond
-n'a donc pas besoin de "connaître" leur position pour que le jeu tourne.
-Mais pour un rendu cohérent (le chemin qui a l'air de faire vraiment partie
-du terrain, des clairières logiques pour les tours plutôt qu'un cercle posé
-au milieu d'un rocher), il vaut mieux que l'image générée soit composée en
-connaissant le tracé réel.
+des objets de jeu dessinés **par-dessus** le terrain — le fond n'a donc pas
+besoin de "connaître" leur position pour que le jeu tourne, et pour les
+niveaux, l'évitement est de toute façon garanti par le code
+(`_scatter_decor()`). Ça reste utile pour un fond **peint** composé en
+connaissant le tracé réel — typiquement la carte du monde, ou un niveau que
+tu voudrais repasser en fond bespoke plutôt qu'en terrain neutre + décors.
 
 Donner des coordonnées chiffrées en texte à une IA d'image ne marche pas
 bien. Ce qui marche : lui donner une **image de référence de composition**.
 `tools/generate_layout_guides.py` génère cette image automatiquement à
 partir des scènes (`Curve2D` du chemin, positions des `TowerSpot`/
-`LevelNode`, position de la caméra) — donc toujours à jour si tu changes un
-tracé de niveau. Sortie dans `doc/layout_guides/` :
+`LevelNode`, position de la caméra, taille de la zone de niveau) — donc
+toujours à jour si tu changes un tracé. Sortie dans `doc/layout_guides/` :
 `level1_guide.png` … `level5_guide.png`, `world_map_guide.png` — même
 dimensions et même cadrage que le fond correspondant, chemin en marron semi-
 transparent, points de départ/arrivée en vert/rouge, emplacements de tours
@@ -165,8 +248,8 @@ Workflow suggéré avec Nano Banana :
    bande marron du guide (pas besoin d'être pixel-perfect — Nano Banana ne
    respecte jamais une image de référence au pixel près, l'objectif est que
    la composition générale corresponde).
-3. Exporte en PNG à la taille indiquée dans le tableau ci-dessus et remplace
-   le fichier dans `assets/sprites/backgrounds/`.
+3. Exporte en PNG à la taille indiquée et remplace le fichier dans
+   `assets/sprites/backgrounds/`.
 
 Ces guides ne sont **pas** des assets de jeu (ils ne sont jamais chargés par
 Godot) — ce sont des béquilles de génération, à garder dans
