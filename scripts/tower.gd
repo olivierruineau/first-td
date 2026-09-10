@@ -51,6 +51,7 @@ const ELEMENT_COLORS := {
 const ELEMENT_PARAMS := {
 	"ice": {"multiplier": 0.5, "duration": 1.5},
 	"fire": {"dps": 4.0, "duration": 3.0},
+	"electric": {"radius": 70.0, "splash_ratio": 0.5},
 }
 
 

@@ -41,7 +41,7 @@ Checklist ordonnée pour implémenter la V1 telle que définie dans `cahier-des-
 - [x] Écran/panneau d'amélioration des tours (accessible depuis la carte du monde) : dépenser des diamants en améliorations permanentes par type de tour (§5.4, §6.2)
 - [x] Diamants et achats persistés dans la sauvegarde du slot
 
-## Phase 5 — Évolution simple & spécialisation élémentaire
+## Phase 5 — Évolution simple & spécialisation élémentaire ✅
 *Objectif : une tour posée peut évoluer, puis se spécialiser.*
 - [x] Menu d'amélioration sur une tour posée (tap tour → popup, §5.3)
 - [x] Évolution simple : paliers de stats (dégâts/portée/cadence), achetée en or dans le niveau (§6.2)
@@ -49,9 +49,9 @@ Checklist ordonnée pour implémenter la V1 telle que définie dans `cahier-des-
 - [x] Choix d'élément sur une tour évoluée (gratuit une fois débloqué), définitif (§6.1)
 - [x] Implémentation Glace : ralentissement à l'impact
 - [x] Implémentation Feu : dégâts continus dans le temps (DoT)
-- [ ] Implémentation Électricité : dégâts de zone
+- [x] Implémentation Électricité : dégâts de zone
 
-**Jalon : arbre de tour complet (simple → évolution → 1 élément) fonctionnel sur un niveau.**
+**Jalon : arbre de tour complet (simple → évolution → 1 élément) fonctionnel sur un niveau. ✅ Vérifié en headless (tests isolés par élément) : Glace ralentit, Feu inflige un DoT sans double-comptage de mort, Électricité inflige des dégâts de zone dégressifs.**
 
 ## Phase 6 — Contenu des 5 niveaux
 *Objectif : construire le contenu complet de la campagne V1.*

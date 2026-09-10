@@ -37,3 +37,16 @@ func _impact() -> void:
 			target.apply_slow(element_params.get("multiplier", 0.5), element_params.get("duration", 1.5))
 		"fire":
 			target.apply_dot(element_params.get("dps", 4.0), element_params.get("duration", 3.0))
+		"electric":
+			_apply_splash(element_params.get("radius", 70.0), element_params.get("splash_ratio", 0.5))
+
+
+func _apply_splash(radius: float, splash_ratio: float) -> void:
+	var container := target.get_parent()
+	if container == null:
+		return
+	for other in container.get_children():
+		if other == target or not (other is Enemy) or not is_instance_valid(other):
+			continue
+		if other.global_position.distance_to(target.global_position) <= radius:
+			other.take_damage(damage * splash_ratio)
