@@ -39,5 +39,81 @@
       "ruin_b"
     ],
     "out_dir": "assets/sprites/decor"
+  },
+  "towers_sheet": {
+    "sheet": "assets/sprites_src/sheets/towers_sheet.png",
+    "cell_size": [
+      128,
+      128
+    ],
+    "columns": 3,
+    "cells": [
+      "tower_lvl0",
+      "tower_lvl1",
+      "tower_lvl2",
+      "tower_ice",
+      "tower_fire",
+      "tower_electric"
+    ],
+    "out_dir": "assets/sprites/towers"
+  },
+  "icons_sheet": {
+    "sheet": "assets/sprites_src/sheets/icons_sheet.png",
+    "cell_size": [
+      128,
+      128
+    ],
+    "columns": 3,
+    "cells": [
+      "icon_gold",
+      "icon_life",
+      "icon_diamond"
+    ],
+    "out_dir": "assets/sprites/ui"
+  },
+  "buttons_sheet": {
+    "sheet": "assets/sprites_src/sheets/buttons_sheet.png",
+    "cell_size": [
+      200,
+      72
+    ],
+    "columns": 3,
+    "cells": [
+      "button_normal",
+      "button_hover",
+      "button_pressed"
+    ],
+    "out_dir": "assets/sprites/ui"
+  },
+  "map_nodes_sheet": {
+    "sheet": "assets/sprites_src/sheets/map_nodes_sheet.png",
+    "cell_size": [
+      192,
+      192
+    ],
+    "columns": 3,
+    "cells": [
+      "locked",
+      "available",
+      "done"
+    ],
+    "out_dir": "assets/sprites/map_nodes"
+  },
+  "enemies_sheet": {
+    "sheet": "assets/sprites_src/sheets/enemies_sheet.png",
+    "cell_size": [
+      128,
+      128
+    ],
+    "columns": 3,
+    "cells": [
+      "enemy_a",
+      "enemy_b",
+      "enemy_c",
+      "enemy_d",
+      "enemy_e",
+      "enemy_f"
+    ],
+    "out_dir": "assets/sprites/enemies"
   }
 }

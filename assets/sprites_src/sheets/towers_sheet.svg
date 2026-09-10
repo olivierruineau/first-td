@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="256" viewBox="0 0 384 256">
+<rect x="24" y="24" width="80" height="80" rx="7.199999999999999" fill="#1A4DE6" stroke="#1A1A22" stroke-width="4"/>
+<circle cx="64" cy="64" r="18.0" fill="#FFFFFF" stroke="#1A1A22" stroke-width="2.8"/>
+<rect x="146" y="18" width="92" height="92" rx="8.28" fill="#408CF2" stroke="#1A1A22" stroke-width="4"/>
+<circle cx="192" cy="64" r="20.7" fill="#FFFFFF" stroke="#1A1A22" stroke-width="2.8"/>
+<polygon points="192,1.8999999999999986 254.1,64 192,126.1 129.9,64" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0.9"/>
+<rect x="268" y="12" width="104" height="104" rx="9.36" fill="#D9DEF2" stroke="#1A1A22" stroke-width="4"/>
+<circle cx="320" cy="64" r="23.400000000000002" fill="#FFFFFF" stroke="#1A1A22" stroke-width="2.8"/>
+<polygon points="320,-6.200000000000003 390.2,64 320,134.2 249.8,64" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0.9"/>
+<circle cx="320" cy="64" r="88.39999999999999" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0.9"/>
+<circle cx="64" cy="192" r="67.60000000000001" fill="#66CCFF" opacity="0.22"/>
+<rect x="12" y="140" width="104" height="104" rx="9.36" fill="#66CCFF" stroke="#1A1A22" stroke-width="4"/>
+<circle cx="64" cy="192" r="23.400000000000002" fill="#FFFFFF" stroke="#1A1A22" stroke-width="2.8"/>
+<polygon points="64,121.8 134.2,192 64,262.2 -6.200000000000003,192" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0.9"/>
+<circle cx="64" cy="192" r="88.39999999999999" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0.9"/>
+<circle cx="192" cy="192" r="67.60000000000001" fill="#FF6626" opacity="0.22"/>
+<rect x="140" y="140" width="104" height="104" rx="9.36" fill="#FF6626" stroke="#1A1A22" stroke-width="4"/>
+<circle cx="192" cy="192" r="23.400000000000002" fill="#FFFFFF" stroke="#1A1A22" stroke-width="2.8"/>
+<polygon points="192,121.8 262.2,192 192,262.2 121.8,192" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0.9"/>
+<circle cx="192" cy="192" r="88.39999999999999" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0.9"/>
+<circle cx="320" cy="192" r="67.60000000000001" fill="#FFE633" opacity="0.22"/>
+<rect x="268" y="140" width="104" height="104" rx="9.36" fill="#FFE633" stroke="#1A1A22" stroke-width="4"/>
+<circle cx="320" cy="192" r="23.400000000000002" fill="#FFFFFF" stroke="#1A1A22" stroke-width="2.8"/>
+<polygon points="320,121.8 390.2,192 320,262.2 249.8,192" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0.9"/>
+<circle cx="320" cy="192" r="88.39999999999999" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0.9"/>
+</svg>

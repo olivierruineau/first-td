@@ -23,8 +23,21 @@ var dot_time_remaining: float = 0.0
 
 const HEALTH_BAR_WIDTH := 20.0
 
+## 6 clones du même gabarit (§ décor/mob) — silhouette identique pour l'instant,
+## à redessiner individuellement plus tard ; piochée au hasard par ennemi pour
+## varier un peu le visuel de la vague sans toucher au gameplay.
+const ENEMY_TEXTURES: Array[Texture2D] = [
+	preload("res://assets/sprites/enemies/enemy_a.png"),
+	preload("res://assets/sprites/enemies/enemy_b.png"),
+	preload("res://assets/sprites/enemies/enemy_c.png"),
+	preload("res://assets/sprites/enemies/enemy_d.png"),
+	preload("res://assets/sprites/enemies/enemy_e.png"),
+	preload("res://assets/sprites/enemies/enemy_f.png"),
+]
+
 @onready var health_bar: Node2D = $HealthBar
 @onready var health_bar_fill: ColorRect = $HealthBar/Fill
+@onready var body: Sprite2D = $Body
 
 
 func setup(p_path: Path2D, p_max_hp: float, p_speed: float, p_gold_reward: int, p_lives_cost: int = 1, p_diamond_reward: int = 0, p_is_boss: bool = false, p_enemy_type: String = "standard") -> void:
@@ -39,6 +52,7 @@ func setup(p_path: Path2D, p_max_hp: float, p_speed: float, p_gold_reward: int, 
 	enemy_type = p_enemy_type
 	progress = 0.0
 	global_position = path.to_global(path.curve.sample_baked(0.0))
+	body.texture = ENEMY_TEXTURES[randi() % ENEMY_TEXTURES.size()]
 	health_bar.visible = false
 	health_bar_fill.offset_right = health_bar_fill.offset_left + HEALTH_BAR_WIDTH
 	if is_boss:

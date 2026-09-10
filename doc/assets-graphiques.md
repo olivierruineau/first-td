@@ -61,24 +61,32 @@ niveau.
 ## Planches (sheets) — technique de génération
 
 Certaines familles d'assets homogènes (plusieurs variantes d'un même type
-d'objet) sont générées comme **une seule image contenant toutes les
-variantes côte à côte**, puis découpées. Demander "3 variantes de X, même
-style, dans une seule image" à un générateur donne des variantes bien plus
-cohérentes entre elles que 3 prompts séparés. C'est utilisé pour les décors
-(arbres/rochers/ruines) ci-dessous ; les tours n'en ont pas eu besoin (déjà
-cohérentes, générées dans un seul passage de script partageant les mêmes
-constantes de style).
+d'objet, ou un set d'éléments qui doivent partager un même langage visuel)
+sont générées comme **une seule image contenant toutes les variantes côte à
+côte**, puis découpées. Demander "N variantes de X, même style, dans une
+seule image" à un générateur donne des variantes bien plus cohérentes entre
+elles que N prompts séparés.
+
+Familles actuellement en planche : `trees`, `rocks`, `ruins` (décors),
+`towers` (les 6 tours), `icons` (or/vie/diamant), `buttons` (normal/hover/
+pressed), `map_nodes` (verrouillé/disponible/terminé), `enemies` (6 clones
+du mob, cf. section Ennemis). Une planche n'est **pas** utile pour un asset
+seul sans variantes (`path_tile`, `ground_tile`, `tower_spot`,
+`world_map`...) — pas de famille, pas de bénéfice à grouper.
 
 Deux scripts, à utiliser dans l'ordre :
 
-- `tools/generate_decor_sheets.py` — génère les planches placeholder
+- `tools/generate_asset_sheets.py` — génère les planches placeholder
   (`assets/sprites_src/sheets/<famille>_sheet.svg` + `.png`) et le fichier
   `assets/sprites_src/sheets/manifest.json` qui décrit comment chaque
-  planche est découpée (taille de cellule, nombre de colonnes, noms des
-  fichiers de sortie).
+  planche est découpée (taille de cellule, nombre de colonnes, dossier et
+  noms des fichiers de sortie — chaque famille peut sortir dans un dossier
+  différent, ex. `towers` → `assets/sprites/towers/`, `icons`/`buttons` →
+  `assets/sprites/ui/`).
 - `tools/import_sheet.py` — lit `manifest.json` et découpe chaque planche en
-  fichiers individuels dans `assets/sprites/decor/`, ceux réellement chargés
-  par Godot.
+  fichiers individuels, ceux réellement chargés par Godot (générique : il
+  marche sur n'importe quelle planche listée dans le manifest, y compris une
+  que tu régénères à la main).
 
 Pour remplacer une planche par un vrai rendu IA : régénère-la avec Nano
 Banana en gardant **la même disposition en grille** que le placeholder
@@ -100,6 +108,8 @@ conséquence (ou passe `--only <nom>` pour ne redécouper qu'une planche).
 | `tower_fire.png` | `tower.gd` (élément "fire") | Silhouette niveau 2 + halo feu |
 | `tower_electric.png` | `tower.gd` (élément "electric") | Silhouette niveau 2 + halo électrique |
 
+Généré via la planche `towers_sheet` (voir section "Planches").
+
 Prompts (à coller après le gabarit de style) :
 
 - **tower_lvl0** : `simple square turret base, dark blue metallic body (#1A4DE6), small round barrel on top`
@@ -111,16 +121,27 @@ Prompts (à coller après le gabarit de style) :
 
 ### Ennemis — `assets/sprites/enemies/`
 
-| Fichier | Utilisé par | Notes |
-|---|---|---|
-| `enemy_standard.png` | `Enemy.tscn` | Sprite unique ; les variantes "rapide" et "boss" sont obtenues par teinte (`modulate`) + échelle dans `enemy.gd::setup()`, pas par un fichier séparé |
+| Fichier | Notes |
+|---|---|
+| `enemy_a.png` … `enemy_f.png` | 6 clones du même gabarit (silhouette identique, juste la teinte change) |
 
-Prompt : `small round creature, solid red color (#CC1A1A), simple blob or beetle silhouette, slight dark outline`
+Générés via la planche `enemies_sheet` (voir section "Planches") — 6
+variantes plutôt qu'une seule pour que chaque type d'ennemi puisse
+éventuellement recevoir son propre dessin plus tard, sans changer le
+mécanisme de sélection. `enemy.gd::setup()` pioche une texture au hasard
+dans `ENEMY_TEXTURES` à chaque spawn (`randi()`, pas de seed — un ennemi n'a
+pas besoin d'être stable d'une partie à l'autre comme un décor). Les
+teintes "rapide"/"boss" (`modulate` + échelle) s'appliquent par-dessus,
+quelle que soit la variante piochée.
 
-Si tu préfères des silhouettes vraiment distinctes par type plutôt qu'une
-teinte, on peut générer `enemy_fast.png` / `enemy_boss.png` séparément et
-brancher un choix de texture par `enemy_type`/`is_boss` dans `enemy.gd` —
-pas fait pour l'instant pour rester simple.
+Prompt (à décliner ×6, une variante par case de la planche — couleur ou
+détail différent à chaque fois une fois que tu remplaces le placeholder) :
+`small round creature, simple blob or beetle silhouette, slight dark outline
+— [couleur/texture distinctive par variante]`
+
+Pour l'instant les 6 sont de simples clones recolorés (le point de départ
+de la planche) : la vraie différenciation graphique (silhouette, texture,
+détails) reste à faire quand tu les régénéreras via Nano Banana.
 
 ### Chemin — `assets/sprites/path/`
 
@@ -264,6 +285,8 @@ en place si tu préfères.
 | `available.png` | `level_node.gd` — niveau disponible |
 | `done.png` | `level_node.gd` — niveau terminé |
 
+Généré via la planche `map_nodes_sheet` (voir section "Planches").
+
 Prompts :
 - **locked** : `small round map marker/pin, grey color (#666666), padlock icon inside`
 - **available** : `small round map marker/pin, green color (#33B24D), simple play/star icon inside`
@@ -277,6 +300,8 @@ Prompts :
 | `icon_life.png` | HUD des 5 niveaux (`TopBar/IconLife`) |
 | `icon_diamond.png` | Généré mais **pas encore branché** — `TowerUpgrades.tscn` affiche les diamants en texte seul pour l'instant |
 
+Générés via la planche `icons_sheet` (voir section "Planches").
+
 Prompts :
 - **icon_gold** : `simple flat icon of a gold coin, yellow-gold color, thick outline`
 - **icon_life** : `simple flat icon of a heart, red color, thick outline`
@@ -288,13 +313,14 @@ Prompts :
 |---|---|
 | `button_normal.png` / `button_hover.png` / `button_pressed.png` | `resources/ui_theme.tres`, thème global appliqué à tous les `Button` du projet (`project.godot` → `[gui] theme/custom`) |
 
-Format 9-slice : 200×72px, coins arrondis, marges d'étirement 18px sur
-chaque bord (`texture_margin_*` dans `resources/ui_theme.tres`). Si tu
-régénères ces images, garde une géométrie de coin similaire (rayon ~16px)
-pour que l'étirement 9-slice reste propre — une IA généraliste ne produit pas
-nativement une image "9-slice-ready", donc un post-traitement manuel (ou un
-export depuis un éditeur vectoriel) est probablement nécessaire ici plutôt
-qu'un prompt direct.
+Généré via la planche `buttons_sheet` (cellule 200×72, 3 colonnes — voir
+section "Planches"). Format 9-slice : coins arrondis, marges d'étirement
+18px sur chaque bord (`texture_margin_*` dans `resources/ui_theme.tres`). Si
+tu régénères cette planche via Nano Banana, garde une géométrie de coin
+similaire (rayon ~16px) pour que l'étirement 9-slice reste propre — une IA
+généraliste ne produit pas nativement une image "9-slice-ready" même en
+planche, donc un post-traitement manuel (ou un export depuis un éditeur
+vectoriel) est probablement nécessaire ici plutôt qu'un prompt direct.
 
 ## Détourage et redimensionnement
 
