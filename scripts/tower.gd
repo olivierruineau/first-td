@@ -29,11 +29,13 @@ var _show_range: bool = false
 var projectile_scene: PackedScene = preload("res://scenes/Projectile.tscn")
 
 @onready var range_area: Area2D = $Range
+@onready var body: Sprite2D = $Body
 
 
 func _ready() -> void:
 	range_area.area_entered.connect(_on_area_entered)
 	range_area.area_exited.connect(_on_area_exited)
+	_update_body_texture()
 
 
 func setup(p_damage: float, p_range: float, p_fire_rate: float, p_projectile_speed: float, p_projectile_parent: Node2D) -> void:
@@ -57,24 +59,20 @@ func set_range_visible(p_visible: bool) -> void:
 	queue_redraw()
 
 
-## Design distinct par palier (§ design tours) : chaque niveau standard ajoute
-## un contour supplémentaire autour du corps carré ; une tour élémentaire garde
-## la silhouette du niveau max mais se recolore entièrement selon son élément.
-const LEVEL_COLORS := {
-	0: Color(0.1, 0.3, 0.9, 1),
-	1: Color(0.25, 0.55, 0.95, 1),
-	2: Color(0.85, 0.87, 0.95, 1),
-}
-const LEVEL_BODY_HALF_SIZES := {
-	0: 12.0,
-	1: 14.0,
-	2: 16.0,
+## Design distinct par palier (§ design tours) : chaque niveau standard a un
+## sprite dédié (assets/sprites/towers/) ; une tour élémentaire garde la
+## silhouette du niveau max mais recharge un sprite entièrement recoloré
+## selon son élément.
+const LEVEL_TEXTURES := {
+	0: preload("res://assets/sprites/towers/tower_lvl0.png"),
+	1: preload("res://assets/sprites/towers/tower_lvl1.png"),
+	2: preload("res://assets/sprites/towers/tower_lvl2.png"),
 }
 
-const ELEMENT_COLORS := {
-	"ice": Color(0.4, 0.8, 1.0, 1),
-	"fire": Color(1.0, 0.4, 0.15, 1),
-	"electric": Color(1.0, 0.9, 0.2, 1),
+const ELEMENT_TEXTURES := {
+	"ice": preload("res://assets/sprites/towers/tower_ice.png"),
+	"fire": preload("res://assets/sprites/towers/tower_fire.png"),
+	"electric": preload("res://assets/sprites/towers/tower_electric.png"),
 }
 
 ## Paramètres passés au projectile pour l'effet de chaque élément (§6.1).
@@ -86,26 +84,13 @@ const ELEMENT_PARAMS := {
 
 
 func _draw() -> void:
-	_draw_body()
 	if _show_range:
 		draw_circle(Vector2.ZERO, range_radius, Color(1, 1, 1, 0.08))
 		draw_arc(Vector2.ZERO, range_radius, 0.0, TAU, 48, Color(1, 1, 1, 0.7), 2.0)
 
 
-func _draw_body() -> void:
-	var half: float = LEVEL_BODY_HALF_SIZES.get(evolution_level, 12.0)
-	var body_color: Color = ELEMENT_COLORS.get(element, LEVEL_COLORS.get(evolution_level, Color.WHITE))
-	if element != "":
-		draw_circle(Vector2.ZERO, half * 1.9, Color(body_color.r, body_color.g, body_color.b, 0.2))
-	draw_rect(Rect2(Vector2(-half, -half), Vector2(half, half) * 2.0), body_color)
-	if evolution_level >= 1:
-		var diamond := PackedVector2Array([
-			Vector2(0, -half * 1.35), Vector2(half * 1.35, 0),
-			Vector2(0, half * 1.35), Vector2(-half * 1.35, 0), Vector2(0, -half * 1.35),
-		])
-		draw_polyline(diamond, Color(1, 1, 1, 0.85), 2.0)
-	if evolution_level >= 2:
-		draw_arc(Vector2.ZERO, half * 1.7, 0.0, TAU, 32, Color(1, 1, 1, 0.9), 2.0)
+func _update_body_texture() -> void:
+	body.texture = ELEMENT_TEXTURES.get(element, LEVEL_TEXTURES.get(evolution_level, LEVEL_TEXTURES[0]))
 
 
 func set_element(p_element: String) -> void:
@@ -113,7 +98,7 @@ func set_element(p_element: String) -> void:
 		return
 	element = p_element
 	damage *= ELEMENT_DAMAGE_MULT
-	queue_redraw()
+	_update_body_texture()
 
 
 func can_evolve() -> bool:
@@ -127,6 +112,7 @@ func evolve() -> void:
 	damage *= EVOLVE_DAMAGE_MULT
 	fire_rate *= EVOLVE_FIRE_RATE_MULT
 	_set_range(range_radius * EVOLVE_RANGE_MULT)
+	_update_body_texture()
 
 
 func get_status_text() -> String:

@@ -1,7 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/TowerSpot.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/level3.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_gold.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_life.png" id="5"]
 
 [sub_resource type="Curve2D" id="Curve2D_1"]
 _data = {
@@ -79,6 +82,11 @@ waves = [{
 "lives_cost": 2
 }]
 
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -10
+position = Vector2(450, 250)
+texture = ExtResource("3")
+
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(450, 250)
 
@@ -136,10 +144,24 @@ offset_bottom = 50.0
 grow_horizontal = 2
 theme_override_constants/separation = 24
 
+[node name="IconGold" type="TextureRect" parent="UI/HUD/TopBar"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="GoldLabel" type="Label" parent="UI/HUD/TopBar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Or : 0"
+
+[node name="IconLife" type="TextureRect" parent="UI/HUD/TopBar"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="LivesLabel" type="Label" parent="UI/HUD/TopBar"]
 layout_mode = 2

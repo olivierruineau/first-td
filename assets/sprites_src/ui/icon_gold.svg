@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<circle cx="64" cy="64" r="52" fill="#E6B800" stroke="#1A1A22" stroke-width="5"/>
+<circle cx="64" cy="64" r="30" fill="none" stroke="#FFFFFF" stroke-width="4" opacity="0.8"/>
+<text x="64" y="74" font-size="34" font-family="sans-serif" font-weight="bold" fill="#FFFFFF" text-anchor="middle">$</text>
+</svg>

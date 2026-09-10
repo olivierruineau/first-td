@@ -52,6 +52,7 @@ const ELEMENT_IDS := ["ice", "fire", "electric"]
 
 var enemy_scene: PackedScene = preload("res://scenes/Enemy.tscn")
 var tower_scene: PackedScene = preload("res://scenes/Tower.tscn")
+const PATH_TILE_TEXTURE: Texture2D = preload("res://assets/sprites/path/path_tile.png")
 
 var gold: int = 0
 var lives: int = 0
@@ -192,7 +193,9 @@ func _draw_enemy_path() -> void:
 	var line := Line2D.new()
 	line.points = points
 	line.width = 28.0
-	line.default_color = Color(0.55, 0.42, 0.28, 0.85)
+	line.default_color = Color(1, 1, 1, 0.95)
+	line.texture = PATH_TILE_TEXTURE
+	line.texture_mode = Line2D.LINE_TEXTURE_TILE
 	line.joint_mode = Line2D.LINE_JOINT_ROUND
 	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	line.end_cap_mode = Line2D.LINE_CAP_ROUND

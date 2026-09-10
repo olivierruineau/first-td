@@ -21,6 +21,10 @@ SaveManager="*res://scripts/save_manager.gd"
 GameState="*res://scripts/game_state.gd"
 Sfx="*res://scripts/sfx.gd"
 
+[gui]
+
+theme/custom="res://resources/ui_theme.tres"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

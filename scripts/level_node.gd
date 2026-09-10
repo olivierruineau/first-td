@@ -7,7 +7,13 @@ signal tapped(level_id)
 
 var locked: bool = true
 
-@onready var color_rect: ColorRect = $ColorRect
+const TEXTURES := {
+	"locked": preload("res://assets/sprites/map_nodes/locked.png"),
+	"available": preload("res://assets/sprites/map_nodes/available.png"),
+	"done": preload("res://assets/sprites/map_nodes/done.png"),
+}
+
+@onready var body: Sprite2D = $Body
 @onready var number_label: Label = $Label
 
 
@@ -24,11 +30,11 @@ func set_state(p_locked: bool, completed: bool) -> void:
 
 func _refresh(completed: bool) -> void:
 	if locked:
-		color_rect.color = Color(0.4, 0.4, 0.4, 1)
+		body.texture = TEXTURES["locked"]
 	elif completed:
-		color_rect.color = Color(0.2, 0.7, 0.3, 1)
+		body.texture = TEXTURES["done"]
 	else:
-		color_rect.color = Color(0.9, 0.7, 0.1, 1)
+		body.texture = TEXTURES["available"]
 
 
 func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:

@@ -1,0 +1,171 @@
+# Assets graphiques
+
+Ce document vit avec le projet : on le met à jour à chaque fois que la charte
+graphique, un prompt, ou l'organisation des assets change.
+
+## Principe
+
+Les visuels ne sont plus dessinés à la volée par le code (`_draw()`,
+`ColorRect`, `Line2D` procédural...). Chaque élément visuel est un fichier
+image dans `assets/sprites/`, chargé par les scènes/scripts. Remplacer un
+visuel = remplacer le fichier PNG au même chemin, rien à recompiler.
+
+- `assets/sprites/<catégorie>/*.png` — les fichiers réellement utilisés par
+  Godot (référencés dans les `.tscn` / `.gd`).
+- `assets/sprites_src/<catégorie>/*.svg` — les sources vectorielles des
+  placeholders actuels (éditables, non utilisées par Godot). Une fois qu'un
+  PNG est remplacé par un rendu IA, sa source `.svg` correspondante devient
+  obsolète et peut être supprimée.
+
+Pour remplacer un asset : génère ta nouvelle image, exporte-la en PNG au même
+nom de fichier (ou change le chemin référencé dans le `.tscn`/`.gd` si tu
+changes de nom), et écrase le fichier dans `assets/sprites/`. Godot
+réimporte automatiquement au prochain lancement de l'éditeur.
+
+## Charte graphique générique (gabarit de style)
+
+Verrouillée le 2026-09-10 — à faire évoluer ici si elle change.
+
+- **Style** : flat vector / cartoon — aplats de couleur, contours nets et
+  sombres, léger cel-shading, pas de dégradés complexes.
+- **Caméra** : top-down strict (vue du dessus, aucune perspective 3/4).
+- **Palette** : couleurs vives et saturées, contours `#1A1A22` (quasi-noir).
+- **Lisibilité** : silhouettes simples, peu de détails fins — les sprites
+  sont vus petits en jeu.
+
+Gabarit de prompt à réutiliser pour toute génération (Nano Banana ou autre) :
+
+```
+2D top-down game sprite, flat vector illustration style, bold clean outlines,
+light cel-shading, no gradients beyond simple shading, single object centered,
+strict top-down orthographic camera (no perspective, no 3/4 angle),
+plain solid chroma-green background (#00FF00), tower defense game asset,
+crisp silhouette, minimal detail, readable at small size
+```
+
+Colle ce bloc avec chaque prompt spécifique ci-dessous pour garder un rendu
+cohérent d'un asset à l'autre. Le fond vert (`#00FF00`) sert à détourer
+proprement l'image ensuite (les IA générales ne rendent pas toujours un vrai
+canal alpha transparent).
+
+## Ambiance par niveau
+
+Pas encore définie — à remplir quand on choisira un thème par niveau (forêt,
+désert, neige, volcan, ruines...). Pour l'instant les 5 fonds
+(`backgrounds/level1..5.png`) sont un simple placeholder "prairie" avec une
+teinte différente par niveau, juste pour les distinguer visuellement.
+
+## Inventaire des assets
+
+### Tours — `assets/sprites/towers/`
+
+| Fichier | Utilisé par | Notes |
+|---|---|---|
+| `tower_lvl0.png` | `tower.gd` (niveau d'évolution 0) | Tour de base |
+| `tower_lvl1.png` | `tower.gd` (niveau 1) | + anneau losange |
+| `tower_lvl2.png` | `tower.gd` (niveau 2, base des tours élémentaires) | + anneau cercle |
+| `tower_ice.png` | `tower.gd` (élément "ice") | Silhouette niveau 2 + halo glace |
+| `tower_fire.png` | `tower.gd` (élément "fire") | Silhouette niveau 2 + halo feu |
+| `tower_electric.png` | `tower.gd` (élément "electric") | Silhouette niveau 2 + halo électrique |
+
+Prompts (à coller après le gabarit de style) :
+
+- **tower_lvl0** : `simple square turret base, dark blue metallic body (#1A4DE6), small round barrel on top`
+- **tower_lvl1** : `upgraded square turret, medium blue body (#4090F2), white diamond-shaped accent ring around the base`
+- **tower_lvl2** : `advanced square turret, pale silver-blue body (#D9DEF2), white diamond accent ring plus a thin white circular ring around it, slightly larger and more ornate`
+- **tower_ice** : `elemental ice turret, icy cyan body (#66CCFF), crystalline angular details, faint pale cyan glow aura around the base`
+- **tower_fire** : `elemental fire turret, orange-red body (#FF6626), flame-like jagged details, faint orange glow aura around the base`
+- **tower_electric** : `elemental electric turret, bright yellow body (#FFE633), angular lightning-bolt details, faint yellow glow aura around the base`
+
+### Ennemis — `assets/sprites/enemies/`
+
+| Fichier | Utilisé par | Notes |
+|---|---|---|
+| `enemy_standard.png` | `Enemy.tscn` | Sprite unique ; les variantes "rapide" et "boss" sont obtenues par teinte (`modulate`) + échelle dans `enemy.gd::setup()`, pas par un fichier séparé |
+
+Prompt : `small round creature, solid red color (#CC1A1A), simple blob or beetle silhouette, slight dark outline`
+
+Si tu préfères des silhouettes vraiment distinctes par type plutôt qu'une
+teinte, on peut générer `enemy_fast.png` / `enemy_boss.png` séparément et
+brancher un choix de texture par `enemy_type`/`is_boss` dans `enemy.gd` —
+pas fait pour l'instant pour rester simple.
+
+### Chemin — `assets/sprites/path/`
+
+| Fichier | Utilisé par | Notes |
+|---|---|---|
+| `path_tile.png` | `level.gd::_draw_enemy_path()` — appliqué en texture tuilée sur le `Line2D` | 64×64, doit rester "seamless" (motif qui se raccorde bord à bord) |
+
+Prompt : `seamless tileable dirt path texture, brown earthy tones (#8C6B47), small pebbles and scattered texture details, seen from directly above`
+
+### Spot de pose de tour — `assets/sprites/spots/`
+
+| Fichier | Utilisé par | Notes |
+|---|---|---|
+| `tower_spot.png` | `TowerSpot.tscn` / `tower_spot.gd` | S'assombrit (`modulate`) une fois une tour construite dessus |
+
+Prompt : `circular ground marker/placement indicator, dashed ring, green color (#4DD971), semi-transparent center`
+
+### Fonds de niveau — `assets/sprites/backgrounds/`
+
+| Fichier | Utilisé par |
+|---|---|
+| `level1.png` … `level5.png` | `Level1.tscn` … `Level5.tscn` (nœud `Background`, `Sprite2D` placé derrière tout, à la position de la caméra) |
+| `world_map.png` | `WorldMap.tscn` (nœud `Background`) |
+
+Prompt générique en attendant un thème par niveau : `wide top-down game background, grass field terrain, seen from directly above, subtle texture variation, no characters or objects, flat vector style`
+
+Prompt carte du monde : `stylized fantasy world map illustration, top-down, flat vector style, clusters of islands or regions connected by a path, no UI elements, wide landscape format`
+
+Taille recommandée : 1280×720 (fonds de niveau), 1200×700 (carte du monde) —
+la fenêtre par défaut du projet fait 1152×648, donc ça laisse une marge.
+
+### Nœuds de la carte du monde — `assets/sprites/map_nodes/`
+
+| Fichier | Utilisé par |
+|---|---|
+| `locked.png` | `level_node.gd` — niveau verrouillé |
+| `available.png` | `level_node.gd` — niveau disponible |
+| `done.png` | `level_node.gd` — niveau terminé |
+
+Prompts :
+- **locked** : `small round map marker/pin, grey color (#666666), padlock icon inside`
+- **available** : `small round map marker/pin, green color (#33B24D), simple play/star icon inside`
+- **done** : `small round map marker/pin, gold/yellow color (#E6B800), checkmark icon inside`
+
+### Icônes UI — `assets/sprites/ui/`
+
+| Fichier | Utilisé par |
+|---|---|
+| `icon_gold.png` | HUD des 5 niveaux (`TopBar/IconGold`) |
+| `icon_life.png` | HUD des 5 niveaux (`TopBar/IconLife`) |
+| `icon_diamond.png` | Généré mais **pas encore branché** — `TowerUpgrades.tscn` affiche les diamants en texte seul pour l'instant |
+
+Prompts :
+- **icon_gold** : `simple flat icon of a gold coin, yellow-gold color, thick outline`
+- **icon_life** : `simple flat icon of a heart, red color, thick outline`
+- **icon_diamond** : `simple flat icon of a gemstone/diamond, cyan-blue color, thick outline`
+
+### Boutons — `assets/sprites/ui/`
+
+| Fichier | Utilisé par |
+|---|---|
+| `button_normal.png` / `button_hover.png` / `button_pressed.png` | `resources/ui_theme.tres`, thème global appliqué à tous les `Button` du projet (`project.godot` → `[gui] theme/custom`) |
+
+Format 9-slice : 200×72px, coins arrondis, marges d'étirement 18px sur
+chaque bord (`texture_margin_*` dans `resources/ui_theme.tres`). Si tu
+régénères ces images, garde une géométrie de coin similaire (rayon ~16px)
+pour que l'étirement 9-slice reste propre — une IA généraliste ne produit pas
+nativement une image "9-slice-ready", donc un post-traitement manuel (ou un
+export depuis un éditeur vectoriel) est probablement nécessaire ici plutôt
+qu'un prompt direct.
+
+## Détourage et redimensionnement
+
+Les images générées par IA n'ont souvent pas de vrai canal alpha. Workflow
+recommandé une fois une image reçue (fond vert) :
+1. Détourer le fond vert (outil de retouche, ou script de suppression de
+   couleur avec tolérance).
+2. Recadrer/redimensionner à la taille indiquée dans le tableau ci-dessus.
+3. Remplacer le fichier dans `assets/sprites/<catégorie>/` en gardant le même
+   nom.

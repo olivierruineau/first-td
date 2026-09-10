@@ -6,7 +6,7 @@ signal tapped(spot)
 var built: bool = false
 var tower: Tower = null
 
-@onready var visual: ColorRect = $ColorRect
+@onready var visual: Sprite2D = $Body
 
 
 func _ready() -> void:
@@ -23,4 +23,4 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 func mark_built(p_tower: Tower) -> void:
 	built = true
 	tower = p_tower
-	visual.color = Color(1, 1, 1, 0.15)
+	visual.modulate = Color(1, 1, 1, 0.15)
