@@ -6,11 +6,11 @@ const DIFFICULTIES := [
 	{"id": "hard", "label": "Difficile"},
 ]
 
-# Toutes les entrées pointent vers Level1.tscn pour l'instant : le contenu
-# spécifique des niveaux 2 à 5 sera ajouté en Phase 6.
+# Niveaux 3 à 5 pointent encore vers Level1.tscn en attendant leur contenu
+# dédié (Phase 6, en cours).
 const LEVEL_SCENES := {
 	1: "res://scenes/Level1.tscn",
-	2: "res://scenes/Level1.tscn",
+	2: "res://scenes/Level2.tscn",
 	3: "res://scenes/Level1.tscn",
 	4: "res://scenes/Level1.tscn",
 	5: "res://scenes/Level1.tscn",
