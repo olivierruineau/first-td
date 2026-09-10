@@ -1,0 +1,78 @@
+# TODO — MVP (V1)
+
+Checklist ordonnée pour implémenter la V1 telle que définie dans `cahier-des-charges.md`. Chaque phase livre un incrément jouable/testable avant de passer à la suivante — ne pas paralléliser les phases entre elles.
+
+## Phase 0 — Fait ✅
+- [x] Projet Godot 4.7 initialisé, structure de dossiers, scènes placeholder (`Enemy`, `Tower`, `Projectile`), `Main.tscn` avec chemin d'exemple.
+
+## Phase 1 — Architecture & sauvegarde
+*Objectif : pouvoir créer/charger une partie dans l'un des 3 slots.*
+- [ ] Autoload `SaveManager` : lecture/écriture d'un fichier de sauvegarde par slot (`user://save_1.json`, etc.)
+- [ ] Structure de données de sauvegarde : niveaux complétés, diamants, upgrades de tours (par type), déblocages d'éléments, difficulté courante (cf. §9)
+- [ ] Autoload `GameState` : slot actif, accès en mémoire aux données du slot chargé
+- [ ] Écran menu (§4.1) : liste des 3 slots (vide / en cours), création / suppression / chargement d'un slot
+- [ ] Sélection de la difficulté à la création d'un slot (§4.3)
+
+## Phase 2 — Carte du monde
+*Objectif : naviguer entre les 5 niveaux et changer la difficulté.*
+- [ ] Scène `WorldMap.tscn` : chemin reliant 5 nœuds de niveau (§4.4)
+- [ ] Déverrouillage progressif des nœuds selon `niveaux complétés`
+- [ ] Sélecteur de difficulté accessible depuis la carte (modifiable à tout moment, §4.3)
+- [ ] Entrée dans un niveau → charge la scène de niveau correspondante avec la difficulté courante
+
+## Phase 3 — Boucle de niveau minimale (tour simple uniquement)
+*Objectif : un niveau jouable du début à la fin avec une seule tour, sans évolution ni élément.*
+- [ ] Ennemi : déplacement le long de la courbe (`Curve2D.sample_baked`), PV, vitesse (§5.1)
+- [ ] Vagues : spawner à vagues chronométrées, définies par niveau
+- [ ] Emplacements de tours prédéfinis (`Marker2D`) par niveau (§5.3)
+- [ ] Pose de tour : tap emplacement → popup choix → tap confirmer → décrément de l'or (§5.3, §5.4)
+- [ ] Tour simple : détection de portée, ciblage (ennemi le plus avancé), tir de projectile à cadence fixe
+- [ ] Projectile : déplacement vers la cible, dégâts à l'impact
+- [ ] Vies partagées : PV du joueur, décrément quand un ennemi atteint la fin du chemin (§5.1)
+- [ ] Or : montant initial + gain par ennemi tué, affiché en UI
+- [ ] Condition de victoire : toutes les vagues repoussées → retour carte, niveau marqué complété
+- [ ] Condition de défaite : PV à 0 → retour carte, retry libre immédiat (§5.1)
+
+**Jalon : niveau 1 entièrement jouable (pose de tours simples, vagues, victoire/défaite).**
+
+## Phase 4 — Diamants & méta-progression
+*Objectif : le mini-boss rapporte des diamants, dépensables entre les niveaux.*
+- [ ] Ennemi mini-boss : PV élevés, apparition 1-2 fois par niveau, donne des diamants à la mort (§7)
+- [ ] Écran/panneau d'amélioration des tours (accessible depuis la carte du monde) : dépenser des diamants en améliorations permanentes par type de tour (§5.4, §6.2)
+- [ ] Diamants et achats persistés dans la sauvegarde du slot
+
+## Phase 5 — Évolution simple & spécialisation élémentaire
+*Objectif : une tour posée peut évoluer, puis se spécialiser.*
+- [ ] Menu d'amélioration sur une tour posée (tap tour → popup, §5.3)
+- [ ] Évolution simple : paliers de stats (dégâts/portée/cadence), achetée en or dans le niveau (§6.2)
+- [ ] Déblocage de spécialisation élémentaire via diamants (un déblocage global par élément, §6.2)
+- [ ] Choix d'élément sur une tour évoluée (gratuit une fois débloqué), définitif (§6.1)
+- [ ] Implémentation Glace : ralentissement à l'impact
+- [ ] Implémentation Feu : dégâts continus dans le temps (DoT)
+- [ ] Implémentation Électricité : dégâts de zone
+
+**Jalon : arbre de tour complet (simple → évolution → 1 élément) fonctionnel sur un niveau.**
+
+## Phase 6 — Contenu des 5 niveaux
+*Objectif : construire le contenu complet de la campagne V1.*
+- [ ] Niveau 1 : introduction tour simple (déjà couvert en Phase 3, à finaliser en contenu)
+- [ ] Niveau 2 : introduction évolution simple
+- [ ] Niveau 3 : introduction Glace
+- [ ] Niveau 4 : introduction Feu
+- [ ] Niveau 5 : introduction Électricité
+- [ ] Définition des vagues par niveau (durée progressive ~2-3 min → ~5 min, §5.2)
+- [ ] 2-3 types d'ennemis : standard, un second type (rapide ou résistant — à trancher), mini-boss (§7)
+- [ ] Application du multiplicateur de PV selon la difficulté choisie (§4.3)
+
+## Phase 7 — Audio & finitions V1
+- [ ] SFX : tir, impact, victoire, défaite (§8)
+- [ ] Textes UI en français (§8)
+- [ ] Passe d'équilibrage : or initial/par ennemi, coûts de tours/upgrades, PV ennemis/mini-boss, multiplicateurs de difficulté
+- [ ] Playtest complet des 5 niveaux, 3 difficultés, 3 slots de sauvegarde
+
+## Hors scope V1 (cf. §11 du cahier des charges)
+- Élément Vent
+- Musique de fond
+- Multi-langue
+- Icônes d'accessibilité daltonisme
+- Export mobile (Android/iOS)
