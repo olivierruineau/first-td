@@ -55,7 +55,7 @@ Checklist ordonnée pour implémenter la V1 telle que définie dans `cahier-des-
 
 ## Phase 6 — Contenu des 5 niveaux
 *Objectif : construire le contenu complet de la campagne V1.*
-- [ ] Niveau 1 : introduction tour simple (déjà couvert en Phase 3, à finaliser en contenu)
+- [x] Niveau 1 : introduction tour simple (déjà couvert en Phase 3, à finaliser en contenu)
 - [ ] Niveau 2 : introduction évolution simple
 - [ ] Niveau 3 : introduction Glace
 - [ ] Niveau 4 : introduction Feu
