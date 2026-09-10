@@ -12,8 +12,13 @@ config_version=5
 
 config/name="First TD"
 config/description="Premier projet Godot : un tower defense 2D."
-run/main_scene="res://scenes/Main.tscn"
+run/main_scene="res://scenes/MainMenu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+SaveManager="*res://scripts/save_manager.gd"
+GameState="*res://scripts/game_state.gd"
 
 [rendering]
 
