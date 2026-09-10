@@ -63,3 +63,5 @@ theme_override_constants/separation = 12
 [node name="DeleteConfirm" type="ConfirmationDialog" parent="."]
 title = "Supprimer la sauvegarde ?"
 size = Vector2i(360, 140)
+ok_button_text = "Supprimer"
+cancel_button_text = "Annuler"
