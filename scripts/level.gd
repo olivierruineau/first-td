@@ -24,6 +24,14 @@ const ELEMENT_IDS := ["ice", "fire", "electric"]
 ## un mini-boss une fois la vague spawnée (§7).
 @export var waves: Array[Dictionary] = []
 
+## Alternative à `waves` écrit à la main : si `waves` est vide et que ce
+## dictionnaire ne l'est pas, la table de vagues est générée par
+## WaveTable.generate() à partir de ces quelques paramètres (§ factorisation
+## création de niveau — cf. scripts/wave_table.gd pour les clés reconnues).
+## Pratique pour un nouveau niveau ; les niveaux 1-5 gardent leur `waves`
+## écrit à la main, déjà équilibré.
+@export var wave_generator_params: Dictionary = {}
+
 @onready var enemy_path: Path2D = $Level/EnemyPath
 @onready var background_sprite: Sprite2D = $Background
 @onready var tower_spots: Node2D = $TowerSpots
@@ -100,6 +108,9 @@ signal _wave_gap_done
 func _ready() -> void:
 	gold = initial_gold
 	lives = initial_lives
+
+	if waves.is_empty() and not wave_generator_params.is_empty():
+		waves = WaveTable.generate(wave_generator_params, level_id)
 
 	tower_confirm_button.pressed.connect(_on_tower_confirm)
 	tower_cancel_button.pressed.connect(_on_tower_cancel)
