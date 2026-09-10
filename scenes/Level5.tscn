@@ -1,0 +1,280 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/TowerSpot.tscn" id="2"]
+
+[sub_resource type="Curve2D" id="Curve2D_1"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 180, 0, 0, 0, 0, 0, 180, 380, 0, 0, 0, 0, 400, 380, 0, 0, 0, 0, 400, 0, 0, 0, 0, 0, 620, 0, 0, 0, 0, 0, 620, 380, 0, 0, 0, 0, 840, 380, 0, 0, 0, 0, 840, 0, 0, 0, 0, 0, 1050, 0, 0, 0, 0, 0, 1050, 200)
+}
+
+[node name="Level5" type="Node2D"]
+script = ExtResource("1")
+level_id = 5
+initial_lives = 20
+initial_gold = 140
+tower_cost = 26
+tower_evolve_cost = 36
+tower_damage = 5.0
+tower_range = 100.0
+tower_fire_rate = 1.0
+projectile_speed = 300.0
+waves = [{
+"count": 10,
+"interval": 1.3,
+"delay": 5.0,
+"hp": 30.0,
+"speed": 74.0,
+"gold": 5,
+"lives_cost": 1
+}, {
+"count": 12,
+"interval": 1.2,
+"delay": 20.0,
+"hp": 40.0,
+"speed": 78.0,
+"gold": 6,
+"lives_cost": 1,
+"boss": {
+"hp": 170.0,
+"speed": 55.0,
+"gold": 18,
+"lives_cost": 2,
+"diamonds": 16,
+"delay_after": 2.0
+}
+}, {
+"count": 12,
+"interval": 1.1,
+"delay": 20.0,
+"hp": 48.0,
+"speed": 82.0,
+"gold": 6,
+"lives_cost": 2
+}, {
+"count": 11,
+"interval": 0.8,
+"delay": 15.0,
+"hp": 30.0,
+"speed": 120.0,
+"gold": 6,
+"lives_cost": 1,
+"type": "fast"
+}, {
+"count": 15,
+"interval": 1.0,
+"delay": 20.0,
+"hp": 56.0,
+"speed": 84.0,
+"gold": 7,
+"lives_cost": 2
+}, {
+"count": 13,
+"interval": 1.1,
+"delay": 20.0,
+"hp": 62.0,
+"speed": 86.0,
+"gold": 7,
+"lives_cost": 2,
+"boss": {
+"hp": 200.0,
+"speed": 58.0,
+"gold": 20,
+"lives_cost": 2,
+"diamonds": 18,
+"delay_after": 2.0
+}
+}, {
+"count": 16,
+"interval": 0.95,
+"delay": 20.0,
+"hp": 68.0,
+"speed": 88.0,
+"gold": 8,
+"lives_cost": 2
+}, {
+"count": 18,
+"interval": 0.9,
+"delay": 18.0,
+"hp": 75.0,
+"speed": 90.0,
+"gold": 8,
+"lives_cost": 3
+}]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(525, 190)
+zoom = Vector2(0.85, 0.85)
+
+[node name="Level" type="Node2D" parent="."]
+
+[node name="EnemyPath" type="Path2D" parent="Level"]
+curve = SubResource("Curve2D_1")
+
+[node name="TowerSpots" type="Node2D" parent="."]
+
+[node name="Spot1" parent="TowerSpots" instance=ExtResource("2")]
+position = Vector2(90, 60)
+
+[node name="Spot2" parent="TowerSpots" instance=ExtResource("2")]
+position = Vector2(240, 190)
+
+[node name="Spot3" parent="TowerSpots" instance=ExtResource("2")]
+position = Vector2(310, 340)
+
+[node name="Spot4" parent="TowerSpots" instance=ExtResource("2")]
+position = Vector2(460, 190)
+
+[node name="Spot5" parent="TowerSpots" instance=ExtResource("2")]
+position = Vector2(530, 340)
+
+[node name="Spot6" parent="TowerSpots" instance=ExtResource("2")]
+position = Vector2(680, 190)
+
+[node name="Spot7" parent="TowerSpots" instance=ExtResource("2")]
+position = Vector2(750, 340)
+
+[node name="Spot8" parent="TowerSpots" instance=ExtResource("2")]
+position = Vector2(950, 120)
+
+[node name="Towers" type="Node2D" parent="."]
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Projectiles" type="Node2D" parent="."]
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopBar" type="HBoxContainer" parent="UI/HUD"]
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 16.0
+offset_right = 260.0
+offset_bottom = 50.0
+grow_horizontal = 2
+theme_override_constants/separation = 24
+
+[node name="GoldLabel" type="Label" parent="UI/HUD/TopBar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Or : 0"
+
+[node name="LivesLabel" type="Label" parent="UI/HUD/TopBar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Vies : 0"
+
+[node name="WaveLabel" type="Label" parent="UI/HUD/TopBar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Vague : 0/0"
+
+[node name="TowerPopup" type="PopupPanel" parent="UI/HUD"]
+size = Vector2i(320, 160)
+
+[node name="Box" type="VBoxContainer" parent="UI/HUD/TowerPopup"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 304.0
+offset_bottom = 144.0
+theme_override_constants/separation = 12
+
+[node name="TowerCostLabel" type="Label" parent="UI/HUD/TowerPopup/Box"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "Poser une tour (20 or)"
+
+[node name="ConfirmButton" type="Button" parent="UI/HUD/TowerPopup/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+text = "Confirmer"
+
+[node name="CancelButton" type="Button" parent="UI/HUD/TowerPopup/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+text = "Annuler"
+
+[node name="TowerMenuPopup" type="PopupPanel" parent="UI/HUD"]
+size = Vector2i(320, 220)
+
+[node name="Box" type="VBoxContainer" parent="UI/HUD/TowerMenuPopup"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 304.0
+offset_bottom = 204.0
+theme_override_constants/separation = 12
+
+[node name="EndScreen" type="Control" parent="UI/HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="UI/HUD/EndScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="EndLabel" type="Label" parent="UI/HUD/EndScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.4
+anchor_right = 0.5
+anchor_bottom = 0.4
+offset_left = -160.0
+offset_right = 160.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+text = "Victoire !"
+
+[node name="RetryButton" type="Button" parent="UI/HUD/EndScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.55
+anchor_right = 0.5
+anchor_bottom = 0.55
+offset_left = -100.0
+offset_top = 0.0
+offset_right = 100.0
+offset_bottom = 44.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Rejouer"
+
+[node name="MapButton" type="Button" parent="UI/HUD/EndScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.65
+anchor_right = 0.5
+anchor_bottom = 0.65
+offset_left = -100.0
+offset_top = 0.0
+offset_right = 100.0
+offset_bottom = 44.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Retour à la carte"

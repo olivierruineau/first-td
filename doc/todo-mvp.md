@@ -59,7 +59,7 @@ Checklist ordonnée pour implémenter la V1 telle que définie dans `cahier-des-
 - [x] Niveau 2 : introduction évolution simple
 - [x] Niveau 3 : introduction Glace
 - [x] Niveau 4 : introduction Feu
-- [ ] Niveau 5 : introduction Électricité
+- [x] Niveau 5 : introduction Électricité
 - [ ] Définition des vagues par niveau (durée progressive ~2-3 min → ~5 min, §5.2)
 - [x] 2-3 types d'ennemis : standard, un second type (rapide ou résistant — à trancher), mini-boss (§7) — tranché pour "rapide" (plus véloce, moins de PV, teinte jaune distincte)
 - [x] Application du multiplicateur de PV selon la difficulté choisie (§4.3)

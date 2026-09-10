@@ -6,14 +6,12 @@ const DIFFICULTIES := [
 	{"id": "hard", "label": "Difficile"},
 ]
 
-# Niveau 5 pointe encore vers Level1.tscn en attendant son contenu dédié
-# (Phase 6, en cours).
 const LEVEL_SCENES := {
 	1: "res://scenes/Level1.tscn",
 	2: "res://scenes/Level2.tscn",
 	3: "res://scenes/Level3.tscn",
 	4: "res://scenes/Level4.tscn",
-	5: "res://scenes/Level1.tscn",
+	5: "res://scenes/Level5.tscn",
 }
 
 @onready var level_nodes_container: Node2D = $LevelNodes
