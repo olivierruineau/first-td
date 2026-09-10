@@ -46,7 +46,7 @@ Checklist ordonnée pour implémenter la V1 telle que définie dans `cahier-des-
 - [x] Menu d'amélioration sur une tour posée (tap tour → popup, §5.3)
 - [x] Évolution simple : paliers de stats (dégâts/portée/cadence), achetée en or dans le niveau (§6.2)
 - [x] Déblocage de spécialisation élémentaire via diamants (un déblocage global par élément, §6.2)
-- [ ] Choix d'élément sur une tour évoluée (gratuit une fois débloqué), définitif (§6.1)
+- [x] Choix d'élément sur une tour évoluée (gratuit une fois débloqué), définitif (§6.1)
 - [ ] Implémentation Glace : ralentissement à l'impact
 - [ ] Implémentation Feu : dégâts continus dans le temps (DoT)
 - [ ] Implémentation Électricité : dégâts de zone

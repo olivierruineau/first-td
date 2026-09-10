@@ -14,6 +14,8 @@ class_name Level
 ## Bonus de dégâts par niveau d'amélioration permanente (achetée en diamants, §6.2).
 const TOWER_UPGRADE_DAMAGE_BONUS := 0.15
 
+const ELEMENT_IDS := ["ice", "fire", "electric"]
+
 ## Chaque entrée : {"count", "interval", "delay", "hp", "speed", "gold", "lives_cost",
 ## "boss": {"hp", "speed", "gold", "lives_cost", "diamonds", "delay_after"}}
 ## "boss" est optionnel et fait apparaître un mini-boss une fois la vague spawnée (§7).
@@ -107,12 +109,34 @@ func _open_tower_menu(tower: Tower) -> void:
 		evolve_button.disabled = gold < tower_evolve_cost
 		evolve_button.pressed.connect(_on_evolve_tower.bind(tower))
 		tower_menu_box.add_child(evolve_button)
+	elif tower.element == "":
+		var unlocked_elements: Array = ELEMENT_IDS.filter(func(id): return GameState.is_element_unlocked(id))
+		if unlocked_elements.is_empty():
+			var info := Label.new()
+			info.text = "Aucun élément débloqué.\nVa les débloquer avec des diamants\ndepuis la carte du monde."
+			info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			info.autowrap_mode = TextServer.AUTOWRAP_WORD
+			tower_menu_box.add_child(info)
+		else:
+			for id in unlocked_elements:
+				var elem_button := Button.new()
+				elem_button.text = "Choisir %s" % Tower._element_label(id)
+				elem_button.custom_minimum_size = Vector2(0, 40)
+				elem_button.pressed.connect(_on_choose_element.bind(tower, id))
+				tower_menu_box.add_child(elem_button)
 
 	var close_button := Button.new()
 	close_button.text = "Fermer"
 	close_button.custom_minimum_size = Vector2(0, 40)
 	close_button.pressed.connect(tower_menu_popup.hide)
 	tower_menu_box.add_child(close_button)
+
+
+func _on_choose_element(tower: Tower, element_id: String) -> void:
+	if not GameState.is_element_unlocked(element_id):
+		return
+	tower.set_element(element_id)
+	_open_tower_menu(tower)
 
 	tower_menu_popup.popup_centered()
 

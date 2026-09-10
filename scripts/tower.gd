@@ -41,6 +41,20 @@ func _set_range(p_range: float) -> void:
 		(shape.shape as CircleShape2D).radius = p_range
 
 
+const ELEMENT_COLORS := {
+	"ice": Color(0.4, 0.8, 1.0, 1),
+	"fire": Color(1.0, 0.4, 0.15, 1),
+	"electric": Color(1.0, 0.9, 0.2, 1),
+}
+
+
+func set_element(p_element: String) -> void:
+	if not evolved or element != "":
+		return
+	element = p_element
+	modulate = ELEMENT_COLORS.get(p_element, Color(1, 1, 1, 1))
+
+
 func evolve() -> void:
 	if evolved:
 		return
