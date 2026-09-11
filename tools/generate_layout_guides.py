@@ -125,8 +125,12 @@ def draw_guide(layout: dict, canvas_size: tuple[int, int], title: str, spot_labe
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    for n in range(1, 6):
-        scene_path = ROOT / "scenes" / f"Level{n}.tscn"
+    level_scenes = sorted(
+        (ROOT / "scenes").glob("Level[0-9]*.tscn"),
+        key=lambda p: int(re.search(r'\d+', p.stem).group()),
+    )
+    for scene_path in level_scenes:
+        n = int(re.search(r'\d+', scene_path.stem).group())
         text = scene_path.read_text()
         layout = parse_level_scene(text)
         size = parse_background_size(text)
