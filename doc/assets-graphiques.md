@@ -181,9 +181,7 @@ La taille de la zone tuilée (`region_rect`) est définie par niveau dans
 chaque `.tscn` — 1280×720 pour la plupart, **1536×864 pour le niveau 5**
 parce que sa caméra est dézoomée (`zoom = 0.85`) et montre donc plus de
 terrain. Si tu changes le zoom d'une caméra de niveau, ajuste `region_rect`
-en conséquence (`tools/generate_layout_guides.py` lit cette valeur
-directement dans le `.tscn`, donc les guides restent cohérents
-automatiquement).
+en conséquence.
 
 #### Décors — `assets/sprites/decor/`
 
@@ -237,45 +235,46 @@ Le chemin (`Line2D` texturé) et les spots de pose de tours (`Sprite2D`) sont
 des objets de jeu dessinés **par-dessus** le terrain — le fond n'a donc pas
 besoin de "connaître" leur position pour que le jeu tourne, et pour les
 niveaux, l'évitement est de toute façon garanti par le code
-(`_scatter_decor()`). Ça reste utile pour un fond **peint** composé en
-connaissant le tracé réel — typiquement la carte du monde, ou un niveau que
-tu voudrais repasser en fond bespoke plutôt qu'en terrain neutre + décors.
+(`_scatter_decor()`). Un niveau n'a donc **pas** besoin de guide de mise en
+page : le seul écran qui en a encore besoin est la carte du monde, toujours
+composée à la main (fond peint unique, pas de terrain neutre + décors).
 
 Donner des coordonnées chiffrées en texte à une IA d'image ne marche pas
 bien. Ce qui marche : lui donner une **image de référence de composition**.
 `tools/generate_layout_guides.py` génère cette image automatiquement à
-partir des scènes (`Curve2D` du chemin, positions des `TowerSpot`/
-`LevelNode`, position de la caméra, taille de la zone de niveau) — donc
-toujours à jour si tu changes un tracé. Sortie dans `doc/layout_guides/` :
-`level1_guide.png` … `level5_guide.png`, `world_map_guide.png` — même
-dimensions et même cadrage que le fond correspondant, chemin en marron semi-
-transparent, points de départ/arrivée en vert/rouge, emplacements de tours
-en cercles cyan numérotés, sur fond transparent.
+partir de `WorldMap.tscn` (points du `PathLine`, positions des
+`LevelNode`, position de la caméra) — donc toujours à jour si tu changes le
+tracé de la carte. Sortie : `doc/layout_guides/world_map_guide.png` — même
+dimensions et même cadrage que `world_map.png`, chemin en marron semi-
+transparent, points de départ/arrivée en vert/rouge, nœuds de niveau en
+cercles cyan numérotés, sur fond transparent.
 
-Régénérer les guides (à refaire si tu changes un tracé de niveau) :
+Régénérer le guide (à refaire si tu changes le tracé de la carte) :
 
 ```
 python3 tools/generate_layout_guides.py
 ```
 
 Workflow suggéré avec Nano Banana :
-1. Donne-lui le guide du niveau correspondant **en entrée** (image de
-   référence), avec un prompt du type : *"Use this reference image as a
-   strict composition/layout guide — do not include its lines, dots or text
-   in the final image. Follow the brown band as the dirt path route through
-   the terrain, and keep the marked circular areas open/clear as buildable
-   ground. [gabarit de style] + [prompt du fond ci-dessus]"*
-2. Récupère le rendu, vérifie que le chemin correspond visuellement à la
+1. Donne-lui le guide **en entrée** (image de référence), avec un prompt du
+   type : *"Use this reference image as a strict composition/layout guide —
+   do not include its lines, dots or text in the final image. Follow the
+   brown band as the path route through the map, and keep the marked
+   circular areas as the region for each level node. [gabarit de style] +
+   [prompt du fond ci-dessus]"*
+2. Récupère le rendu, vérifie que le tracé correspond visuellement à la
    bande marron du guide (pas besoin d'être pixel-perfect — Nano Banana ne
    respecte jamais une image de référence au pixel près, l'objectif est que
    la composition générale corresponde).
-3. Exporte en PNG à la taille indiquée et remplace le fichier dans
-   `assets/sprites/backgrounds/`.
+3. Exporte en PNG à la taille indiquée et remplace `world_map.png`.
 
-Ces guides ne sont **pas** des assets de jeu (ils ne sont jamais chargés par
-Godot) — ce sont des béquilles de génération, à garder dans
-`doc/layout_guides/` pour t'y retrouver, ou à jeter une fois les vrais fonds
-en place si tu préfères.
+Ce guide n'est **pas** un asset de jeu (jamais chargé par Godot) — c'est une
+béquille de génération.
+
+Si un niveau précis revient un jour à un fond peint bespoke plutôt qu'à
+terrain neutre + décors, `tools/generate_layout_guides.py` (et son
+historique git) est un bon point de départ pour lui refaire un guide dédié
+— pas la peine de le maintenir pour tous les niveaux en attendant.
 
 ### Nœuds de la carte du monde — `assets/sprites/map_nodes/`
 

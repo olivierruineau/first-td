@@ -1,18 +1,27 @@
 #!/usr/bin/env python3
-"""Generate layout guide images: path + tower-spot positions overlaid on a
-transparent canvas, at the exact same size/framing as each background.
+"""Generate a layout guide image for the world map: path + level-node
+positions overlaid on a transparent canvas, at the exact same size/framing
+as world_map.png.
 
-These are NOT game assets. They're reference images to feed an image
-generator (e.g. Nano Banana) alongside the background prompt, so the
-generated terrain actually lines up with where the path and tower spots
-really are in the level. See doc/assets-graphiques.md.
+This is NOT a game asset. It's a reference image to feed an image generator
+(e.g. Nano Banana) alongside the background prompt, so the generated map
+actually lines up with where the path and level nodes really are. See
+doc/assets-graphiques.md.
+
+Only the world map needs this: it's still a single bespoke painted
+background. The 5-6 levels dropped their painted backgrounds in favor of a
+neutral tileable ground texture + decor placed by level.gd::_scatter_decor()
+(which already avoids the path/spots in code, no visual reference needed) —
+so a per-level guide would have nothing left to compose against. If a
+specific level ever goes back to a bespoke painted background instead of
+neutral+decor, this script is a reasonable starting point to bring that
+back for just that level.
 
 Usage:
     python3 tools/generate_layout_guides.py
 
-Reads scene layout straight from the .tscn files (Curve2D points, TowerSpot /
-LevelNode positions, Camera2D position) so it stays in sync if a level's
-layout changes later.
+Reads scene layout straight from WorldMap.tscn (PathLine points, LevelNode
+positions, Camera2D position) so it stays in sync automatically.
 """
 import re
 from pathlib import Path
@@ -47,26 +56,6 @@ def _vec_pairs(raw: str) -> list[tuple[float, float]]:
 def parse_camera(text: str) -> tuple[float, float]:
     m = re.search(r'\[node name="Camera2D"[^\]]*\]\s*\nposition = Vector2\(([^,]+), ([^)]+)\)', text)
     return (float(m.group(1)), float(m.group(2)))
-
-
-def parse_background_size(text: str) -> tuple[int, int]:
-    """Levels tile a small ground texture over an explicit region_rect — read
-    that rect's size instead of a background image's pixel size."""
-    m = re.search(r'region_rect = Rect2\([^,]+,\s*[^,]+,\s*([^,]+),\s*([^)]+)\)', text)
-    return (int(float(m.group(1))), int(float(m.group(2))))
-
-
-def parse_level_scene(text: str) -> dict:
-    curve_raw = re.search(r'"points":\s*PackedVector2Array\(([^)]*)\)', text).group(1)
-    triples = _vec_pairs(curve_raw)
-    # Curve2D serializes 3 Vector2 per point: (in, out, position) — keep every 3rd.
-    path_points = [triples[i] for i in range(2, len(triples), 3)]
-
-    spots = []
-    for m in re.finditer(r'\[node name="Spot\d+" parent="TowerSpots"[^\]]*\]\s*\nposition = Vector2\(([^,]+), ([^)]+)\)', text):
-        spots.append((float(m.group(1)), float(m.group(2))))
-
-    return {"path": path_points, "spots": spots, "camera": parse_camera(text)}
 
 
 def parse_world_map_scene(text: str) -> dict:
@@ -124,20 +113,6 @@ def draw_guide(layout: dict, canvas_size: tuple[int, int], title: str, spot_labe
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-
-    level_scenes = sorted(
-        (ROOT / "scenes").glob("Level[0-9]*.tscn"),
-        key=lambda p: int(re.search(r'\d+', p.stem).group()),
-    )
-    for scene_path in level_scenes:
-        n = int(re.search(r'\d+', scene_path.stem).group())
-        text = scene_path.read_text()
-        layout = parse_level_scene(text)
-        size = parse_background_size(text)
-        img = draw_guide(layout, size, f"Level {n} — layout guide", "Spot")
-        out = OUT_DIR / f"level{n}_guide.png"
-        img.save(out)
-        print(f"  {out.relative_to(ROOT)} ({size[0]}x{size[1]}, {len(layout['path'])} path pts, {len(layout['spots'])} spots)")
 
     scene_path = ROOT / "scenes/WorldMap.tscn"
     bg_path = ROOT / "assets/sprites/backgrounds/world_map.png"
