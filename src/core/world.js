@@ -88,8 +88,9 @@ export function createWorld(level, options = {}) {
   // Each yield is a pause in seconds; only the pause before a wave ("gap") can be skipped.
   function* schedule() {
     for (const [index, wave] of waves.entries()) {
-      world.waveIndex = index;
       yield { time: wave.delay, gap: true };
+      // The counter moves when the wave leaves, not during the pause before it.
+      world.waveIndex = index;
       for (let n = 0; n < wave.count; n++) {
         spawn(wave);
         yield { time: wave.interval };
@@ -110,7 +111,7 @@ export function createWorld(level, options = {}) {
   resume();
 
   /** The wave about to start, during the pause before it. */
-  world.upcomingWave = () => (!world.ended && pending?.gap ? waves[world.waveIndex] : null);
+  world.upcomingWave = () => (!world.ended && pending?.gap ? waves[world.waveIndex + 1] : null);
 
   world.canCallNextWave = () => !world.ended && !!pending?.gap && world.enemiesAlive <= 0;
 

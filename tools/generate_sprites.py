@@ -6,6 +6,7 @@ top left, a soft shadow on the ground. Towers, enemies and shots use a 128 canva
 
 Usage: python3 tools/generate_sprites.py
 """
+import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,118 +57,132 @@ def eyes(x1, x2, y, r=8, look=2, brow=True):
     return "".join(parts)
 
 
-# --- towers (128) ----------------------------------------------------------
+# --- towers (128), seen from straight above --------------------------------
+# The stonework and weapons are the same in every world; only a light touch says where we are
+# (moss in the forest).
+
+STONE, STONE_SHADE, FLOOR = "#c3c6cc", "#989ca8", "#dcdee3"
 
 
-def turret(body, shade, light, left, top, bottom):
-    """A round stone or wooden drum seen from slightly above."""
-    right = 128 - left
-    rx = (right - left) / 2
-    drum = f"M{left} {top} L{left} {bottom} A{rx} 14 0 0 0 {right} {bottom} L{right} {top} Z"
-    side = f"M{64 + rx * 0.35} {top} L{64 + rx * 0.35} {bottom + 12} Q{right - 4} {bottom + 9} {right - 2} {bottom} L{right - 2} {top} Z"
-    return flat(drum, body) + flat(side, shade) + path(drum) + ellipse(64, top, rx, 13, light)
+def polar(angle, radius):
+    a = math.radians(angle - 90)  # 0 degrees points up
+    return f"{64 + radius * math.cos(a):.1f} {64 + radius * math.sin(a):.1f}"
 
 
-def bricks(left, top, bottom):
-    right = 128 - left
-    mid = (top + bottom) / 2 + 8
-    return "".join(
-        path(d, stroke=INK, width=2.5, extra='opacity="0.5"')
-        for d in (
-            f"M{left + 3} {mid} Q64 {mid + 14} {right - 3} {mid}",
-            f"M{left + 16} {top + 16} L{left + 16} {mid + 5}",
-            f"M64 {mid + 7} L64 {bottom + 12}",
-            f"M{right - 18} {top + 15} L{right - 18} {mid + 5}",
-        )
+def crescent(r, color):
+    """Shade along the lower right edge of a disc."""
+    return flat(f"M{polar(60, r)} A{r} {r} 0 0 1 {polar(240, r)} A{r * 1.25} {r * 1.25} 0 0 0 {polar(60, r)} Z", color)
+
+
+def parapet(r, merlons):
+    """A round stone tower: shadow, merlons, wall and floor."""
+    teeth = "".join(
+        f'<g transform="rotate({360 / merlons * i + 180 / merlons:.1f} 64 64)">'
+        + path(f"M55 {64 - r - 7} h18 v16 h-18 Z", STONE, width=4)
+        + "</g>"
+        for i in range(merlons)
+    )
+    joints = "".join(
+        path(f"M{polar(360 / merlons * i, r - 12)} L{polar(360 / merlons * i, r - 2)}", width=2.5, extra='opacity="0.55"')
+        for i in range(merlons)
+    )
+    return (
+        dot(70, 72, r + 4, "#000000", 0.22) + teeth + circle(64, 64, r, STONE) + crescent(r - 2.5, STONE_SHADE)
+        + joints + circle(64, 64, r - 13, FLOOR, width=4)
     )
 
 
-def battlements(left, top, body, light):
-    right = 128 - left
-    parts = []
-    for x, y in ((left - 2, top - 12), (left + 17, top - 5), (64 - 8, top - 2), (right - 33, top - 5), (right - 14, top - 12)):
-        parts.append(path(f"M{x} {y} h16 v14 h-16 Z", body, width=4))
-        parts.append(flat(f"M{x + 2} {y + 2} h12 v4 h-12 Z", light))
-    return "".join(parts)
+def moss(r):
+    """The forest touch: a few tufts on the rim."""
+
+    def tuft(angle, size):
+        x, y = (float(v) for v in polar(angle, r - 3).split())
+        blobs = ((0, 0, 7), (8, 3, 5), (-7, 4, 4.5), (3, -5, 4))
+        outline = "".join(circle(x + dx * size, y + dy * size, br * size, "#6ca636", width=4) for dx, dy, br in blobs)
+        fill = "".join(dot(x + dx * size, y + dy * size, br * size - 0.5, "#6ca636") for dx, dy, br in blobs)
+        return outline + fill + dot(x - 2 * size, y - 2 * size, 2.5 * size, "#9fd166")
+
+    return tuft(305, 0.75) + tuft(140, 0.55)
 
 
-def cone_roof(cy, half, height, color, shade, light):
-    tip = cy - height
-    roof = f"M64 {tip} L{64 + half} {cy} Q64 {cy + 16} {64 - half} {cy} Z"
+def barrel(x, top, width=18):
+    """A cannon barrel pointing up."""
+    left = x - width / 2
     return (
-        flat(roof, color)
-        + flat(f"M64 {tip} L{64 + half} {cy} Q{64 + half / 2} {cy + 7} {64 + 8} {cy + 8} Z", shade)
-        + path(f"M{64 - half * 0.6} {cy - 6} L{64 - 5} {tip + 10}", stroke=light, width=5)
-        + path(roof)
+        path(f"M{left} 66 L{left + 2} {top} h{width - 4} L{left + width} 66 Z", "#4d5568", width=4.5)
+        + path(f"M{left - 2} {top} h{width + 4} v9 h{-width - 4} Z", "#687188", width=4)
+        + path(f"M{left + 5} {top + 14} L{left + 5} 54", stroke="#9aa3b8", width=3.5)
     )
 
 
 def tower_lvl0():
-    legs = "".join(path(f"M{x} 112 L{x2} 70", stroke=INK, width=14) + path(f"M{x} 112 L{x2} 70", stroke="#8a5a33", width=7) for x, x2 in ((34, 44), (94, 84)))
-    braces = path("M39 100 L86 80 M89 100 L42 80", stroke="#6e4426", width=5)
-    deck = turret("#a8703f", "#86552e", "#c78d54", 30, 62, 74)
-    planks = path("M46 68 v14 M64 70 v14 M82 68 v14", width=2.5, extra='opacity="0.55"')
-    return shadow(64, 112, 42, 11) + legs + braces + deck + planks + cone_roof(48, 36, 36, "#d65a43", "#a93f2f", "#f08a6a")
+    planks = "".join(path(f"M{x} {64 - h} L{x} {64 + h}", width=2.5, extra='opacity="0.5"') for x, h in ((44, 31), (64, 37), (84, 31)))
+    posts = "".join(circle(*(float(v) for v in polar(a, 39).split()), 8, "#8a5a33", width=4) for a in (45, 135, 225, 315))
+    crossbow = (
+        path("M32 56 Q64 22 96 56", stroke=INK, width=13) + path("M32 56 Q64 22 96 56", stroke="#b0723c", width=6)
+        + path("M32 56 L64 70 L96 56", stroke="#f3ead2", width=3)
+        + path("M58 36 h12 v50 h-12 Z", "#8a5a33", width=4) + path("M64 18 L72 34 h-16 Z", "#d7dce5", width=4)
+    )
+    return (
+        dot(69, 71, 45, "#000000", 0.22) + circle(64, 64, 42, "#c78d54") + crescent(39.5, "#a3703f") + planks + posts
+        + crossbow + moss(42)
+    )
 
 
 def tower_lvl1():
-    drum = turret("#b9bfcb", "#939aab", "#d7dce5", 27, 60, 100)
-    door = path("M54 112 v-16 a10 10 0 0 1 20 0 v16 Z", "#5b3a24", width=4)
-    return (
-        shadow(64, 112, 48, 13) + drum + bricks(27, 60, 100) + door
-        + battlements(27, 60, "#b9bfcb", "#d7dce5")
-        + cone_roof(52, 32, 42, "#4a7fd4", "#3360a8", "#8db4f0")
-    )
+    mount = circle(64, 68, 21, "#8a5a33") + circle(64, 68, 9, "#5b3a24", width=4)
+    return parapet(44, 8) + barrel(64, 22, 20) + mount + moss(44)
 
 
 def tower_lvl2():
-    drum = turret("#c9c4b6", "#a39c8c", "#e3dfd3", 23, 54, 102)
-    door = path("M52 115 v-18 a12 12 0 0 1 24 0 v18 Z", "#5b3a24", width=4)
-    windows = "".join(path(f"M{x} 90 v-8 a5 5 0 0 1 10 0 v8 Z", "#ffd84a", width=3.5) for x in (32, 86))
-    band = path("M25 70 Q64 88 103 70", stroke="#d9a62e", width=6)
-    pole = path("M64 16 L64 4", width=4) + path("M64 4 L90 10 L64 17 Z", "#e2483a", width=3.5)
-    return (
-        shadow(64, 113, 52, 13) + drum + bricks(23, 54, 102) + band + door + windows
-        + battlements(23, 54, "#c9c4b6", "#e3dfd3")
-        + cone_roof(46, 34, 34, "#4a7fd4", "#3360a8", "#8db4f0")
-        + pole + circle(64, 16, 5, "#ffd84a", width=3)
-    )
+    ring = circle(64, 64, 34, "none", width=10) + ellipse(64, 64, 34, 34, "none", stroke="#e0ab2f", width=4.5)
+    mount = circle(64, 70, 23, "#6d5a63") + circle(64, 70, 10, "#e0ab2f", width=4)
+    studs = "".join(circle(*(float(v) for v in polar(a, 34).split()), 5, "#ffd84a", width=3) for a in (90, 180, 270))
+    return parapet(48, 10) + ring + studs + barrel(51, 20, 17) + barrel(77, 20, 17) + mount + moss(48)
+
+
+def facet(angle, length, half, color, light):
+    tip, a, b = polar(angle, length), polar(angle - half, length * 0.55), polar(angle + half, length * 0.55)
+    return path(f"M64 64 L{a} L{tip} L{b} Z", color, width=4) + flat(f"M64 64 L{a} L{tip} Z", light, 0.9)
 
 
 def tower_ice():
-    drum = turret("#bfe6f7", "#8cc4e0", "#e8f8ff", 27, 66, 102)
-    snow = path("M27 66 q6 16 13 4 q7 18 15 3 q8 17 17 2 q7 14 15 -1 q7 10 14 -8", "#ffffff", width=4)
-    crystals = (
-        path("M46 62 L36 30 L50 20 L60 60 Z", "#9fdcff", width=4)
-        + path("M82 62 L94 28 L80 18 L68 60 Z", "#7cc8f5", width=4)
-        + path("M52 64 L48 24 L64 2 L80 24 L76 64 Q64 70 52 64 Z", "#b9ecff")
-        + flat("M64 7 L77 25 L73 62 L65 65 Z", "#6db8ea")
-        + path("M56 28 L58 52", stroke="#ffffff", width=5)
-    )
-    return shadow(64, 113, 48, 13) + drum + bricks(27, 66, 102) + snow + crystals
+    frost = circle(64, 64, 31, "#e8f8ff", width=4)
+    spikes = "".join(facet(a, 46, 24, "#7cc8f5", "#b9ecff") for a in (0, 60, 120, 180, 240, 300))
+    heart = "".join(facet(a, 27, 36, "#b9ecff", "#ffffff") for a in (30, 120, 210, 300)) + circle(64, 64, 8, "#ffffff", width=3.5)
+    return parapet(44, 8) + frost + spikes + heart + moss(44)
+
+
+def flame(points, outer, inner, twist, color, width):
+    """A swirl of tongues seen from above."""
+    step = 360 / points
+    d = f"M{polar(twist, inner)}"
+    for i in range(points):
+        a = twist + step * i
+        d += f" Q{polar(a + step * 0.15, outer * 0.95)} {polar(a + step * 0.75, outer)}"
+        d += f" Q{polar(a + step * 0.6, inner * 1.15)} {polar(a + step, inner)}"
+    return path(d + " Z", color, width=width) if width else flat(d + " Z", color)
 
 
 def tower_fire():
-    drum = turret("#6d5a63", "#4f3f49", "#8a737d", 27, 66, 102)
-    glow = "".join(path(f"M{x} 96 v-9 a5.5 5.5 0 0 1 11 0 v9 Z", "#ff9a2e", width=3.5) for x in (38, 79))
-    bowl = path("M30 48 Q34 74 64 76 Q94 74 98 48 Z", "#c7803a") + ellipse(64, 48, 34, 9, "#7a3b1e", width=4)
-    flames = (
-        path("M40 50 C30 32 48 30 46 12 C60 22 58 30 62 34 C66 22 62 12 70 2 C74 20 92 24 84 36 C92 36 92 28 94 24 C102 44 90 54 80 52 Z", "#ff6a1f", width=4.5)
-        + flat("M50 49 C46 36 58 36 57 26 C66 34 62 40 66 40 C70 34 70 30 72 24 C80 36 82 46 74 50 Z", "#ffb02e")
-        + flat("M57 49 C55 42 62 40 63 34 C70 40 72 45 68 49 Z", "#fff0a0")
-    )
-    return shadow(64, 113, 48, 13) + drum + bricks(27, 66, 102) + glow + bowl + flames
+    bowl = circle(64, 64, 33, "#c7803a") + circle(64, 64, 25, "#5a2a18", width=4)
+    fire = flame(7, 34, 18, 0, "#ff6a1f", 4.5) + flame(6, 23, 12, 25, "#ffb02e", 0) + dot(64, 64, 8, "#fff0a0")
+    return parapet(44, 8) + bowl + fire + moss(44)
 
 
 def tower_electric():
-    drum = turret("#5d6478", "#444a5c", "#7d849a", 29, 70, 102)
-    bolt = path("M66 82 L54 99 L64 99 L58 112 L77 92 L66 92 L72 82 Z", "#ffe23d", width=3.5)
-    coil = path("M54 70 L58 40 L70 40 L74 70 Z", "#8d93a6", width=4) + "".join(
-        ellipse(64, y, rx, 6, "#e08a3c", width=4) for y, rx in ((66, 22), (55, 18), (44, 14))
+    coil = "".join(
+        circle(64, 64, r, fill, width=4) for r, fill in ((32, "#e08a3c"), (25, "#5d6478"), (21, "#e08a3c"), (15, "#5d6478"))
     )
-    orb = dot(64, 24, 27, "#fff27a", 0.35) + circle(64, 24, 18, "#ffe23d") + dot(58, 18, 6, "#fffbe0")
-    arcs = path("M42 22 L32 16 L36 30 L24 34 M86 22 L98 14 L94 30 L106 34", stroke="#fff27a", width=4.5)
-    return shadow(64, 113, 46, 13) + drum + bolt + coil + orb + arcs
+    arcs = "".join(
+        f'<g transform="rotate({a} 64 64)">'
+        + path("M64 50 L57 39 L69 33 L61 18", stroke=INK, width=9) + path("M64 50 L57 39 L69 33 L61 18", stroke="#fff27a", width=4)
+        + circle(61, 16, 5, "#ffe23d", width=3)
+        + "</g>"
+        for a in (45, 135, 225, 315)
+    )
+    orb = dot(64, 64, 19, "#fff27a", 0.4) + circle(64, 64, 12, "#ffe23d") + dot(60, 60, 4, "#fffbe0")
+    return parapet(44, 8) + coil + arcs + orb + moss(44)
 
 
 # --- enemies (128) ---------------------------------------------------------
