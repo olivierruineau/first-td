@@ -112,20 +112,7 @@
           150
         ],
         "zoom": 1
-      },
-      "ground": "ground_tile_forest",
-      "decor": [
-        "tree_a",
-        "tree_b",
-        "tree_a",
-        "tree_b",
-        "fern_a",
-        "fern_a",
-        "mushroom_a",
-        "log_a",
-        "rock_a",
-        "rock_b"
-      ]
+      }
     },
     {
       "id": 2,
@@ -237,7 +224,7 @@
           "gold": 7,
           "livesCost": 2,
           "boss": {
-            "hp": 495,
+            "hp": 404,
             "speed": 45,
             "gold": 30,
             "livesCost": 5,
@@ -253,8 +240,7 @@
           200
         ],
         "zoom": 1
-      },
-      "ground": "ground_tile"
+      }
     },
     {
       "id": 3,
@@ -399,8 +385,7 @@
           250
         ],
         "zoom": 1
-      },
-      "ground": "ground_tile"
+      }
     },
     {
       "id": 4,
@@ -571,8 +556,7 @@
           200
         ],
         "zoom": 1
-      },
-      "ground": "ground_tile"
+      }
     },
     {
       "id": 5,
@@ -777,8 +761,7 @@
           190
         ],
         "zoom": 0.85
-      },
-      "ground": "ground_tile"
+      }
     },
     {
       "id": 6,
@@ -870,7 +853,6 @@
         ],
         "zoom": 1
       },
-      "ground": "ground_tile",
       "waves": [
         {
           "count": 12,

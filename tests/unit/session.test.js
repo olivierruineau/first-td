@@ -4,7 +4,6 @@ import { createProfile } from '../../src/core/profile.js';
 import { createSaves } from '../../src/game/saves.js';
 import { createSession } from '../../src/game/session.js';
 import { frameLevel } from '../../src/view/layout.js';
-import { scatterDecor } from '../../src/view/decor.js';
 
 const frames = (session, count) => {
   for (let i = 0; i < count; i++) session.advance(1 / 60);
@@ -80,20 +79,6 @@ describe('level framing', () => {
         expect(y).toBeGreaterThan(view.y);
         expect(y).toBeLessThan(view.y + view.height);
       }
-    }
-  });
-
-  it('places the same scenery at every play, away from the spots', () => {
-    const level = levels.levels[0];
-    const view = frameLevel(level);
-    const decor = scatterDecor(level, view);
-    expect(decor).toEqual(scatterDecor(level, view));
-    expect(decor.length).toBeGreaterThan(5);
-    // Nothing reaches under the HUD buttons.
-    for (const d of decor)
-      expect(d.y - 80 * d.scale).toBeGreaterThanOrEqual(view.y + view.height * 0.15);
-    for (const d of decor) {
-      for (const [x, y] of level.spots) expect(Math.hypot(d.x - x, d.y - y)).toBeGreaterThan(50);
     }
   });
 });

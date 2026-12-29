@@ -145,7 +145,7 @@ button.next-wave:disabled {
 }
 
 .kind.swarm {
-  background: #8fd14f;
+  background: repeating-linear-gradient(#ffcc2e 0 0.2em, #1d1b26 0.2em 0.34em);
 }
 
 .popover {

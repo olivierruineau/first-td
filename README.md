@@ -31,7 +31,8 @@ npm run balance           # difficulté de chaque niveau, mesurée par des joueu
 - `src/data/` — niveaux (`levels.json`) et équilibrage
 - `src/scenes/` — affichage Phaser ; `src/ui/` — menus HTML
 - `tests/` — tests unitaires et d'équilibrage
-- `assets/` — images et sons ; `tools/` — génération des sprites et mesure d'équilibrage
+- `assets/` — images et sons ; `tools/generate_sprites.py` dessine tours, monstres, tirs et décors
+- `tools/` — aussi la mesure d'équilibrage
 
 ## Éléments
 
@@ -51,4 +52,5 @@ serrés) et boss. Chaque niveau finit par un boss.
 ## Équilibrage
 
 `tests/scenarios/balance.test.js` vérifie que la difficulté monte régulièrement d'un niveau à
-l'autre et qu'un joueur lent, qui place ses tours sans réfléchir, gagne chaque niveau en Moyen.
+l'autre et qu'un joueur lent, qui place ses tours sans réfléchir, gagne chaque niveau en Moyen mais y perd
+des vies.

@@ -1,4 +1,20 @@
-import { distanceToSegment, seededRandom } from './decor.js';
+function seededRandom(seed) {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function distanceToSegment([px, py], [ax, ay], [bx, by]) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const length = dx * dx + dy * dy;
+  const t = length ? Math.min(Math.max(((px - ax) * dx + (py - ay) * dy) / length, 0), 1) : 0;
+  return Math.hypot(px - ax - dx * t, py - ay - dy * t);
+}
 
 const TREES = ['tree_pine', 'tree_pine_b', 'tree_oak', 'tree_oak_b'];
 const UNDERGROWTH = ['bush', 'fern_a', 'mushroom_a', 'stump', 'log_a'];

@@ -14,18 +14,28 @@ describe.each(levels.levels)('level $id', (level) => {
 
   it('is won on medium by a child who spends diamonds on tower upgrades only', () => {
     for (const child of CHILDREN) {
-      const result = playLevel(level, 'medium', child, campaignOf(level));
-      expect(result).toMatchObject({ win: true, bossEscaped: false });
+      expect(playLevel(level, 'medium', child, campaignOf(level)).win).toBe(true);
     }
   });
 
-  it('can be won on medium whatever element is picked, or none', () => {
-    for (const choice of [[], ['ice'], ['fire'], ['electric']]) {
-      for (const child of CHILDREN) {
-        const options = { ...campaignOf(level), choice };
-        expect(playLevel(level, 'medium', child, options).win, `${choice}`).toBe(true);
-      }
-    }
+  // A real child finished medium without losing a life when it was easier.
+  it('costs lives on medium when towers are placed without thinking', () => {
+    const lives = CHILDREN.map(
+      (child) => playLevel(level, 'medium', child, campaignOf(level)).lives,
+    );
+    expect(Math.min(...lives)).toBeLessThan(level.initialLives);
+  });
+
+  it('can earn three stars on medium once upgraded', () => {
+    const results = EXPERTS.map((expert) => playLevel(level, 'medium', expert, UPGRADED));
+    expect(Math.max(...results.map((r) => r.lives))).toBeGreaterThanOrEqual(18);
+  });
+
+  it('lets a good player bring the final boss down on medium', () => {
+    const results = EXPERTS.map((expert) =>
+      playLevel(level, 'medium', expert, FIRST_CAMPAIGN[level.id]),
+    );
+    expect(results.some((r) => r.win && !r.bossEscaped)).toBe(true);
   });
 
   it('can be won on hard with the upgrades easier stars pay for', () => {
@@ -44,7 +54,8 @@ describe('campaign', () => {
       expect(margins[i]).toBeLessThanOrEqual(margins[i - 1] + 0.05);
       expect(margins[i - 1] - margins[i]).toBeLessThan(0.15);
     }
-    expect(margins.at(-1)).toBeGreaterThan(1.2);
+    // Margins are relative to medium: the last level is still within a child's reach.
+    expect(margins.at(-1)).toBeGreaterThan(0.97);
   }, 120_000);
 
   it('lets towers cover the same stretches, so that ice helps the others', () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FIXED_DT } from '../../src/config.js';
 import { createWorld } from '../../src/core/world.js';
+import { DIFFICULTY_HP } from '../../src/data/rules.js';
 
 const level = (overrides = {}) => ({
   id: 1,
@@ -52,7 +53,7 @@ describe('world', () => {
   it('scales enemy health with difficulty', () => {
     const world = createWorld(level(), { difficulty: 'hard' });
     run(world, 1.1);
-    expect(world.enemies[0].hp).toBe(7.5);
+    expect(world.enemies[0].hp).toBeCloseTo(5 * DIFFICULTY_HP.hard);
   });
 
   it('refuses what the player cannot afford or has not unlocked', () => {
