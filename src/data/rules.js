@@ -1,4 +1,4 @@
-// Balance constants, identical to godot-final. Level-specific values are in levels.json.
+// Balance constants. Level-specific values are in levels.json.
 export const DIFFICULTY_HP = { simple: 0.75, medium: 1, hard: 1.5 };
 
 export const ENEMY_RADIUS = 8;
@@ -9,17 +9,22 @@ export const TOWER = {
   evolveDamage: 1.5,
   evolveRange: 1.2,
   evolveFireRate: 1.3,
-  elementDamage: 0.85,
 };
 
 // Share of the gold spent on a tower given back when selling it.
 export const SELL_REFUND = 0.7;
 
+/**
+ * An element is offered for free once its `introLevel` is reached. Ice slows everything around the
+ * target, fire burns the target for a share of the tower's damage each second, electricity jumps
+ * from enemy to enemy.
+ */
 export const ELEMENTS = {
-  ice: { multiplier: 0.5, duration: 1.5 },
-  fire: { dps: 4, duration: 3 },
-  electric: { radius: 70, splashRatio: 0.5 },
+  ice: { introLevel: 3, radius: 90, multiplier: 0.5, duration: 2.5, vulnerability: 0.4 },
+  fire: { introLevel: 4, burnRatio: 0.8, duration: 3 },
+  electric: { introLevel: 5, jumps: 2, range: 130, damageRatio: 0.55 },
 };
 
+// Diamonds: each element upgrade makes its effect this much stronger.
+export const ELEMENT_UPGRADE = { bonus: 0.25, maxLevel: 3, baseCost: 20 };
 export const PERMANENT_UPGRADE = { damageBonus: 0.15, maxLevel: 5, baseCost: 15 };
-export const ELEMENT_UNLOCK_COST = 40;

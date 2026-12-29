@@ -70,7 +70,7 @@ export function createHud(root) {
         )
         .join('')}</div>`;
     } else if (!element) {
-      choice = '<em>Débloque des éléments<br />depuis la carte</em>';
+      choice = '<em>Les éléments arrivent<br />au niveau 3</em>';
     }
     return `
       <strong>${title}</strong>
@@ -126,10 +126,13 @@ export function createHud(root) {
       syncPopover(session);
       if (world.ended && screen('end').hidden) {
         write(field('result'), world.victory ? 'Victoire !' : 'Défaite…');
+        const news = session.newElements
+          .map((id) => ` Nouveau pouvoir : ${ELEMENT_LABELS[id].name} !`)
+          .join('');
         write(
           field('summary'),
           world.victory
-            ? `Vies restantes : ${world.lives}/${world.level.initialLives}. Diamants gagnés : ${session.diamonds}.`
+            ? `Vies restantes : ${world.lives}/${world.level.initialLives}. Diamants gagnés : ${session.diamonds}.${news}`
             : 'Essaie une autre place pour tes tours !',
         );
         screen('end').hidden = false;

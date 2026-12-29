@@ -2,8 +2,14 @@ import availableNode from '../../assets/sprites/map_nodes/available.png';
 import doneNode from '../../assets/sprites/map_nodes/done.png';
 import lockedNode from '../../assets/sprites/map_nodes/locked.png';
 import worldMap from '../../assets/sprites/backgrounds/world_map.png';
-import { isLevelUnlocked, upgradeCost } from '../core/profile.js';
-import { ELEMENT_UNLOCK_COST, PERMANENT_UPGRADE } from '../data/rules.js';
+import {
+  elementLevel,
+  elementUpgradeCost,
+  isLevelUnlocked,
+  unlockedElements,
+  upgradeCost,
+} from '../core/profile.js';
+import { ELEMENT_UPGRADE, ELEMENTS, PERMANENT_UPGRADE } from '../data/rules.js';
 import { button, diamonds, DIFFICULTY_LABELS, ELEMENT_LABELS } from './dom.js';
 
 // The world map is drawn in the coordinates of the Godot scene.
@@ -102,6 +108,22 @@ export function createMenus(root) {
     },
 
     upgrades(profile) {
+      const available = unlockedElements(profile);
+      const elementCard = ([id, { name, effect }]) => {
+        const level = elementLevel(profile, id);
+        const cost = elementUpgradeCost(profile, id);
+        let action = `<em>Gagne le niveau ${ELEMENTS[id].introLevel - 1}</em>`;
+        if (available.includes(id)) {
+          action = `<em>Force ${level}/${ELEMENT_UPGRADE.maxLevel}</em>`;
+          if (level < ELEMENT_UPGRADE.maxLevel) {
+            action += button('element-upgrade', `Améliorer ${diamonds(cost)}`, {
+              value: id,
+              extra: profile.diamonds < cost ? 'disabled' : '',
+            });
+          }
+        }
+        return `<div class="card ${id}"><strong>${name}</strong><small>${effect}</small>${action}</div>`;
+      };
       const maxed = profile.upgradeLevel >= PERMANENT_UPGRADE.maxLevel;
       const cost = upgradeCost(profile);
       const upgrade = maxed
@@ -109,16 +131,7 @@ export function createMenus(root) {
         : button('upgrade', `Améliorer ${diamonds(cost)}`, {
             extra: profile.diamonds < cost ? 'disabled' : '',
           });
-      const elements = Object.entries(ELEMENT_LABELS).map(([id, { name, effect }]) => {
-        const unlocked = profile.unlockedElements.includes(id);
-        const action = unlocked
-          ? '<em>Débloqué</em>'
-          : button('unlock', `Débloquer ${diamonds(ELEMENT_UNLOCK_COST)}`, {
-              value: id,
-              extra: profile.diamonds < ELEMENT_UNLOCK_COST ? 'disabled' : '',
-            });
-        return `<div class="card ${id}"><strong>${name}</strong><small>${effect}</small>${action}</div>`;
-      });
+      const elements = Object.entries(ELEMENT_LABELS).map(elementCard);
       show(
         'upgrades',
         `<h1>Améliorations</h1>

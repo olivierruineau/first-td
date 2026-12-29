@@ -1,4 +1,4 @@
-import { ELEMENT_UNLOCK_COST, PERMANENT_UPGRADE } from '../data/rules.js';
+import { ELEMENT_UPGRADE, ELEMENTS, PERMANENT_UPGRADE } from '../data/rules.js';
 
 /** Progression of one save slot. Functions mutate the profile and return false when refused. */
 export function createProfile(difficulty = 'medium') {
@@ -7,7 +7,7 @@ export function createProfile(difficulty = 'medium') {
     diamonds: 0,
     completedLevels: [],
     upgradeLevel: 0,
-    unlockedElements: [],
+    elementLevels: {},
   };
 }
 
@@ -27,11 +27,21 @@ export function buyUpgrade(profile) {
   return true;
 }
 
-export function unlockElement(profile, element) {
-  if (profile.unlockedElements.includes(element) || profile.diamonds < ELEMENT_UNLOCK_COST) {
-    return false;
-  }
-  profile.diamonds -= ELEMENT_UNLOCK_COST;
-  profile.unlockedElements.push(element);
+/** Elements offered so far: they stay available on every level once reached. */
+export const unlockedElements = (profile) =>
+  Object.keys(ELEMENTS).filter((id) => isLevelUnlocked(profile, ELEMENTS[id].introLevel));
+
+export const elementLevel = (profile, id) => profile.elementLevels[id] ?? 0;
+
+export const elementUpgradeCost = (profile, id) =>
+  ELEMENT_UPGRADE.baseCost * (elementLevel(profile, id) + 1);
+
+export function buyElementUpgrade(profile, id) {
+  const cost = elementUpgradeCost(profile, id);
+  const level = elementLevel(profile, id);
+  if (!unlockedElements(profile).includes(id)) return false;
+  if (level >= ELEMENT_UPGRADE.maxLevel || profile.diamonds < cost) return false;
+  profile.diamonds -= cost;
+  profile.elementLevels = { ...profile.elementLevels, [id]: level + 1 };
   return true;
 }
