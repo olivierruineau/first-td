@@ -1,0 +1,26 @@
+{
+  "name": "first-td",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tower defense 2D pour enfant, en JavaScript (portage du projet Godot, tag godot-final).",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write src tests tools package.json eslint.config.js",
+    "format:check": "prettier --check src tests tools package.json eslint.config.js",
+    "check": "npm run lint && npm run format:check && npm test",
+    "export:godot": "node tools/export-godot-data.mjs",
+    "parity:godot": "bash tools/parity/run-godot.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "vitest": "^5.1.2"
+  }
+}

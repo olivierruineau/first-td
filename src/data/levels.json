@@ -1,0 +1,844 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "initialLives": 20,
+      "initialGold": 100,
+      "towerCost": 20,
+      "towerEvolveCost": 30,
+      "towerEvolveCost2": 55,
+      "towerDamage": 5,
+      "towerRange": 100,
+      "towerFireRate": 1,
+      "projectileSpeed": 300,
+      "path": [
+        [
+          100,
+          300
+        ],
+        [
+          400,
+          300
+        ],
+        [
+          400,
+          100
+        ],
+        [
+          700,
+          100
+        ]
+      ],
+      "spots": [
+        [
+          50,
+          150
+        ],
+        [
+          250,
+          230
+        ],
+        [
+          450,
+          200
+        ],
+        [
+          600,
+          60
+        ],
+        [
+          350,
+          150
+        ]
+      ],
+      "waves": [
+        {
+          "count": 6,
+          "interval": 1.3,
+          "delay": 5,
+          "hp": 10,
+          "speed": 70,
+          "gold": 5,
+          "livesCost": 1
+        },
+        {
+          "count": 8,
+          "interval": 1.2,
+          "delay": 25,
+          "hp": 16,
+          "speed": 75,
+          "gold": 5,
+          "livesCost": 1,
+          "boss": {
+            "hp": 90,
+            "speed": 55,
+            "gold": 15,
+            "livesCost": 2,
+            "diamonds": 10,
+            "delayAfter": 2
+          }
+        },
+        {
+          "count": 10,
+          "interval": 1.1,
+          "delay": 25,
+          "hp": 22,
+          "speed": 78,
+          "gold": 6,
+          "livesCost": 2
+        },
+        {
+          "count": 10,
+          "interval": 1,
+          "delay": 20,
+          "hp": 26,
+          "speed": 82,
+          "gold": 6,
+          "livesCost": 2
+        }
+      ],
+      "camera": {
+        "position": [
+          350,
+          150
+        ],
+        "zoom": 1
+      },
+      "ground": "ground_tile_forest",
+      "decor": [
+        "tree_a",
+        "tree_b",
+        "tree_a",
+        "tree_b",
+        "fern_a",
+        "fern_a",
+        "mushroom_a",
+        "log_a",
+        "rock_a",
+        "rock_b"
+      ]
+    },
+    {
+      "id": 2,
+      "initialLives": 20,
+      "initialGold": 110,
+      "towerCost": 20,
+      "towerEvolveCost": 30,
+      "towerEvolveCost2": 55,
+      "towerDamage": 5,
+      "towerRange": 100,
+      "towerFireRate": 1,
+      "projectileSpeed": 300,
+      "path": [
+        [
+          250,
+          300
+        ],
+        [
+          250,
+          80
+        ],
+        [
+          550,
+          80
+        ],
+        [
+          550,
+          320
+        ],
+        [
+          850,
+          320
+        ]
+      ],
+      "spots": [
+        [
+          120,
+          220
+        ],
+        [
+          310,
+          190
+        ],
+        [
+          400,
+          60
+        ],
+        [
+          610,
+          200
+        ],
+        [
+          700,
+          280
+        ]
+      ],
+      "waves": [
+        {
+          "count": 7,
+          "interval": 1.3,
+          "delay": 5,
+          "hp": 14,
+          "speed": 72,
+          "gold": 5,
+          "livesCost": 1
+        },
+        {
+          "count": 9,
+          "interval": 1.2,
+          "delay": 22,
+          "hp": 20,
+          "speed": 76,
+          "gold": 5,
+          "livesCost": 1,
+          "boss": {
+            "hp": 110,
+            "speed": 55,
+            "gold": 15,
+            "livesCost": 2,
+            "diamonds": 10,
+            "delayAfter": 2
+          }
+        },
+        {
+          "count": 10,
+          "interval": 1.1,
+          "delay": 22,
+          "hp": 26,
+          "speed": 80,
+          "gold": 6,
+          "livesCost": 2
+        },
+        {
+          "count": 8,
+          "interval": 0.9,
+          "delay": 15,
+          "hp": 18,
+          "speed": 110,
+          "gold": 6,
+          "livesCost": 1,
+          "type": "fast"
+        },
+        {
+          "count": 12,
+          "interval": 1,
+          "delay": 20,
+          "hp": 30,
+          "speed": 82,
+          "gold": 7,
+          "livesCost": 2
+        }
+      ],
+      "camera": {
+        "position": [
+          425,
+          200
+        ],
+        "zoom": 1
+      },
+      "ground": "ground_tile"
+    },
+    {
+      "id": 3,
+      "initialLives": 20,
+      "initialGold": 120,
+      "towerCost": 22,
+      "towerEvolveCost": 32,
+      "towerEvolveCost2": 58,
+      "towerDamage": 5,
+      "towerRange": 100,
+      "towerFireRate": 1,
+      "projectileSpeed": 300,
+      "path": [
+        [
+          200,
+          300
+        ],
+        [
+          200,
+          100
+        ],
+        [
+          450,
+          100
+        ],
+        [
+          450,
+          400
+        ],
+        [
+          700,
+          400
+        ],
+        [
+          900,
+          150
+        ]
+      ],
+      "spots": [
+        [
+          100,
+          200
+        ],
+        [
+          260,
+          150
+        ],
+        [
+          350,
+          250
+        ],
+        [
+          550,
+          350
+        ],
+        [
+          650,
+          300
+        ],
+        [
+          820,
+          220
+        ]
+      ],
+      "waves": [
+        {
+          "count": 8,
+          "interval": 1.3,
+          "delay": 5,
+          "hp": 18,
+          "speed": 72,
+          "gold": 5,
+          "livesCost": 1
+        },
+        {
+          "count": 10,
+          "interval": 1.2,
+          "delay": 22,
+          "hp": 26,
+          "speed": 76,
+          "gold": 5,
+          "livesCost": 1,
+          "boss": {
+            "hp": 130,
+            "speed": 55,
+            "gold": 16,
+            "livesCost": 2,
+            "diamonds": 12,
+            "delayAfter": 2
+          }
+        },
+        {
+          "count": 10,
+          "interval": 1.1,
+          "delay": 22,
+          "hp": 32,
+          "speed": 80,
+          "gold": 6,
+          "livesCost": 2
+        },
+        {
+          "count": 9,
+          "interval": 0.85,
+          "delay": 15,
+          "hp": 22,
+          "speed": 115,
+          "gold": 6,
+          "livesCost": 1,
+          "type": "fast"
+        },
+        {
+          "count": 13,
+          "interval": 1,
+          "delay": 20,
+          "hp": 38,
+          "speed": 82,
+          "gold": 7,
+          "livesCost": 2
+        },
+        {
+          "count": 14,
+          "interval": 0.95,
+          "delay": 20,
+          "hp": 42,
+          "speed": 84,
+          "gold": 7,
+          "livesCost": 2
+        }
+      ],
+      "camera": {
+        "position": [
+          450,
+          250
+        ],
+        "zoom": 1
+      },
+      "ground": "ground_tile"
+    },
+    {
+      "id": 4,
+      "initialLives": 20,
+      "initialGold": 130,
+      "towerCost": 24,
+      "towerEvolveCost": 34,
+      "towerEvolveCost2": 61,
+      "towerDamage": 5,
+      "towerRange": 100,
+      "towerFireRate": 1,
+      "projectileSpeed": 300,
+      "path": [
+        [
+          150,
+          0
+        ],
+        [
+          150,
+          350
+        ],
+        [
+          350,
+          350
+        ],
+        [
+          350,
+          0
+        ],
+        [
+          600,
+          0
+        ],
+        [
+          600,
+          350
+        ],
+        [
+          900,
+          350
+        ],
+        [
+          900,
+          100
+        ]
+      ],
+      "spots": [
+        [
+          80,
+          100
+        ],
+        [
+          230,
+          250
+        ],
+        [
+          280,
+          100
+        ],
+        [
+          480,
+          130
+        ],
+        [
+          530,
+          250
+        ],
+        [
+          780,
+          280
+        ],
+        [
+          870,
+          200
+        ]
+      ],
+      "waves": [
+        {
+          "count": 9,
+          "interval": 1.3,
+          "delay": 5,
+          "hp": 24,
+          "speed": 74,
+          "gold": 5,
+          "livesCost": 1
+        },
+        {
+          "count": 11,
+          "interval": 1.2,
+          "delay": 20,
+          "hp": 32,
+          "speed": 78,
+          "gold": 6,
+          "livesCost": 1,
+          "boss": {
+            "hp": 150,
+            "speed": 55,
+            "gold": 17,
+            "livesCost": 2,
+            "diamonds": 14,
+            "delayAfter": 2
+          }
+        },
+        {
+          "count": 11,
+          "interval": 1.1,
+          "delay": 20,
+          "hp": 46,
+          "speed": 82,
+          "gold": 6,
+          "livesCost": 2
+        },
+        {
+          "count": 10,
+          "interval": 0.8,
+          "delay": 15,
+          "hp": 26,
+          "speed": 118,
+          "gold": 6,
+          "livesCost": 1,
+          "type": "fast"
+        },
+        {
+          "count": 14,
+          "interval": 1,
+          "delay": 20,
+          "hp": 55,
+          "speed": 84,
+          "gold": 7,
+          "livesCost": 2
+        },
+        {
+          "count": 15,
+          "interval": 0.95,
+          "delay": 20,
+          "hp": 64,
+          "speed": 86,
+          "gold": 7,
+          "livesCost": 2
+        },
+        {
+          "count": 16,
+          "interval": 0.9,
+          "delay": 18,
+          "hp": 74,
+          "speed": 88,
+          "gold": 8,
+          "livesCost": 3
+        }
+      ],
+      "camera": {
+        "position": [
+          450,
+          200
+        ],
+        "zoom": 1
+      },
+      "ground": "ground_tile"
+    },
+    {
+      "id": 5,
+      "initialLives": 20,
+      "initialGold": 140,
+      "towerCost": 26,
+      "towerEvolveCost": 36,
+      "towerEvolveCost2": 64,
+      "towerDamage": 5,
+      "towerRange": 100,
+      "towerFireRate": 1,
+      "projectileSpeed": 300,
+      "path": [
+        [
+          0,
+          0
+        ],
+        [
+          180,
+          0
+        ],
+        [
+          180,
+          380
+        ],
+        [
+          400,
+          380
+        ],
+        [
+          400,
+          0
+        ],
+        [
+          620,
+          0
+        ],
+        [
+          620,
+          380
+        ],
+        [
+          840,
+          380
+        ],
+        [
+          840,
+          0
+        ],
+        [
+          1050,
+          0
+        ],
+        [
+          1050,
+          200
+        ]
+      ],
+      "spots": [
+        [
+          90,
+          60
+        ],
+        [
+          240,
+          190
+        ],
+        [
+          310,
+          340
+        ],
+        [
+          460,
+          190
+        ],
+        [
+          530,
+          340
+        ],
+        [
+          680,
+          190
+        ],
+        [
+          750,
+          340
+        ],
+        [
+          950,
+          120
+        ]
+      ],
+      "waves": [
+        {
+          "count": 10,
+          "interval": 1.3,
+          "delay": 5,
+          "hp": 30,
+          "speed": 74,
+          "gold": 5,
+          "livesCost": 1
+        },
+        {
+          "count": 12,
+          "interval": 1.2,
+          "delay": 20,
+          "hp": 40,
+          "speed": 78,
+          "gold": 6,
+          "livesCost": 1,
+          "boss": {
+            "hp": 170,
+            "speed": 55,
+            "gold": 18,
+            "livesCost": 2,
+            "diamonds": 16,
+            "delayAfter": 2
+          }
+        },
+        {
+          "count": 12,
+          "interval": 1.1,
+          "delay": 20,
+          "hp": 51,
+          "speed": 82,
+          "gold": 6,
+          "livesCost": 2
+        },
+        {
+          "count": 11,
+          "interval": 0.8,
+          "delay": 15,
+          "hp": 30,
+          "speed": 120,
+          "gold": 6,
+          "livesCost": 1,
+          "type": "fast"
+        },
+        {
+          "count": 15,
+          "interval": 1,
+          "delay": 20,
+          "hp": 60,
+          "speed": 84,
+          "gold": 7,
+          "livesCost": 2
+        },
+        {
+          "count": 13,
+          "interval": 1.1,
+          "delay": 20,
+          "hp": 67,
+          "speed": 86,
+          "gold": 7,
+          "livesCost": 2,
+          "boss": {
+            "hp": 200,
+            "speed": 58,
+            "gold": 20,
+            "livesCost": 2,
+            "diamonds": 18,
+            "delayAfter": 2
+          }
+        },
+        {
+          "count": 16,
+          "interval": 0.95,
+          "delay": 20,
+          "hp": 73,
+          "speed": 88,
+          "gold": 8,
+          "livesCost": 2
+        },
+        {
+          "count": 18,
+          "interval": 0.9,
+          "delay": 18,
+          "hp": 80,
+          "speed": 90,
+          "gold": 8,
+          "livesCost": 3
+        }
+      ],
+      "camera": {
+        "position": [
+          525,
+          190
+        ],
+        "zoom": 0.85
+      },
+      "ground": "ground_tile"
+    },
+    {
+      "id": 6,
+      "initialLives": 20,
+      "initialGold": 150,
+      "towerCost": 28,
+      "towerEvolveCost": 38,
+      "towerEvolveCost2": 67,
+      "towerDamage": 5,
+      "towerRange": 100,
+      "towerFireRate": 1,
+      "projectileSpeed": 300,
+      "path": [
+        [
+          100,
+          100
+        ],
+        [
+          100,
+          350
+        ],
+        [
+          350,
+          350
+        ],
+        [
+          350,
+          150
+        ],
+        [
+          600,
+          150
+        ],
+        [
+          600,
+          400
+        ],
+        [
+          850,
+          400
+        ],
+        [
+          850,
+          200
+        ]
+      ],
+      "spots": [
+        [
+          200,
+          150
+        ],
+        [
+          230,
+          420
+        ],
+        [
+          420,
+          300
+        ],
+        [
+          480,
+          90
+        ],
+        [
+          670,
+          280
+        ],
+        [
+          720,
+          460
+        ],
+        [
+          780,
+          300
+        ]
+      ],
+      "waveGenerator": {
+        "bossWaveIndices": [
+          2,
+          7
+        ]
+      },
+      "camera": {
+        "position": [
+          475,
+          250
+        ],
+        "zoom": 1
+      },
+      "ground": "ground_tile"
+    }
+  ],
+  "mapNodes": [
+    [
+      120,
+      400
+    ],
+    [
+      300,
+      250
+    ],
+    [
+      500,
+      400
+    ],
+    [
+      700,
+      250
+    ],
+    [
+      880,
+      400
+    ],
+    [
+      1060,
+      250
+    ]
+  ]
+}
