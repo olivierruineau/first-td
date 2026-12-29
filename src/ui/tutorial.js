@@ -1,17 +1,5 @@
-import { button } from './dom.js';
+import { button, SPRITES } from './dom.js';
 import { CARDS } from './tutorialCards.js';
-
-const SPRITES = Object.fromEntries(
-  Object.entries(
-    import.meta.glob(
-      ['../../assets/sprites/*/{towers,enemies}/*.svg', '../../assets/sprites/shots/*.svg'],
-      { eager: true, query: '?url', import: 'default' },
-    ),
-  ).map(([path, url]) => {
-    const [, folder, name] = path.match(/sprites\/(\w+)\/(?:\w+\/)?(\w+)\.svg$/);
-    return [folder === 'shots' ? name : `${folder}/${name}`, url];
-  }),
-);
 
 const image = (name, extra = '') => `<img src="${SPRITES[name]}" alt="" ${extra} />`;
 /** A tower is its base and, over it, the part that turns; weapons point to the right. */
@@ -29,8 +17,21 @@ function scene({ tower: name, shot, targets, effect = 'plain', aimed, friend }) 
   </div>`;
 }
 
-const monsters = (names) =>
-  `<div class="monsters">${names.map((name) => image(name)).join('')}</div>`;
+const SIGNS = {
+  snow: '<path d="M12 4v16M5 8l14 8M19 8L5 16" stroke="#bfeaff" stroke-width="2.500" stroke-linecap="round"/>',
+  drop: '<path d="M12 3l5 9.500a5.800 5.800 0 1 1-10 0z" fill="#5ec8ff"/>',
+  flame:
+    '<path d="M12 3l5 9.500a5.800 5.800 0 1 1-10 0z" fill="#ff8a1f"/><circle cx="12" cy="16" r="2.500" fill="#ffd23d"/>',
+};
+const sign = (mark) =>
+  mark
+    ? `<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1a1f2e"/>${SIGNS[mark]}</svg>`
+    : '';
+
+const monsters = (names, mark) =>
+  `<div class="monsters">${names
+    .map((name) => `<span class="monster">${image(name)}${sign(mark)}</span>`)
+    .join('')}</div>`;
 
 const versus = ({ good, bad }) => `<div class="versus">
   <figure class="good">${tower(good)}<figcaption>✔ Fait très mal</figcaption></figure>
@@ -46,7 +47,7 @@ const emblem = (items) =>
 function picture(card) {
   if (card.scene) return scene(card.scene);
   if (card.emblem) return emblem(card.emblem);
-  return monsters(card.monsters) + (card.versus ? versus(card.versus) : '');
+  return monsters(card.monsters, card.mark) + (card.versus ? versus(card.versus) : '');
 }
 
 /** The pop-up cards, shown over everything else. */

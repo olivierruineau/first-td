@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { canEvolve, pickTarget } from '../core/tower.js';
 import { ELEMENTS, TOWER } from '../data/rules.js';
 import { growForest } from '../view/forest.js';
-import { frameLevel } from '../view/layout.js';
+import { frameLevel, labelOffset } from '../view/layout.js';
 import { facing, walkFrame } from '../view/walk.js';
 import { WORLD_LOOK } from '../view/worlds.js';
 import { preloadAssets } from './assets.js';
@@ -48,8 +48,6 @@ const TOUCH_RADIUS = 36;
 const SOUND_GAP_MS = 70;
 const REFERENCE_WIDTH = 800;
 const MAX_SIZE = 1.35;
-// Height under the HUD where there is no room for a label above a marker.
-const TOP_BAND = 120;
 
 /** Draws the current session and forwards taps on spots; holds no game rule. */
 export class LevelScene extends Phaser.Scene {
@@ -70,7 +68,7 @@ export class LevelScene extends Phaser.Scene {
     const view = frameLevel(level);
     const look = WORLD_LOOK[level.world];
     this.world = level.world;
-    this.viewTop = view.y;
+    this.view = view;
     // Large maps are shown smaller, so what matters on them is drawn bigger.
     this.size = Phaser.Math.Clamp(view.width / REFERENCE_WIDTH, 1, MAX_SIZE);
     this.cameras.main.setZoom(this.scale.width / view.width);
@@ -150,9 +148,7 @@ export class LevelScene extends Phaser.Scene {
       .circle(x, y, 19 * this.size, color)
       .setStrokeStyle(4, 0xffffff)
       .setDepth(DEPTH.path);
-    // Near the top of the screen the label would hide behind the HUD: put it beside the marker.
-    const high = y - this.viewTop < TOP_BAND * this.size;
-    const [dx, dy] = high ? [58, 0] : [0, -34];
+    const [dx, dy] = labelOffset([x, y], this.view, this.size);
     this.label(x + dx * this.size, y + dy * this.size, label, 15 * this.size).setDepth(DEPTH.top);
   }
 
@@ -438,7 +434,8 @@ export class LevelScene extends Phaser.Scene {
         .sprite(enemy.x, enemy.y, this.skin(`walk/${name}`))
         .setDisplaySize(size * this.size, size * this.size)
         .setOrigin(0.5, 0.56)
-        .setDepth(enemy.type === 'eagle' ? DEPTH.flying : DEPTH.enemy);
+        // Bosses are too big to walk under the towers.
+        .setDepth(['eagle', 'boss'].includes(enemy.type) ? DEPTH.flying : DEPTH.enemy);
       sprite.walk = sprite.texture.key;
       return sprite;
     });

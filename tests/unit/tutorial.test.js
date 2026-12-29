@@ -47,7 +47,8 @@ describe('tutorial', () => {
 
   it('has a text for every card, each shown once in a campaign', () => {
     const shown = campaign().flatMap((level) => [...level.start, ...level.victory]);
-    expect(shown.sort()).toEqual(Object.keys(CARDS).sort());
+    // The difficulty card comes with a tap on the map, not with the campaign.
+    expect([...shown, 'difficulty'].sort()).toEqual(Object.keys(CARDS).sort());
   });
 
   it('does not tell a game saved before it what it already went through', () => {

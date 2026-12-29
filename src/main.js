@@ -48,6 +48,8 @@ const app = {
   levelId: null,
   worldId: null,
   session: null,
+  // Kept from one level to the next.
+  speed: 1,
 };
 
 const persist = () => saves.save(app.slot, app.profile);
@@ -120,16 +122,19 @@ function openLevel(id) {
   if (app.session) persist();
   app.levelId = id;
   const level = levels.levels[id - 1];
+  app.worldId = level.world;
   const opens = openedBy(id);
   const session = createSession(level, app.profile, () => {
     persist();
     // What the victory opens is shown over the result, once it has been read.
     teach(unlockedCards(app.profile), { delayed: true });
   });
+  session.speed = app.speed;
   session.opens = opens;
   session.last = id === levels.levels.length;
   app.session = session;
   app.ui.menus.hide();
+  app.ui.hud.reset();
   app.ui.hud.show(null);
   app.ui.tutorial.hide();
   redraw();
@@ -195,9 +200,11 @@ app.ui = createUI(document.querySelector('#ui'), {
     showMap({ entering: to > from ? 'right' : 'left' });
   },
   difficulty(id) {
+    if (id === app.profile.difficulty) return;
     app.profile.difficulty = id;
     persist();
     showMap();
+    teach(['difficulty']);
   },
   level(value) {
     const id = Number(value);
@@ -217,13 +224,15 @@ app.ui = createUI(document.querySelector('#ui'), {
   'diamond-upgrade': (id) => buy((profile) => buyDiamondUpgrade(profile, id)),
 
   restart: () => openLevel(app.levelId),
+  'next-level': () => openLevel(app.levelId + 1),
   pause,
   resume() {
     app.session.paused = false;
     app.ui.hud.show(null);
   },
   speed() {
-    app.session.speed = SPEEDS[(SPEEDS.indexOf(app.session.speed) + 1) % SPEEDS.length];
+    app.speed = SPEEDS[(SPEEDS.indexOf(app.speed) + 1) % SPEEDS.length];
+    app.session.speed = app.speed;
   },
   sound() {
     setMuted(!app.muted);
@@ -239,6 +248,8 @@ app.ui = createUI(document.querySelector('#ui'), {
   'next-wave': () => app.session.world.callNextWave(),
   build: () => onSpot('build'),
   evolve: () => onSpot('evolve'),
+  // Selling takes a second tap, so that a slip does not lose a tower.
+  'ask-sell': () => app.ui.hud.askSell(app.session.selected),
   sell: () => onSpot('sell'),
   element: (id) => onSpot('specialize', id),
 });

@@ -58,6 +58,17 @@ const difficultyButtons = (action, current) =>
     )
     .join('');
 
+/** What one level of a diamond upgrade brings. */
+function upgradeEffect(id) {
+  const { bonus } = DIAMOND_UPGRADES[id];
+  return {
+    range: `+${Math.round(bonus * 100)} % de portée`,
+    rate: `+${Math.round(bonus * 100)} % de cadence`,
+    purse: `+${bonus} or au départ`,
+    hearts: `+${bonus} vies au départ`,
+  }[id];
+}
+
 /** The full screens between two levels. */
 export function createMenus(root) {
   const show = (name, html, extra = '') => {
@@ -209,7 +220,11 @@ export function createMenus(root) {
             });
           }
         }
-        return `<div class="card ${id}"><strong>${title}</strong><small>${effect}</small>${action}</div>`;
+        // The name of a power already there opens its card again.
+        const heading = available.includes(id)
+          ? button('card', `${title} ⓘ`, { value: id, extra: 'class="about"' })
+          : `<strong>${title}</strong>`;
+        return `<div class="card ${id}">${heading}<small>${effect}</small>${action}</div>`;
       };
       const maxed = profile.upgradeLevel >= PERMANENT_UPGRADE.maxLevel;
       const cost = upgradeCost(profile);
@@ -232,24 +247,25 @@ export function createMenus(root) {
                   value: id,
                   extra: profile.diamonds < price ? 'disabled' : '',
                 });
-          return `<div class="upgrade"><span>${UPGRADE_LABELS[id]} ${profile[field]}/${maxLevel}</span>${action}</div>`;
+          return `<div class="upgrade"><span>${UPGRADE_LABELS[id]} ${profile[field]}/${maxLevel}</span><small>${upgradeEffect(id)}</small>${action}</div>`;
         })
         .join('');
       show(
         'upgrades',
         `<div class="row heading">
+           ${button('map', '‹ Carte')}
            <h1>Améliorations</h1>
            <span class="stat">${diamonds(profile.diamonds)}</span>
          </div>
          <div class="row">
            <div class="upgrade">
-             <span>Force ${profile.upgradeLevel}/${PERMANENT_UPGRADE.maxLevel}</span>
+             <span>Dégâts ${profile.upgradeLevel}/${PERMANENT_UPGRADE.maxLevel}</span>
+             <small>+${Math.round(PERMANENT_UPGRADE.damageBonus * 100)} % de dégâts</small>
              ${upgrade}
            </div>
            ${extras}
          </div>
-         <div class="cards${elements.length > 3 ? ' many' : ''}">${elements.join('')}</div>
-         ${button('map', 'Retour à la carte')}`,
+         <div class="cards${elements.length > 3 ? ' many' : ''}">${elements.join('')}</div>`,
       );
     },
   };
