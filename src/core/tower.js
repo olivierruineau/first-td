@@ -1,4 +1,10 @@
-import { DIAMOND_UPGRADES, ELEMENTS, PERMANENT_UPGRADE, TOWER } from '../data/rules.js';
+import {
+  DIAMOND_UPGRADES,
+  ELEMENT_UPGRADE,
+  ELEMENTS,
+  PERMANENT_UPGRADE,
+  TOWER,
+} from '../data/rules.js';
 import { distance } from './math.js';
 
 export const baseRange = (level, rangeLevel = 0) =>
@@ -41,8 +47,11 @@ export function specializeTower(tower, element, power = 1) {
   tower.power = power;
   tower.range *= rangeMultiplier;
   tower.fireRate *= fireRateMultiplier;
-  // Specialisations that hit harder also gain from their upgrades this way.
-  if (damageMultiplier) tower.damage *= damageMultiplier * power;
+  // Every upgrade bought with diamonds is felt on the blows themselves; those that hit harder gain
+  // the full share.
+  tower.damage *= damageMultiplier
+    ? damageMultiplier * power
+    : 1 + (power - 1) * ELEMENT_UPGRADE.damageShare;
   return true;
 }
 

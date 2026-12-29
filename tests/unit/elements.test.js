@@ -82,7 +82,9 @@ describe('elements', () => {
   });
 
   it('gets stronger with its upgrades', () => {
-    expect(strike('fire', [500], 1.5).enemies[0].dps).toBeCloseTo(27);
+    // Blows gain 20 % (40 % of the upgrade), and the burn follows them as well as its own bonus.
+    expect(strike('fire', [500], 1.5).tower.damage).toBeCloseTo(22.5 * 1.2);
+    expect(strike('fire', [500], 1.5).enemies[0].dps).toBeCloseTo(32.4);
     expect(strike('ice', [500], 1.5).enemies[0].slowTime).toBeCloseTo(3.75);
   });
 
@@ -116,7 +118,7 @@ describe('elements', () => {
 
   it('a teleporter sends its target back, then has to recharge', () => {
     const { tower, enemies } = strike('teleport', [500]);
-    expect(tower.recharge).toBe(4);
+    expect(tower.recharge).toBe(2);
     expect(enemies[0].progress).toBe(0);
   });
 
@@ -126,7 +128,7 @@ describe('elements', () => {
       ...createTower([100, 0], { towerDamage: 10, towerRange: 100, towerFireRate: 1 }),
       element: 'magic',
     };
-    expect(magicBoost(tower, [tower, magic])).toBeCloseTo(1.35);
+    expect(magicBoost(tower, [tower, magic])).toBeCloseTo(1.5);
     expect(magicBoost(magic, [tower, magic])).toBe(1);
   });
 });
