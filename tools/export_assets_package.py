@@ -8,7 +8,7 @@ Usage:
     python3 tools/export_assets_package.py --timestamped
 
 Bundles, relative to the project root:
-    assets/sprites/       (PNG files actually used by Godot)
+    assets/sprites/       (PNG files actually used by the game)
     assets/sprites_src/    (editable SVG sources)
     doc/layout_guides/    (path/tower-spot reference images per level)
     doc/assets-graphiques.md  (style guide + per-asset prompts)

@@ -91,7 +91,7 @@ Deux scripts, à utiliser dans l'ordre :
   un dossier différent, ex. `towers` → `assets/sprites/towers/`, `icons`/
   `buttons` → `assets/sprites/ui/`).
 - `tools/import_sheet.py` — lit `manifest.json` et découpe chaque planche en
-  fichiers individuels, ceux réellement chargés par Godot.
+  fichiers individuels, ceux réellement chargés par le jeu.
 
 Pour ajouter une variante à une famille existante ou une nouvelle famille :
 ajoute une fonction génératrice dans `tools/generate_asset_sheets.py` (même
@@ -268,7 +268,7 @@ En dessinant `world_map.png` directement en SVG, ce guide sert de calque de
 référence à garder sous les yeux (superposition visuelle) pour placer le
 tracé du chemin et les zones de nœuds au bon endroit, sans avoir à relire
 les coordonnées de `WorldMap.tscn`. Ce n'est **pas** un asset de jeu (jamais
-chargé par Godot) — c'est une béquille de génération.
+chargé par le jeu) — c'est une béquille de génération.
 
 Si un niveau précis revient un jour à un fond peint bespoke plutôt qu'à
 terrain neutre + décors, `tools/generate_layout_guides.py` (et son

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Tower defense 2D pour enfant, en JavaScript (portage du projet Godot, tag godot-final).",
+  "description": "Tower defense 2D pour enfant, en JavaScript (Phaser 4).",
   "engines": {
     "node": ">=22"
   },

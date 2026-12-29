@@ -10,7 +10,7 @@ doc/assets-graphiques.md.
 
 Only the world map needs this: it's still a single bespoke painted
 background. The 5-6 levels dropped their painted backgrounds in favor of a
-neutral tileable ground texture + decor placed by level.gd::_scatter_decor()
+neutral tileable ground texture + decor placed by src/view/decor.js
 (which already avoids the path/spots in code, no visual reference needed) —
 so a per-level guide would have nothing left to compose against. If a
 specific level ever goes back to a bespoke painted background instead of
@@ -20,10 +20,10 @@ back for just that level.
 Usage:
     python3 tools/generate_layout_guides.py
 
-Reads scene layout straight from WorldMap.tscn (PathLine points, LevelNode
-positions, Camera2D position) so it stays in sync automatically.
+Reads the level node positions from src/data/levels.json so it stays in sync
+automatically.
 """
-import re
+import json
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -48,32 +48,10 @@ def _font(size=18):
         return ImageFont.load_default()
 
 
-def _vec_pairs(raw: str) -> list[tuple[float, float]]:
-    nums = [float(n) for n in raw.split(",")]
-    return [(nums[i], nums[i + 1]) for i in range(0, len(nums), 2)]
-
-
-def parse_camera(text: str) -> tuple[float, float]:
-    m = re.search(r'\[node name="Camera2D"[^\]]*\]\s*\nposition = Vector2\(([^,]+), ([^)]+)\)', text)
-    return (float(m.group(1)), float(m.group(2)))
-
-
-def parse_world_map_scene(text: str) -> dict:
-    line_raw = re.search(r'\[node name="PathLine"[^\]]*\][^\[]*?points = PackedVector2Array\(([^)]*)\)', text).group(1)
-    path_points = _vec_pairs(line_raw)
-
-    nodes = []
-    for m in re.finditer(r'\[node name="Level\d+" parent="LevelNodes"[^\]]*\]\s*\nposition = Vector2\(([^,]+), ([^)]+)\)', text):
-        nodes.append((float(m.group(1)), float(m.group(2))))
-
-    return {"path": path_points, "spots": nodes, "camera": parse_camera(text)}
-
-
 def draw_guide(layout: dict, canvas_size: tuple[int, int], title: str, spot_label: str) -> Image.Image:
     w, h = canvas_size
-    cam_x, cam_y = layout["camera"]
-    origin_x = cam_x - w / 2
-    origin_y = cam_y - h / 2
+    # Same origin as the map screen (src/ui/menus.js).
+    origin_x, origin_y = -50, -50
 
     def to_px(pt):
         return (pt[0] - origin_x, pt[1] - origin_y)
@@ -114,9 +92,10 @@ def draw_guide(layout: dict, canvas_size: tuple[int, int], title: str, spot_labe
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    scene_path = ROOT / "scenes/WorldMap.tscn"
+    levels_path = ROOT / "src/data/levels.json"
     bg_path = ROOT / "assets/sprites/backgrounds/world_map.png"
-    layout = parse_world_map_scene(scene_path.read_text())
+    nodes = [tuple(n) for n in json.loads(levels_path.read_text())["mapNodes"]]
+    layout = {"path": nodes, "spots": nodes}
     size = Image.open(bg_path).size
     img = draw_guide(layout, size, "World map — layout guide", "Lvl")
     out = OUT_DIR / "world_map_guide.png"

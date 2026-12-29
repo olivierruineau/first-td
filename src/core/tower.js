@@ -1,5 +1,5 @@
 import { PERMANENT_UPGRADE, TOWER } from '../data/rules.js';
-import { distance, f32 } from './math.js';
+import { distance } from './math.js';
 
 export function createTower([x, y], level, upgradeLevel = 0) {
   return {
@@ -36,7 +36,7 @@ export function specializeTower(tower, element, power = 1) {
 
 /** Keeps enemies in the order they entered range, which decides ties between targets. */
 export function updateInRange(tower, enemies) {
-  const reaches = (enemy) => distance(tower, enemy) <= f32(f32(tower.range) + enemy.radius);
+  const reaches = (enemy) => distance(tower, enemy) <= tower.range + enemy.radius;
   tower.inRange = tower.inRange.filter((enemy) => !enemy.removed && reaches(enemy));
   for (const enemy of enemies) {
     if (reaches(enemy) && !tower.inRange.includes(enemy)) tower.inRange.push(enemy);

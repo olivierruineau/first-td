@@ -1,6 +1,6 @@
 import { ELEMENTS } from '../data/rules.js';
 import { burnEnemy, damageEnemy, slowEnemy } from './enemy.js';
-import { distance, f32 } from './math.js';
+import { distance } from './math.js';
 
 export function createProjectile({ x, y, damage, element, power }, target) {
   return { x, y, target, damage, element, power };
@@ -58,9 +58,7 @@ export function stepProjectile(projectile, speed, dt, enemies, handlers) {
     impact(projectile, enemies, handlers);
     return 'hit';
   }
-  const dx = f32(target.x - projectile.x);
-  const dy = f32(target.y - projectile.y);
-  projectile.x = f32(projectile.x + f32(f32(dx / length) * f32(step)));
-  projectile.y = f32(projectile.y + f32(f32(dy / length) * f32(step)));
+  projectile.x += ((target.x - projectile.x) / length) * step;
+  projectile.y += ((target.y - projectile.y) / length) * step;
   return null;
 }

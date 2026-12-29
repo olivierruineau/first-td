@@ -2,7 +2,7 @@
 
 ## 1. Pitch
 
-Tower defense 2D destiné à un enfant de 10 ans. Développement en local (PC, Godot 4), mais conçu dès le départ pour une cible finale **mobile** (ratio d'écran, contrôles tactiles).
+Tower defense 2D destiné à un enfant de 10 ans. Développement en local (PC, navigateur), mais conçu dès le départ pour une cible finale **mobile** (ratio d'écran, contrôles tactiles).
 
 ## 2. Public cible
 
@@ -11,8 +11,8 @@ Tower defense 2D destiné à un enfant de 10 ans. Développement en local (PC, G
 
 ## 3. Plateforme & contraintes techniques
 
-- Moteur : Godot 4.7 (GDScript).
-- Dev/test : PC (Linux), via l'éditeur Godot.
+- Moteur : Phaser 4 (JavaScript), build Vite. Version Godot d'origine au tag `godot-final`.
+- Dev/test : PC (Linux) et navigateur ; mise en ligne sur GitHub Pages.
 - Cible finale : mobile (export Android/iOS à prévoir plus tard) → UI et gameplay pensés pour le tactile dès la conception.
 - Orientation/ratio : **paysage fixe (16:9)**, standard du genre, et le plus simple à tester tel quel sur PC pendant le développement.
 - Pas de dépendance réseau nécessaire a priori (jeu solo, local).
