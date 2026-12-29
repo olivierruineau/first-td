@@ -45,6 +45,13 @@ export const SWAMP = {
   groves: 8,
   perGrove: 11,
 };
+export const VOLCANO = {
+  trees: ['basalt', 'obsidian', 'charred_tree', 'cone', 'vent'],
+  undergrowth: ['ash_pile', 'obsidian', 'ember_crystal'],
+  small: ['ash_pile', 'ember_crystal', 'lava_pool'],
+  groves: 8,
+  perGrove: 10,
+};
 // Distance kept from the middle of the road and from the tower spots.
 const CLEAR = { tree: { path: 58, spot: 66 }, small: { path: 44, spot: 52 } };
 

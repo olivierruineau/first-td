@@ -703,3 +703,29 @@ button.arrow b {
 .heading {
   align-items: center;
 }
+
+/* Five upgrades for the last world. */
+[data-menu='upgrades'] .row {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.kind.volcano.standard {
+  background: #d4452f;
+}
+
+.kind.volcano.fast {
+  background: #e8692a;
+}
+
+.kind.volcano.armored {
+  background: #3d3548;
+}
+
+.kind.volcano.swarm {
+  background: #ffc23d;
+}
+
+.kind.split {
+  background: #f2601c;
+}

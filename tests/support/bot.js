@@ -99,6 +99,54 @@ export const FIRST_CAMPAIGN = {
     purseLevel: 2,
     elementLevels: { ice: 1, fire: 1, electric: 1 },
   },
+  25: {
+    upgradeLevel: 5,
+    rangeLevel: 3,
+    rateLevel: 2,
+    purseLevel: 2,
+    heartLevel: 0,
+    elementLevels: { ice: 1, fire: 1, electric: 1 },
+  },
+  26: {
+    upgradeLevel: 5,
+    rangeLevel: 3,
+    rateLevel: 3,
+    purseLevel: 2,
+    heartLevel: 1,
+    elementLevels: { ice: 1, fire: 1, electric: 1 },
+  },
+  27: {
+    upgradeLevel: 5,
+    rangeLevel: 3,
+    rateLevel: 3,
+    purseLevel: 2,
+    heartLevel: 1,
+    elementLevels: { ice: 1, fire: 1, electric: 1 },
+  },
+  28: {
+    upgradeLevel: 5,
+    rangeLevel: 3,
+    rateLevel: 3,
+    purseLevel: 2,
+    heartLevel: 1,
+    elementLevels: { ice: 1, fire: 1, electric: 1 },
+  },
+  29: {
+    upgradeLevel: 5,
+    rangeLevel: 3,
+    rateLevel: 3,
+    purseLevel: 3,
+    heartLevel: 2,
+    elementLevels: { ice: 1, fire: 1, electric: 1 },
+  },
+  30: {
+    upgradeLevel: 5,
+    rangeLevel: 3,
+    rateLevel: 3,
+    purseLevel: 3,
+    heartLevel: 2,
+    elementLevels: { ice: 1, fire: 1, electric: 1 },
+  },
 };
 
 /** The diamond upgrades a child is expected to have bought: not the elements. */
@@ -178,6 +226,7 @@ export function playLevel(level, difficulty, player, options = {}) {
     lives: Math.max(world.lives, 0),
     wave: world.waveIndex + 1,
     bossEscaped,
+    maxLives: world.maxLives,
   };
 }
 

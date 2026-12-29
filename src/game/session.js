@@ -30,7 +30,7 @@ export function createSession(level, profile, onProgress = () => {}) {
       if (!session.paused) clock.advance(seconds, session.speed, world.step);
       const events = world.takeEvents();
       if (events.some((event) => event.type === 'victory')) {
-        session.reward = recordVictory(profile, level, difficulty, world.lives);
+        session.reward = recordVictory(profile, level, difficulty, world.lives, world.maxLives);
         session.newElements = unlockedElements(profile).filter((id) => !elements.includes(id));
         onProgress();
       }

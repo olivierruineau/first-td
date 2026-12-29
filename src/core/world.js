@@ -6,6 +6,7 @@ import {
   ELEMENT_UPGRADE,
   ELEMENTS,
   SELL_REFUND,
+  SPLIT,
 } from '../data/rules.js';
 import { createEnemy, stepEnemy } from './enemy.js';
 import { createPath } from './path.js';
@@ -34,6 +35,7 @@ export function createWorld(level, options = {}) {
     rangeLevel = 0,
     rateLevel = 0,
     purseLevel = 0,
+    heartLevel = 0,
     // Extra enemy health multiplier, for balance checks.
     hpScale = 1,
   } = options;
@@ -49,7 +51,8 @@ export function createWorld(level, options = {}) {
     baseRange: baseRange(level, rangeLevel),
     waves,
     gold: level.initialGold + DIAMOND_UPGRADES.purse.bonus * purseLevel,
-    lives: level.initialLives,
+    lives: level.initialLives + DIAMOND_UPGRADES.hearts.bonus * heartLevel,
+    maxLives: level.initialLives + DIAMOND_UPGRADES.hearts.bonus * heartLevel,
     waveIndex: -1,
     enemiesAlive: 0,
     enemies: [],
@@ -60,6 +63,8 @@ export function createWorld(level, options = {}) {
     events: [],
   };
   const built = [];
+  // Enemies born during a tick join at its end, so that the blow that made them does not hit them.
+  const born = [];
   let wavesDone = false;
   let pending = null;
 
@@ -75,11 +80,28 @@ export function createWorld(level, options = {}) {
     if (!world.ended && wavesDone && world.enemiesAlive <= 0) end(true);
   }
 
+  function split(enemy) {
+    for (const offset of [SPLIT.spread, -SPLIT.spread]) {
+      const child = createEnemy(enemy.route, {
+        type: 'splitlet',
+        hp: enemy.maxHp * SPLIT.health,
+        speed: enemy.speed * SPLIT.speed,
+        gold: 1,
+        livesCost: 1,
+      });
+      child.progress = Math.max(0, enemy.progress + offset);
+      Object.assign(child, child.route.sample(child.progress));
+      born.push(child);
+      world.enemiesAlive += 1;
+    }
+  }
+
   function onDeath(enemy) {
     if (world.ended) return;
     world.enemiesAlive -= 1;
     world.gold += enemy.gold;
     emit('kill', { enemy });
+    if (enemy.type === 'split') split(enemy);
     checkVictory();
   }
 
@@ -228,6 +250,7 @@ export function createWorld(level, options = {}) {
     for (const enemy of world.enemies) enemy.gone = enemy.removed;
     world.enemies = world.enemies.filter((enemy) => !enemy.gone);
     world.projectiles = world.projectiles.filter((projectile) => !spent.has(projectile));
+    world.enemies.push(...born.splice(0));
     for (const tower of built) updateInRange(tower, world.enemies);
 
     if (pending) {

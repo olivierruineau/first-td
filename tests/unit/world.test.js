@@ -134,6 +134,25 @@ describe('world', () => {
     expect(world.lives).toBe(2);
   });
 
+  it('splits a magma blob into two, which still have to be stopped', () => {
+    const blob = { count: 1, interval: 1, delay: 1, hp: 5, speed: 50, gold: 1, livesCost: 1 };
+    const world = createWorld(level({ waves: [{ ...blob, type: 'split' }] }));
+    world.build(0);
+    let children = 0;
+    for (let i = 0; i < 60 * 12 && !world.ended; i++) {
+      world.step();
+      children = Math.max(children, world.enemies.filter((e) => e.type === 'splitlet').length);
+    }
+    expect(children).toBe(2);
+    expect(world.ended).toBe(true);
+    expect(world.victory).toBe(true);
+  });
+
+  it('adds lives with the hearts upgrade', () => {
+    const world = createWorld(level(), { heartLevel: 2 });
+    expect(world).toMatchObject({ lives: 9, maxLives: 9 });
+  });
+
   it('lets the next wave be called only during the pause with an empty board', () => {
     const world = createWorld(level());
     expect(world.callNextWave()).toBe(true);

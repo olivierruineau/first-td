@@ -15,7 +15,12 @@ export const ELEMENT_LABELS = {
   magic: { name: 'Magie', effect: 'aide ses voisines' },
 };
 
-export const UPGRADE_LABELS = { range: 'Portée', rate: 'Cadence', purse: 'Bourse' };
+export const UPGRADE_LABELS = {
+  range: 'Portée',
+  rate: 'Cadence',
+  purse: 'Bourse',
+  hearts: 'Cœurs',
+};
 
 // `hint` is shown once the element that counters the enemy is available, or always without one.
 export const WAVE_KINDS = {
@@ -46,11 +51,19 @@ export const WAVE_KINDS = {
     swarm: { name: 'Moustiques', element: 'bomb', hint: 'une bombe en touche plein' },
     regen: { name: 'Trolls', element: 'fire', hint: 'le feu les empêche de guérir' },
   },
+  volcano: {
+    standard: { name: 'Diablotins' },
+    fast: { name: 'Salamandres' },
+    armored: { name: 'Golems noirs', element: 'ice', hint: 'brûlants : la glace, pas le feu' },
+    swarm: { name: 'Flammèches', element: 'bomb', hint: 'une bombe en souffle plein' },
+    split: { name: 'Magmas', hint: 'ils se coupent en deux !' },
+  },
 };
 // Said when a boss made of the world's element comes.
 export const BOSS_HINTS = {
   mountain: { element: 'fire', hint: 'boss de givre : le feu !' },
   swamp: { element: 'electric', hint: 'boss mouillé : l’éclair !' },
+  volcano: { element: 'ice', hint: 'boss brûlant : la glace !' },
 };
 
 export const button = (action, label, { value = '', extra = '' } = {}) =>

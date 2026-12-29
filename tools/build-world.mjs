@@ -146,6 +146,14 @@ function writeWaves(plan) {
         speed: 66,
         gold: gold * 2,
       },
+      D: {
+        type: 'split',
+        count: Math.round(count * 0.5),
+        interval: 1.6,
+        hp: hp * 1.1,
+        speed: 68,
+        gold: gold * 2,
+      },
     }[code[0]];
     const wave = { ...base, ...kind };
     wave.hp = Math.round(wave.hp);
@@ -173,6 +181,7 @@ const RANGES = {
   eagle: [0.4, 1.3],
   mole: [0.4, 1.5],
   regen: [0.5, 2],
+  split: [0.4, 1.5],
 };
 
 function tune(level, index) {

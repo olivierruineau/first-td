@@ -1375,6 +1375,177 @@ SWAMP_ENEMIES = [swamp_a, swamp_b, swamp_c, swamp_fast, swamp_armored, swamp_swa
 SWAMP_DECOR = [willow, cattails, lilypads, bog_tree, toadstool, bubbles, stilt_hut, lantern, bog_rock]
 
 
+# --- volcano: enemies, scenery ------------------------------------------------
+
+
+def horned_imp(body, shade, light):
+    """The standard critter of the volcano: a little devil with a flame on its head."""
+    tail = path("M96 84 Q122 92 116 64", width=10) + path("M96 84 Q122 92 116 64", stroke=body, width=4) + path("M116 66 l-9 2 l9 -18 l9 18 Z", body, width=4)
+    fire = path("M50 32 C42 18 56 16 56 4 C66 12 66 18 68 20 C72 16 70 10 76 6 C78 18 90 20 78 34 Q64 38 50 32 Z", "#ff7a1f", width=4) + flat("M58 30 C56 22 64 22 63 15 C70 22 72 26 70 31 Z", "#ffd23d")
+    return tail + goblin(body, shade, light) + fire
+
+
+def volcano_a():
+    return horned_imp("#d4452f", "#9c2a1c", "#ff8f6e")
+
+
+def volcano_b():
+    return horned_imp("#8a3b45", "#5f222c", "#c4707c")
+
+
+def volcano_c():
+    return horned_imp("#d9742a", "#a34f12", "#ffb26b")
+
+
+def volcano_fast():
+    """A salamander."""
+    legs = "M44 80 L30 98 L18 96 M62 86 L58 104 L46 106 M86 82 L96 102 L108 100 M92 68 L112 82"
+    tail = path("M38 68 Q10 66 8 40", width=22) + path("M38 68 Q10 66 8 40", stroke="#e8692a", width=12)
+    spots = "".join(circle(x, y, r, "#ffd23d", width=2.5) for x, y, r in ((48, 68, 5), (64, 76, 6), (74, 62, 4)))
+    return (
+        shadow(64, 108, 48, 7) + path(legs, width=12) + path(legs, stroke="#c4501c", width=5) + tail + ellipse(62, 70, 34, 19, "#e8692a")
+        + spots + circle(96, 62, 22, "#e8692a") + eyes(90, 107, 56, r=7.5, look=2.5) + path("M94 74 Q104 80 114 71", width=4)
+    )
+
+
+def volcano_armored():
+    """A golem of obsidian, veined with lava."""
+    rock, lit = "#3d3548", "#6a5f7a"
+    fists = path("M4 66 L26 58 L36 76 L28 96 L8 90 Z", rock) + path("M124 66 L102 58 L92 76 L100 96 L120 90 Z", rock)
+    legs = path("M34 90 h24 l2 20 h-28 Z", rock) + path("M70 90 h24 l4 20 h-28 Z", rock)
+    torso = path("M24 46 L46 28 L86 30 L106 52 L98 94 L66 104 L32 94 Z", rock)
+    face = path("M42 22 L64 10 L86 20 L90 46 L66 58 L40 46 Z", lit)
+    veins = path("M38 62 L52 72 L46 90 M92 58 L78 74 L86 92 M62 62 L68 80 L60 98", stroke="#ff7a1f", width=5)
+    glow = "".join(dot(x, 34, 10, "#ffb02e", 0.45) + circle(x, 34, 6, "#ffd23d", width=3) for x in (55, 77))
+    return shadow(64, 111, 50, 10) + legs + fists + torso + veins + face + glow + path("M52 46 h26", stroke="#ff7a1f", width=4.5)
+
+
+def volcano_swarm():
+    """An ember sprite."""
+    flame_ = "M64 6 C72 28 100 36 100 68 C100 92 84 106 64 106 C44 106 28 92 28 68 C28 52 40 46 44 34 C50 44 52 48 56 46 C50 30 58 18 64 6 Z"
+    core = "M64 46 C70 58 84 64 84 78 C84 90 75 98 64 98 C53 98 44 90 44 78 C44 66 58 60 64 46 Z"
+    sparks = dot(20, 40, 5, "#ffb02e") + dot(108, 30, 4, "#ffd23d") + dot(112, 82, 5, "#ffb02e")
+    return shadow(64, 116, 28, 6) + sparks + path(flame_, "#ff6a1f") + flat(core, "#ffc23d") + eyes(52, 76, 72, r=8.5) + path("M56 88 Q64 94 72 88", width=4)
+
+
+def volcano_split():
+    """A blob of magma, about to become two."""
+    body = "M14 100 C10 74 28 42 64 42 C100 42 118 74 114 100 Q104 110 94 104 Q84 114 72 106 Q60 116 48 106 Q36 114 28 106 Q18 110 14 100 Z"
+    crust = "".join(path(d, "#5a2a22", width=3.5) for d in ("M30 66 l14 -10 l8 12 l-12 8 Z", "M82 54 l14 8 l-6 12 l-12 -6 Z", "M92 86 l12 2 l-4 12 l-10 -4 Z"))
+    return (
+        shadow(64, 112, 54, 8) + path(body, "#f2601c") + flat("M86 48 C108 58 118 80 114 100 Q104 110 94 104 Q88 108 82 106 C100 88 100 66 86 48 Z", "#c43e10")
+        + crust + ellipse(46, 60, 11, 6, "#ffc23d", stroke="none") + eyes(50, 78, 74, r=10) + path("M50 94 Q64 100 78 94", width=4.5)
+        + path("M64 42 v12", width=4, extra='opacity="0.5"')
+    )
+
+
+def volcano_splitlet():
+    body = "M30 100 C26 80 40 58 64 58 C88 58 102 80 98 100 Q88 110 76 104 Q64 114 52 104 Q40 110 30 100 Z"
+    return shadow(64, 110, 36, 6) + path(body, "#ff7a2e") + ellipse(52, 70, 9, 5, "#ffd23d", stroke="none") + eyes(53, 75, 82, r=8) + path("M56 96 Q64 101 72 96", width=4)
+
+
+def volcano_boss():
+    """A lava ogre."""
+    horns = path("M32 42 C12 38 8 20 14 6 C20 22 32 24 46 28 Z", "#3d3548", width=4.5) + path("M96 42 C116 38 120 20 114 6 C108 22 96 24 82 28 Z", "#3d3548", width=4.5)
+    arms = ellipse(16, 82, 14, 19, "#9c3420") + ellipse(112, 82, 14, 19, "#9c3420")
+    shape = "M16 80 C12 46 36 24 64 24 C92 24 116 46 112 80 C110 104 90 110 64 110 C38 110 18 104 16 80 Z"
+    cracks = path("M30 60 L44 68 L38 84 M98 54 L84 66 L94 80 M56 30 L64 40 L74 32", stroke="#ffc23d", width=5)
+    mouth = path("M40 82 Q64 74 88 82 Q84 104 64 104 Q44 104 40 82 Z", "#ffb02e", width=4) + path("M46 83 l6 9 l6 -10 l6 10 l6 -10 l6 10 l6 -9", width=3.5)
+    return (
+        shadow(64, 114, 52, 10) + feet(42, 86, 108, "#7a2416") + horns + arms + flat(shape, "#c4452a")
+        + flat("M90 32 C110 50 114 70 110 84 C106 102 90 108 72 109 C98 92 106 66 90 32 Z", "#9c3420") + path(shape) + cracks + eyes(48, 80, 56, r=10) + mouth
+    )
+
+
+def volcano_final():
+    """The dragon of the mountain of fire."""
+    wing = "M40 64 L2 20 L16 48 L2 52 L18 68 L6 80 L44 86 Z"
+    right = "M88 64 L126 20 L112 48 L126 52 L110 68 L122 80 L84 86 Z"
+    tail = path("M82 104 Q116 118 120 92", width=19) + path("M82 104 Q116 118 120 92", stroke="#a82a1c", width=9) + path("M120 96 l-10 -4 l12 -18 l8 20 Z", "#ffb02e", width=4)
+    body = ellipse(64, 90, 34, 27, "#c43224") + ellipse(64, 96, 20, 17, "#ffc23d", stroke="none") + path("M48 90 h32 M50 100 h28", stroke="#d98a1f", width=3)
+    head = "M36 38 C38 18 52 12 64 12 C76 12 90 18 92 38 C94 56 82 68 64 68 C46 68 34 56 36 38 Z"
+    horns = path("M46 22 L32 2 L56 14 Z", "#f1e3c2", width=4) + path("M82 22 L96 2 L72 14 Z", "#f1e3c2", width=4)
+    snout = ellipse(64, 54, 20, 13, "#e0503a") + dot(57, 52, 3.5, INK) + dot(71, 52, 3.5, INK) + path("M50 62 l4 8 l5 -6 l5 8 l5 -8 l5 6 l4 -8", "#ffffff", width=2.5)
+    return (
+        shadow(64, 118, 56, 9) + path(wing, "#8a1f16") + path(right, "#8a1f16") + tail + body + feet(44, 84, 116, "#8a1f16")
+        + horns + path(head, "#c43224") + eyes(51, 77, 34, r=8.5, look=0) + snout
+    )
+
+
+def cone():
+    body = "M6 142 L56 46 Q80 58 104 46 L154 142 Q80 156 6 142 Z"
+    lava = path("M56 46 Q80 58 104 46 Q96 36 80 38 Q64 36 56 46 Z", "#ff8a1f", width=4.5) + path("M70 50 q-6 26 -16 44 M92 50 q2 20 14 34", stroke="#ff7a1f", width=8)
+    smoke = dot(78, 24, 14, "#cfc4c4", 0.8) + dot(94, 12, 11, "#cfc4c4", 0.65) + dot(64, 12, 9, "#cfc4c4", 0.55)
+    return shadow(82, 142, 76, 12) + flat(body, "#6b4a4a") + flat("M104 46 L154 142 L98 148 Z", "#4f3438") + path(body) + lava + smoke
+
+
+def lava_pool():
+    pool = "M16 108 Q24 80 62 88 Q90 70 122 90 Q150 96 142 116 Q112 138 74 130 Q30 138 16 108 Z"
+    return path(pool, "#f2601c", width=6) + flat("M34 108 Q52 94 76 102 Q104 90 124 104 Q112 122 76 118 Q48 124 34 108 Z", "#ffb02e") + dot(62, 108, 7, "#fff0a0") + dot(104, 112, 5, "#fff0a0")
+
+
+def basalt():
+    columns = "".join(
+        path(f"M{x} {top} l14 -8 l14 8 V136 h-28 Z", "#565066") + path(f"M{x} {top} l14 8 l14 -8 M{x + 14} {top + 8} V136", width=3.5)
+        for x, top in ((28, 82), (56, 50), (84, 68), (108, 96))
+    )
+    return shadow(84, 138, 62, 9) + columns
+
+
+def charred_tree():
+    d = "M80 138 L78 92 L54 70 L40 72 M78 92 L80 56 L64 36 M80 56 L98 40 L100 20 M79 108 L108 86 L126 90"
+    embers = dot(40, 70, 7, "#ff8a1f") + dot(100, 18, 8, "#ffb02e") + dot(64, 36, 5, "#ff8a1f")
+    return shadow(80, 138, 34, 8) + path(d, width=18) + path(d, stroke="#2f2830", width=9) + embers
+
+
+def vent():
+    mound = path("M38 136 L60 96 Q80 106 100 96 L122 136 Q80 146 38 136 Z", "#5a4248")
+    smoke = dot(80, 76, 17, "#d8cccc", 0.8) + dot(96, 52, 14, "#d8cccc", 0.65) + dot(70, 40, 11, "#d8cccc", 0.5)
+    return shadow(82, 138, 48, 9) + mound + ellipse(80, 98, 20, 8, "#ff8a1f", width=4) + smoke
+
+
+def obsidian():
+    shards = path("M30 130 L46 68 L66 54 L74 128 Z", "#3d3548") + path("M66 132 L82 36 L104 58 L106 130 Z", "#4a4058") + path("M100 130 L124 80 L136 98 L130 130 Z", "#3d3548")
+    return shadow(84, 132, 58, 10) + shards + path("M84 46 L86 112 M50 74 L48 112", stroke="#8f84a8", width=5)
+
+
+def ember_crystal():
+    shards = path("M62 130 L44 74 L60 62 L78 128 Z", "#ff6a3a") + path("M94 130 L120 80 L104 66 L80 126 Z", "#e0462a") + path("M70 132 L66 58 L82 32 L98 58 L94 132 Z", "#ff9a5a")
+    return shadow(82, 132, 46, 10) + shards + flat("M82 36 L96 59 L92 130 L82 130 Z", "#e8602a") + path("M74 62 L76 108", stroke="#ffd9b0", width=6)
+
+
+def ash_pile():
+    d = "M16 128 Q34 92 62 104 Q84 80 108 102 Q136 100 146 128 Q80 144 16 128 Z"
+    return shadow(82, 132, 66, 10) + path(d, "#8d8288") + flat("M108 102 Q136 100 146 128 Q122 134 100 136 Q124 122 108 102 Z", "#6d636a") + dot(58, 116, 5, "#ff8a1f") + dot(92, 112, 4, "#ffb02e")
+
+
+def ember(r):
+    """The volcano touch: glowing embers on the rim."""
+
+    def spark(angle, size):
+        x, y = (float(v) for v in polar(angle, r - 3).split())
+        return dot(x, y, 11 * size, "#ff8a1f", 0.45) + circle(x, y, 6.5 * size, "#ffb02e", width=3.5) + dot(x + 9 * size, y + 5 * size, 3 * size, "#ff6a1f") + dot(x - 8 * size, y + 4 * size, 2.5 * size, "#ffd23d")
+
+    return spark(305, 0.95) + spark(140, 0.75)
+
+
+def map_volcano():
+    data = json.loads((ROOT / "src/data/levels.json").read_text())["worlds"][4]
+    rivers = "".join(
+        path(d, stroke="#3a2226", width=46) + path(d, stroke="#f2601c", width=32) + path(d, stroke="#ffb02e", width=12)
+        for d in ("M-20 190 C140 230 200 120 360 160 S560 60 620 -20", "M520 740 C560 620 720 640 780 560 S1020 620 1100 520 S1220 500 1300 430")
+    )
+    return landscape(
+        data, seed=13, ground="#64505a", patches=("#76606a", "#4d3c46"), lair="#3a2830", extra=rivers,
+        big=(basalt, obsidian, cone), medium=(charred_tree, charred_tree, vent), small=(ash_pile, ember_crystal, lava_pool, obsidian, ash_pile),
+        landmarks=((cone, 190, 590), (cone, 990, 590)),
+    )
+
+
+VOLCANO_ENEMIES = [volcano_a, volcano_b, volcano_c, volcano_fast, volcano_armored, volcano_swarm, volcano_split, volcano_splitlet, volcano_boss, volcano_final]
+VOLCANO_DECOR = [cone, lava_pool, basalt, charred_tree, vent, obsidian, ember_crystal, ash_pile]
+
+
 MOUNTAIN_ENEMIES = [
     mountain_a, mountain_b, mountain_c, mountain_fast, mountain_armored,
     mountain_swarm, mountain_eagle, mountain_boss, mountain_final,
@@ -1403,6 +1574,7 @@ def main():
         "mountain": (snow, MOUNTAIN_ENEMIES, MOUNTAIN_DECOR, map_mountain),
         "plains": (bloom, PLAINS_ENEMIES, PLAINS_DECOR, map_plains),
         "swamp": (lily, SWAMP_ENEMIES, SWAMP_DECOR, map_swamp),
+        "volcano": (ember, VOLCANO_ENEMIES, VOLCANO_DECOR, map_volcano),
     }
     for world, (accent, enemies, decor, landscape) in worlds.items():
         folder = OUT / world

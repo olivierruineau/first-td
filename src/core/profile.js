@@ -42,8 +42,8 @@ export const totalStars = (profile) =>
  * Records a victory and pays for it: the level's reward the first time, then only for stars not
  * yet earned at this difficulty. Replaying for the same result gives nothing.
  */
-export function recordVictory(profile, level, difficulty, lives) {
-  const stars = rating(lives, level.initialLives);
+export function recordVictory(profile, level, difficulty, lives, maxLives = level.initialLives) {
+  const stars = rating(lives, maxLives);
   const before = starsOf(profile, level.id, difficulty);
   const firstWin = !profile.completedLevels.includes(level.id);
   const diamonds =
