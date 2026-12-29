@@ -14,7 +14,10 @@ export function createPath(points) {
   }
 
   function sample(travelled) {
-    const segment = segments.findLast((s) => s.start <= travelled) ?? segments[0];
+    // Called for every enemy at every tick: a plain loop, much cheaper than findLast.
+    let index = segments.length - 1;
+    while (index > 0 && segments[index].start > travelled) index--;
+    const segment = segments[index];
     const t = Math.min(Math.max((travelled - segment.start) / segment.size, 0), 1);
     const { from, to } = segment;
     return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };

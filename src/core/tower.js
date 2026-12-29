@@ -59,12 +59,20 @@ export function magicBoost(tower, towers) {
 
 /** Keeps enemies in the order they entered range, which decides ties between targets. */
 export function updateInRange(tower, enemies) {
-  const reaches = (enemy) => !enemy.hidden && distance(tower, enemy) <= tower.range + enemy.radius;
-  tower.inRange = tower.inRange.filter((enemy) => !enemy.removed && reaches(enemy));
+  const { inRange } = tower;
+  // Trimmed in place: this runs for every tower at every tick.
+  let kept = 0;
+  for (const enemy of inRange) {
+    if (!enemy.removed && reaches(tower, enemy)) inRange[kept++] = enemy;
+  }
+  inRange.length = kept;
   for (const enemy of enemies) {
-    if (reaches(enemy) && !tower.inRange.includes(enemy)) tower.inRange.push(enemy);
+    if (reaches(tower, enemy) && !inRange.includes(enemy)) inRange.push(enemy);
   }
 }
+
+const reaches = (tower, enemy) =>
+  !enemy.hidden && distance(tower, enemy) <= tower.range + enemy.radius;
 
 const remaining = (enemy) => enemy.route.length - enemy.progress;
 

@@ -1,3 +1,3 @@
-import { balanceSuite } from '../support/balanceSuite.js';
+import { levelSuite } from '../support/balanceSuite.js';
 
-balanceSuite('volcano');
+levelSuite('volcano');
