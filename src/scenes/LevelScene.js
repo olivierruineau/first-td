@@ -24,16 +24,16 @@ const ENEMY_VARIANTS = ['enemy_a', 'enemy_b', 'enemy_c'];
 // Drawn size of each sprite canvas, in world units.
 // `stride` is the distance walked between two poses.
 const ENEMY_STYLE = {
-  standard: { size: 52 },
-  fast: { size: 48, texture: 'enemy_fast', stride: 11 },
+  standard: { size: 60 },
+  fast: { size: 56, texture: 'enemy_fast', stride: 11 },
   armored: { size: 60, texture: 'enemy_armored' },
-  swarm: { size: 38, texture: 'enemy_swarm', stride: 5 },
+  swarm: { size: 44, texture: 'enemy_swarm', stride: 5 },
   eagle: { size: 70, texture: 'enemy_eagle', stride: 12 },
   mole: { size: 58, texture: 'enemy_mole' },
   regen: { size: 66, texture: 'enemy_regen' },
   split: { size: 66, texture: 'enemy_split' },
   splitlet: { size: 44, texture: 'enemy_splitlet', stride: 7 },
-  boss: { size: 82, texture: 'enemy_boss', stride: 11 },
+  boss: { size: 90, texture: 'enemy_boss', stride: 11 },
   final: { size: 112, texture: 'enemy_final', stride: 13 },
 };
 const STRIDE = 9;
