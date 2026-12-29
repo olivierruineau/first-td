@@ -63,13 +63,39 @@ const sounds = Object.entries(
   import.meta.glob('../../assets/audio/*.wav', { eager: true, query: '?url', import: 'default' }),
 ).map(([path, url]) => [path.match(/(\w+)\.wav$/)[1], url]);
 
-export function preloadAssets(scene) {
-  for (const [key, url] of images) scene.load.image(key, url);
-  for (const [key, url, size] of vectors) {
-    scene.load.svg(key, url, { width: size, height: size });
+// Keys of a world's own art start with its name.
+const worldOf = (key) => (key.includes('/') ? key.split('/')[0] : null);
+const art = [
+  ...images.map(([key, url]) => ({ key, load: (loader) => loader.image(key, url) })),
+  ...vectors.map(([key, url, size]) => ({
+    key,
+    load: (loader) => loader.svg(key, url, { width: size, height: size }),
+  })),
+  ...walks.map(([key, url, size]) => ({
+    key,
+    load: (loader) => loader.spritesheet(key, url, { frameWidth: size, frameHeight: size }),
+  })),
+];
+
+/** Whether everything a level of `world` draws is loaded. */
+export const worldLoaded = (scene, world) =>
+  art.every(({ key }) => worldOf(key) !== world || scene.textures.exists(key));
+
+/**
+ * Queues what is shared and, during a level, the art of its world only: all five together would
+ * weigh too much on a phone. The art of the other worlds is dropped.
+ */
+export function preloadAssets(scene, world) {
+  for (const { key, load } of art) {
+    const own = worldOf(key);
+    const loaded = scene.textures.exists(key);
+    if (own && own !== world) {
+      if (world && loaded) scene.textures.remove(key);
+    } else if (!loaded) {
+      load(scene.load);
+    }
   }
-  for (const [key, url, size] of walks) {
-    scene.load.spritesheet(key, url, { frameWidth: size, frameHeight: size });
+  for (const [key, url] of sounds) {
+    if (!scene.cache.audio.exists(key)) scene.load.audio(key, url);
   }
-  for (const [key, url] of sounds) scene.load.audio(key, url);
 }

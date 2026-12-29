@@ -97,6 +97,8 @@ function leaveLevel() {
 }
 
 function showSlots() {
+  // A new version has taken over: its files are not the ones of this page.
+  if (app.stale) return location.reload();
   leaveLevel();
   app.ui.menus.slots(Array.from({ length: SLOT_COUNT }, (_, i) => saves.load(i + 1)));
 }
@@ -275,6 +277,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     pause();
     if (app.session) persist();
+    // Out of sight is a good moment to get the new version, unless a level is being played.
+    else if (app.stale) location.reload();
   }
   syncSound();
 });
@@ -282,6 +286,14 @@ portrait.addEventListener('change', () => portrait.matches && pause());
 
 if (import.meta.env.DEV) window.__app = app;
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  // The first install also takes control: there is nothing to reload then.
+  const updating = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!updating) return;
+    app.stale = true;
+    // On the first screen nothing is lost by reloading at once.
+    if (app.slot === null) location.reload();
+  });
   // Without it the game still runs, only not offline.
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }

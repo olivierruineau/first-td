@@ -5,7 +5,7 @@ import { growForest } from '../view/forest.js';
 import { frameLevel, labelOffset } from '../view/layout.js';
 import { facing, walkFrame } from '../view/walk.js';
 import { WORLD_LOOK } from '../view/worlds.js';
-import { preloadAssets } from './assets.js';
+import { preloadAssets, worldLoaded } from './assets.js';
 
 const DEPTH = {
   ground: 0,
@@ -57,14 +57,22 @@ export class LevelScene extends Phaser.Scene {
   }
 
   preload() {
-    preloadAssets(this);
+    this.spots = null;
+    const world = this.app.session?.level.world;
+    preloadAssets(this, world);
+    if (world && !worldLoaded(this, world)) {
+      this.loading = this.label(this.scale.width / 2, this.scale.height / 2, 'Chargement…', 36);
+    }
   }
 
   create() {
+    this.loading?.destroy();
     this.session = this.app.session;
     this.spots = null;
     if (!this.session) return;
     const { level } = this.session;
+    // Another world was asked for while this one was loading.
+    if (!worldLoaded(this, level.world)) return this.scene.restart();
     const view = frameLevel(level);
     const look = WORLD_LOOK[level.world];
     this.world = level.world;
