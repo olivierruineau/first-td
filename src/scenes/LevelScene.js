@@ -26,6 +26,8 @@ const SPOT_RADIUS = 24;
 const TOUCH_RADIUS = 36;
 const TOWER_SCALE = 0.38;
 const SOUND_GAP_MS = 70;
+const REFERENCE_WIDTH = 800;
+const MAX_SIZE = 1.35;
 
 /** Draws the current session and forwards taps on spots; holds no game rule. */
 export class LevelScene extends Phaser.Scene {
@@ -39,8 +41,13 @@ export class LevelScene extends Phaser.Scene {
   }
 
   create() {
-    const { level, world } = this.app.session;
+    this.session = this.app.session;
+    this.spots = null;
+    if (!this.session) return;
+    const { level } = this.session;
     const view = frameLevel(level);
+    // Large maps are shown smaller, so what matters on them is drawn bigger.
+    this.size = Phaser.Math.Clamp(view.width / REFERENCE_WIDTH, 1, MAX_SIZE);
     this.cameras.main.setZoom(this.scale.width / view.width);
     this.cameras.main.centerOn(view.x + view.width / 2, view.y + view.height / 2);
     this.enemySprites = new Map();
@@ -59,9 +66,10 @@ export class LevelScene extends Phaser.Scene {
     this.range = this.add.graphics().setDepth(DEPTH.range);
     this.overlay = this.add.graphics().setDepth(DEPTH.top);
 
+    this.input.off('pointerup');
     this.input.on('pointerup', (_pointer, over) => {
-      if (world.ended || this.app.session.paused) return;
-      this.app.session.selected = over.length ? over[0].spotIndex : null;
+      if (this.session.world.ended || this.session.paused) return;
+      this.session.selected = over.length ? over[0].spotIndex : null;
     });
   }
 
@@ -75,15 +83,18 @@ export class LevelScene extends Phaser.Scene {
         if (i) g.lineBetween(...points[i - 1], ...points[i]);
       }
     };
-    stroke(38, 0x5d432f);
-    stroke(30, 0xc9a26b);
+    stroke(38 * this.size, 0x5d432f);
+    stroke(30 * this.size, 0xc9a26b);
     this.marker(points[0], 0x2fa84f, 'Départ');
     this.marker(points.at(-1), 0xd6453d, 'Arrivée');
   }
 
   marker([x, y], color, label) {
-    this.add.circle(x, y, 19, color).setStrokeStyle(4, 0xffffff).setDepth(DEPTH.path);
-    this.label(x, y - 34, label, 15).setDepth(DEPTH.top);
+    this.add
+      .circle(x, y, 19 * this.size, color)
+      .setStrokeStyle(4, 0xffffff)
+      .setDepth(DEPTH.path);
+    this.label(x, y - 34 * this.size, label, 15 * this.size).setDepth(DEPTH.top);
   }
 
   label(x, y, text, size) {
@@ -102,15 +113,23 @@ export class LevelScene extends Phaser.Scene {
 
   createSpot(x, y, index) {
     const base = this.add
-      .circle(x, y, SPOT_RADIUS, 0xf3ead2)
+      .circle(x, y, SPOT_RADIUS * this.size, 0xf3ead2)
       .setStrokeStyle(4, 0x4a3b2a)
       .setDepth(DEPTH.spot);
     const plus = this.add.graphics({ x, y }).setDepth(DEPTH.spot);
     plus.fillStyle(0x2f7d32).fillRect(-12, -4, 24, 8).fillRect(-4, -12, 8, 24);
-    this.tweens.add({ targets: plus, scale: 1.2, duration: 600, yoyo: true, repeat: -1 });
-    const zone = this.add.zone(x, y, TOUCH_RADIUS * 2, TOUCH_RADIUS * 2);
+    plus.setScale(this.size);
+    this.tweens.add({
+      targets: plus,
+      scale: 1.2 * this.size,
+      duration: 600,
+      yoyo: true,
+      repeat: -1,
+    });
+    const radius = TOUCH_RADIUS * this.size;
+    const zone = this.add.zone(x, y, radius * 2, radius * 2);
     zone.setInteractive(
-      new Phaser.Geom.Circle(TOUCH_RADIUS, TOUCH_RADIUS, TOUCH_RADIUS),
+      new Phaser.Geom.Circle(radius, radius, radius),
       Phaser.Geom.Circle.Contains,
     );
     zone.spotIndex = index;
@@ -118,14 +137,15 @@ export class LevelScene extends Phaser.Scene {
   }
 
   update(_time, delta) {
-    if (!this.spots) return;
-    const { session } = this.app;
+    const { session } = this;
+    // A restart requested by the app only takes effect on the next frame.
+    if (!this.spots || session !== this.app.session) return;
     for (const event of session.advance(delta / 1000)) this.react(event);
     this.syncSpots(session.world);
     this.syncEnemies(session.world.enemies);
     this.syncShots(session.world.ended ? [] : session.world.projectiles);
     this.drawRange(session);
-    this.app.ui.update(session);
+    this.app.ui.hud.update(session);
   }
 
   react({ type, enemy, amount }) {
@@ -133,10 +153,10 @@ export class LevelScene extends Phaser.Scene {
     if (type === 'hit') this.play('impact', 0.3);
     if (type === 'victory' || type === 'defeat') this.play(type, 0.8);
     if (type === 'kill') this.float(enemy.x, enemy.y, `+${enemy.gold}`, '#ffd84a', 17);
-    if (type === 'diamonds') this.app.ui.toast(`+${amount} diamants`);
+    if (type === 'diamonds') this.app.ui.hud.toast(`+${amount} diamants`);
     if (type === 'leak') {
       this.cameras.main.shake(220, 0.006);
-      this.app.ui.hurt();
+      this.app.ui.hud.hurt();
       this.float(enemy.x, enemy.y, `-${enemy.livesCost}`, '#ff6b5e', 26);
     }
   }
@@ -171,14 +191,16 @@ export class LevelScene extends Phaser.Scene {
         spot.body?.destroy();
         spot.pips?.destroy();
         spot.body = tower ? this.add.image(spot.x, spot.y, 'tower_lvl0') : null;
-        spot.body?.setScale(TOWER_SCALE).setDepth(DEPTH.tower);
+        spot.body?.setScale(TOWER_SCALE * this.size).setDepth(DEPTH.tower);
         spot.pips = tower ? this.add.graphics().setDepth(DEPTH.tower) : null;
         spot.tower = tower;
-        spot.level = -1;
+        spot.look = null;
       }
-      if (tower && spot.level !== tower.level) {
-        spot.level = tower.level;
-        spot.body.setTexture(`tower_lvl${tower.level}`);
+      if (!tower) return;
+      const look = tower.element ? `tower_${tower.element}` : `tower_lvl${tower.level}`;
+      if (spot.look !== look) {
+        spot.look = look;
+        spot.body.setTexture(look);
         this.drawPips(spot, tower);
       }
     });
@@ -186,11 +208,12 @@ export class LevelScene extends Phaser.Scene {
 
   /** One dot per evolution level, so towers can be told apart at a glance. */
   drawPips({ x, y, pips }, tower) {
+    const k = this.size;
     pips.clear();
     for (let i = 0; i < TOWER.maxLevel; i++) {
-      const px = x + (i - (TOWER.maxLevel - 1) / 2) * 14;
-      pips.fillStyle(0x1a1f2e).fillCircle(px, y + 27, 6.5);
-      pips.fillStyle(i < tower.level ? 0xffd84a : 0x6b7285).fillCircle(px, y + 27, 4.5);
+      const px = x + (i - (TOWER.maxLevel - 1) / 2) * 14 * k;
+      pips.fillStyle(0x1a1f2e).fillCircle(px, y + 27 * k, 6.5 * k);
+      pips.fillStyle(i < tower.level ? 0xffd84a : 0x6b7285).fillCircle(px, y + 27 * k, 4.5 * k);
     }
   }
 
@@ -213,26 +236,39 @@ export class LevelScene extends Phaser.Scene {
       const variant = Phaser.Utils.Array.GetRandom(ENEMY_VARIANTS);
       return this.add
         .image(enemy.x, enemy.y, variant)
-        .setScale(scale)
+        .setScale(scale * this.size)
         .setTint(tint)
         .setDepth(DEPTH.enemy);
     });
     this.overlay.clear();
-    for (const enemy of enemies) {
-      if (enemy.hp >= enemy.maxHp) continue;
-      const width = enemy.type === 'boss' ? 52 : 32;
-      const x = enemy.x - width / 2;
-      const y = enemy.y - (enemy.type === 'boss' ? 36 : 25);
-      this.overlay.fillStyle(0x1a1f2e).fillRect(x - 1, y - 1, width + 2, 7);
-      this.overlay
-        .fillStyle(0x5ee06a)
-        .fillRect(x, y, width * Math.max(enemy.hp / enemy.maxHp, 0), 5);
+    for (const enemy of enemies) this.drawStatus(enemy);
+  }
+
+  /** Rings for the effects in progress, and the health bar once hurt. */
+  drawStatus(enemy) {
+    const k = this.size;
+    const boss = enemy.type === 'boss';
+    const ring = (boss ? 30 : 17) * k;
+    if (enemy.slowTime > 0) {
+      this.overlay.lineStyle(3, 0x80d8ff).strokeCircle(enemy.x, enemy.y, ring);
     }
+    if (enemy.dotTime > 0) {
+      this.overlay.lineStyle(3, 0xff7319).strokeCircle(enemy.x, enemy.y, ring + 4);
+    }
+    if (enemy.hp >= enemy.maxHp) return;
+    const width = (boss ? 52 : 32) * k;
+    const x = enemy.x - width / 2;
+    const y = enemy.y - (boss ? 36 : 25) * k;
+    this.overlay.fillStyle(0x1a1f2e).fillRect(x - 1, y - 1, width + 2, 7);
+    this.overlay.fillStyle(0x5ee06a).fillRect(x, y, width * Math.max(enemy.hp / enemy.maxHp, 0), 5);
   }
 
   syncShots(projectiles) {
     this.syncSprites(this.shotSprites, projectiles, (p) =>
-      this.add.circle(p.x, p.y, 5, 0xfff1a8).setStrokeStyle(2, 0x1a1f2e).setDepth(DEPTH.shot),
+      this.add
+        .circle(p.x, p.y, 5 * this.size, 0xfff1a8)
+        .setStrokeStyle(2, 0x1a1f2e)
+        .setDepth(DEPTH.shot),
     );
   }
 

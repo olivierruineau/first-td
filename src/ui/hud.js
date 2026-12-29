@@ -1,0 +1,170 @@
+import { canEvolve } from '../core/tower.js';
+import { TOWER } from '../data/rules.js';
+import { frameLevel } from '../view/layout.js';
+import { button, diamondIcon, ELEMENT_LABELS, gold, goldIcon, lifeIcon } from './dom.js';
+
+const TEMPLATE = `
+  <div class="hurt"></div>
+  <header class="hud">
+    <span class="stat"><img src="${goldIcon}" alt="Or" /><b data-field="gold"></b></span>
+    <span class="stat"><img src="${lifeIcon}" alt="Vies" /><b data-field="lives"></b></span>
+    <span class="stat">Vague <b data-field="wave"></b></span>
+    <span class="spacer"></span>
+    ${button('speed', '×1', { extra: 'data-field="speed"' })}
+    ${button('sound', 'Son', { extra: 'data-field="sound"' })}
+    ${button('pause', 'Pause')}
+  </header>
+  ${button('next-wave', 'Vague suivante ▶', { extra: 'class="next-wave" hidden' })}
+  <div class="popover" hidden></div>
+  <div class="toast" hidden></div>
+  <section class="screen" data-screen="pause" hidden>
+    <h1>Pause</h1>
+    ${button('resume', 'Reprendre')}
+    ${button('restart', 'Recommencer')}
+    ${button('map', 'Quitter')}
+  </section>
+  <section class="screen" data-screen="end" hidden>
+    <h1 data-field="result"></h1>
+    <p data-field="summary"></p>
+    ${button('restart', 'Rejouer')}
+    ${button('map', 'Carte')}
+  </section>
+`;
+
+/** Everything shown over a level being played. */
+export function createHud(root) {
+  root.innerHTML = TEMPLATE;
+  const field = (name) => root.querySelector(`[data-field="${name}"]`);
+  const screen = (name) => root.querySelector(`[data-screen="${name}"]`);
+  const popover = root.querySelector('.popover');
+  const toast = root.querySelector('.toast');
+  const hurt = root.querySelector('.hurt');
+  const nextWave = root.querySelector('.next-wave');
+  let popoverKey = '';
+  let toastTimer;
+
+  // Rewriting unchanged text every frame would cost layout work on phones.
+  const write = (element, text) => {
+    if (element.textContent !== text) element.textContent = text;
+  };
+
+  function towerMenu({ world, unlockedElements }, tower) {
+    const { element } = tower;
+    const title = element
+      ? `Tour ${ELEMENT_LABELS[element].name}`
+      : `Tour niveau ${tower.level + 1}/${TOWER.maxLevel + 1}`;
+    let choice = '<em>Niveau maximum</em>';
+    if (canEvolve(tower)) {
+      const cost = world.evolveCost(tower);
+      choice = button('evolve', `Améliorer ${gold(cost)}`, {
+        extra: world.gold < cost ? 'disabled' : '',
+      });
+    } else if (!element && unlockedElements.length) {
+      choice = `<div class="elements">${unlockedElements
+        .map((id) =>
+          button(
+            'element',
+            `${ELEMENT_LABELS[id].name}<small>${ELEMENT_LABELS[id].effect}</small>`,
+            { value: id, extra: `class="${id}"` },
+          ),
+        )
+        .join('')}</div>`;
+    } else if (!element) {
+      choice = '<em>Débloque des éléments<br />depuis la carte</em>';
+    }
+    return `
+      <strong>${title}</strong>
+      ${choice}
+      ${button('sell', `Vendre +${gold(world.sellValue(tower))}`, { extra: 'class="secondary"' })}`;
+  }
+
+  function spotMenu({ world }) {
+    const { towerCost } = world.level;
+    return `
+      <strong>Nouvelle tour</strong>
+      ${button('build', `Poser ${gold(towerCost)}`, {
+        extra: world.gold < towerCost ? 'disabled' : '',
+      })}`;
+  }
+
+  /** Places the menu beside the selected spot, on the side that has room. */
+  function syncPopover(session) {
+    const { selected, world, level } = session;
+    if (selected === null) {
+      popover.hidden = true;
+      popoverKey = '';
+      return;
+    }
+    const tower = world.towers[selected];
+    const cost = tower ? world.evolveCost(tower) : level.towerCost;
+    const key = [level.id, selected, tower?.level, tower?.element, world.gold >= cost].join();
+    if (key === popoverKey) return;
+    popoverKey = key;
+
+    const view = frameLevel(level);
+    const [x, y] = level.spots[selected];
+    const left = ((x - view.x) / view.width) * 100;
+    const top = ((y - view.y) / view.height) * 100;
+    popover.innerHTML = tower ? towerMenu(session, tower) : spotMenu(session);
+    popover.hidden = false;
+    // Measured once filled, to keep the whole menu on screen.
+    const half = popover.offsetHeight / 2 + 4;
+    const width = popover.offsetWidth;
+    const beside = left < 55 ? `${left}% + 6cqw` : `${left}% - 6cqw - ${width}px`;
+    popover.style.left = `clamp(4px, ${beside}, 100% - ${width + 4}px)`;
+    popover.style.top = `clamp(${half}px, ${top}%, 100% - ${half}px)`;
+  }
+
+  return {
+    update(session) {
+      const { world, speed } = session;
+      write(field('gold'), String(world.gold));
+      write(field('lives'), String(Math.max(world.lives, 0)));
+      write(field('wave'), `${world.waveIndex + 1}/${world.waves.length}`);
+      write(field('speed'), `×${speed}`);
+      nextWave.hidden = !world.canCallNextWave() || session.paused;
+      syncPopover(session);
+      if (world.ended && screen('end').hidden) {
+        write(field('result'), world.victory ? 'Victoire !' : 'Défaite…');
+        write(
+          field('summary'),
+          world.victory
+            ? `Vies restantes : ${world.lives}/${world.level.initialLives}. Diamants gagnés : ${session.diamonds}.`
+            : 'Essaie une autre place pour tes tours !',
+        );
+        screen('end').hidden = false;
+      }
+    },
+
+    /** Shows the HUD of a level, with the pause screen if asked. */
+    show(name) {
+      root.hidden = false;
+      for (const element of root.querySelectorAll('.screen')) {
+        element.hidden = element.dataset.screen !== name;
+      }
+      popover.hidden = true;
+      popoverKey = '';
+      toast.hidden = true;
+    },
+
+    hide() {
+      root.hidden = true;
+    },
+
+    setSound(muted) {
+      write(field('sound'), muted ? 'Son coupé' : 'Son');
+    },
+
+    hurt() {
+      hurt.getAnimations().forEach((a) => a.cancel());
+      hurt.animate([{ opacity: 1 }, { opacity: 0 }], 500);
+    },
+
+    toast(text) {
+      toast.innerHTML = `<img src="${diamondIcon}" alt="" />${text}`;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => (toast.hidden = true), 2000);
+    },
+  };
+}

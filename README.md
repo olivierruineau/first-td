@@ -1,6 +1,8 @@
 # First TD
 
 Tower defense 2D pour un enfant de 10 ans, en JavaScript (Phaser 4 + Vite).
+Jouer : https://olivierruineau.github.io/first-td/
+
 La version Godot d'origine est au tag `godot-final`.
 
 ## Commandes
@@ -19,9 +21,9 @@ npm run parity:godot      # rejoue les parties de référence dans Godot (flatpa
 - `src/data/` — niveaux (`levels.json`) et équilibrage
 - `src/scenes/` — affichage Phaser ; `src/ui/` — menus HTML
 - `tests/` — tests unitaires et parité avec Godot
-- `scenes/`, `scripts/`, `project.godot` — ancien projet Godot, conservé pendant le portage
+- `scenes/`, `scripts/`, `project.godot` — ancien projet Godot, conservé pour les tests de parité et les assets
 
 ## État du portage
 
-Seul le niveau 1 est jouable. Restent la carte du monde, les sauvegardes, les améliorations,
-les éléments et les niveaux 2 à 6.
+Le contenu de la version Godot est porté : 3 parties sauvegardées, carte du monde, 6 niveaux,
+améliorations permanentes et 3 éléments. Les sauvegardes Godot ne sont pas reprises.

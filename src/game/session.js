@@ -1,15 +1,20 @@
 import { FIXED_DT } from '../config.js';
 import { createClock } from '../core/clock.js';
+import { completeLevel } from '../core/profile.js';
 import { createWorld } from '../core/world.js';
 
-/** One play of a level: the world plus what the player controls around it. */
-export function createSession(level, difficulty) {
-  const world = createWorld(level, { difficulty });
+/**
+ * One play of a level: the world plus what the player controls around it. Diamonds and victories
+ * are written to `profile` as they happen, then `onProgress` is called to save it.
+ */
+export function createSession(level, profile, onProgress = () => {}) {
+  const { difficulty, upgradeLevel, unlockedElements } = profile;
+  const world = createWorld(level, { difficulty, upgradeLevel, unlockedElements });
   const clock = createClock(FIXED_DT);
   const session = {
     level,
     world,
-    difficulty,
+    unlockedElements,
     paused: false,
     speed: 1,
     selected: null,
@@ -19,9 +24,19 @@ export function createSession(level, difficulty) {
     advance(seconds) {
       if (!session.paused) clock.advance(seconds, session.speed, world.step);
       const events = world.takeEvents();
+      let progressed = false;
       for (const event of events) {
-        if (event.type === 'diamonds') session.diamonds += event.amount;
+        if (event.type === 'diamonds') {
+          session.diamonds += event.amount;
+          profile.diamonds += event.amount;
+          progressed = true;
+        }
+        if (event.type === 'victory') {
+          completeLevel(profile, level.id);
+          progressed = true;
+        }
       }
+      if (progressed) onProgress();
       if (world.ended) session.selected = null;
       return events;
     },
