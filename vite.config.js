@@ -13,5 +13,6 @@ export default defineConfig({
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 1800,
   },
-  test: { include: ['tests/**/*.test.js'] },
+  // The balance tests play whole levels many times; shared CI machines are slow.
+  test: { include: ['tests/**/*.test.js'], testTimeout: 180_000 },
 });

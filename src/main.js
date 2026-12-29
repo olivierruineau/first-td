@@ -102,6 +102,7 @@ function openLevel(id) {
   const opens = openedBy(id);
   app.session = createSession(levels.levels[id - 1], app.profile, persist);
   app.session.opens = opens;
+  app.session.last = id === levels.levels.length;
   app.ui.menus.hide();
   app.ui.hud.show(null);
   redraw();

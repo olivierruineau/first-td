@@ -11,6 +11,8 @@ export const ENEMY_SCALE = {
   eagle: 1,
   mole: 0.9,
   regen: 1.1,
+  split: 1.3,
+  splitlet: 0.7,
   boss: 1.8,
 };
 // Share of a blow that gets through armour. Burns ignore it.
@@ -28,9 +30,11 @@ export const TOWER = {
 // `mark` is the sign drawn above them.
 const FROST = { mark: 'snow', resists: { ice: 0.5 }, weakness: { fire: 0.5 } };
 const WET = { mark: 'drop', resists: { fire: 0.5 }, weakness: { electric: 0.5 } };
+const BURNING = { mark: 'flame', resists: { fire: 0.5 }, weakness: { ice: 0.5 } };
 export const AFFINITIES = {
   mountain: { armored: FROST, boss: FROST },
   swamp: { armored: WET, boss: WET },
+  volcano: { armored: BURNING, boss: BURNING },
 };
 
 // Diamonds: each world reached adds an upgrade to the market. `field` is where the profile keeps it.
@@ -38,6 +42,7 @@ export const DIAMOND_UPGRADES = {
   range: { field: 'rangeLevel', fromLevel: 7, bonus: 0.08, maxLevel: 3, baseCost: 30 },
   rate: { field: 'rateLevel', fromLevel: 13, bonus: 0.06, maxLevel: 3, baseCost: 30 },
   purse: { field: 'purseLevel', fromLevel: 19, bonus: 25, maxLevel: 3, baseCost: 30 },
+  hearts: { field: 'heartLevel', fromLevel: 25, bonus: 3, maxLevel: 3, baseCost: 30 },
 };
 
 // Share of the gold spent on a tower given back when selling it.
@@ -65,6 +70,9 @@ export const ELEMENTS = {
   teleport: { introLevel: 19, cost: 80, distance: 100, cooldown: 4 },
   magic: { introLevel: 21, cost: 70, radius: 140, boost: 0.35 },
 };
+
+// A magma blob splits into two smaller ones: share of its health each gets, and how much faster.
+export const SPLIT = { health: 0.35, speed: 1.15, spread: 14 };
 
 // Share of its health a troll gets back each second, unless it is burning.
 export const REGEN = 0.06;

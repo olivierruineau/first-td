@@ -29,6 +29,8 @@ const ENEMY_STYLE = {
   eagle: { size: 70, texture: 'enemy_eagle' },
   mole: { size: 58, texture: 'enemy_mole' },
   regen: { size: 66, texture: 'enemy_regen' },
+  split: { size: 66, texture: 'enemy_split' },
+  splitlet: { size: 44, texture: 'enemy_splitlet' },
   boss: { size: 82, texture: 'enemy_boss' },
   final: { size: 112, texture: 'enemy_final' },
 };

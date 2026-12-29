@@ -4404,6 +4404,1256 @@
           }
         }
       ]
+    },
+    {
+      "id": 25,
+      "world": "volcano",
+      "initialLives": 20,
+      "initialGold": 340,
+      "towerCost": 39,
+      "towerEvolveCost": 52,
+      "towerEvolveCost2": 90,
+      "towerDamage": 5,
+      "towerRange": 100,
+      "towerFireRate": 1,
+      "projectileSpeed": 300,
+      "path": [
+        [
+          0,
+          120
+        ],
+        [
+          260,
+          120
+        ],
+        [
+          260,
+          400
+        ],
+        [
+          520,
+          400
+        ],
+        [
+          520,
+          120
+        ],
+        [
+          780,
+          120
+        ],
+        [
+          780,
+          380
+        ],
+        [
+          920,
+          380
+        ]
+      ],
+      "spots": [
+        [
+          190,
+          180
+        ],
+        [
+          320,
+          180
+        ],
+        [
+          340,
+          340
+        ],
+        [
+          440,
+          340
+        ],
+        [
+          460,
+          240
+        ],
+        [
+          590,
+          190
+        ],
+        [
+          720,
+          200
+        ],
+        [
+          840,
+          300
+        ],
+        [
+          820,
+          440
+        ]
+      ],
+      "waves": [
+        {
+          "count": 10,
+          "interval": 1.3,
+          "delay": 6,
+          "hp": 57,
+          "speed": 76,
+          "gold": 6,
+          "livesCost": 1
+        },
+        {
+          "count": 11,
+          "interval": 0.85,
+          "delay": 19,
+          "hp": 46,
+          "speed": 116,
+          "gold": 6,
+          "livesCost": 1,
+          "type": "fast"
+        },
+        {
+          "count": 12,
+          "interval": 1.2,
+          "delay": 19,
+          "hp": 75,
+          "speed": 78,
+          "gold": 6,
+          "livesCost": 1,
+          "boss": {
+            "hp": 376,
+            "speed": 55,
+            "gold": 25,
+            "livesCost": 3,
+            "diamonds": 14,
+            "delayAfter": 2
+          }
+        },
+        {
+          "count": 7,
+          "interval": 1.6,
+          "delay": 19,
+          "hp": 140,
+          "speed": 68,
+          "gold": 14,
+          "livesCost": 1,
+          "type": "split"
+        },
+        {
+          "count": 14,
+          "interval": 1.1,
+          "delay": 19,
+          "hp": 100,
+          "speed": 80,
+          "gold": 7,
+          "livesCost": 2
+        },
+        {
+          "count": 33,
+          "interval": 0.35,
+          "delay": 19,
+          "hp": 34,
+          "speed": 92,
+          "gold": 3,
+          "livesCost": 1,
+          "type": "swarm"
+        },
+        {
+          "count": 16,
+          "interval": 0.85,
+          "delay": 19,
+          "hp": 93,
+          "speed": 116,
+          "gold": 8,
+          "livesCost": 1,
+          "type": "fast"
+        },
+        {
+          "count": 9,
+          "interval": 1.6,
+          "delay": 19,
+          "hp": 193,
+          "speed": 68,
+          "gold": 16,
+          "livesCost": 2,
+          "type": "split"
+        },
+        {
+          "count": 18,
+          "interval": 0.9,
+          "delay": 19,
+          "hp": 174,
+          "speed": 84,
+          "gold": 8,
+          "livesCost": 2,
+          "boss": {
+            "hp": 2384,
+            "speed": 45,
+            "gold": 40,
+            "livesCost": 5,
+            "diamonds": 12,
+            "delayAfter": 3,
+            "final": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "world": "volcano",
+      "initialLives": 20,
+      "initialGold": 350,
+      "towerCost": 39,
+      "towerEvolveCost": 52,
+      "towerEvolveCost2": 92,
+      "towerDamage": 5,
+      "towerRange": 100,
+      "towerFireRate": 1,
+      "projectileSpeed": 300,
+      "path": [
+        [
+          0,
+          400
+        ],
+        [
+          700,
+          400
+        ],
+        [
+          700,
+          240
+        ],
+        [
+          160,
+          240
+        ],
+        [
+          160,
+          80
+        ],
+        [
+          900,
+          80
+        ]
+      ],
+      "spots": [
+        [
+          200,
+          330
+        ],
+        [
+          310,
+          330
+        ],
+        [
+          430,
+          330
+        ],
+        [
+          520,
+          340
+        ],
+        [
+          630,
+          320
+        ],
+        [
+          680,
+          140
+        ],
+        [
+          590,
+          150
+        ],
+        [
+          470,
+          150
+        ],
+        [
+          350,
+          150
+        ],
+        [
+          230,
+          160
+        ]
+      ],
+      "waves": [
+        {
+          "count": 10,
+          "interval": 1.3,
+          "delay": 6,
+          "hp": 86,
+          "speed": 76,
+          "gold": 6,
+          "livesCost": 1
+        },
+        {
+          "count": 6,
+          "interval": 1.6,
+          "delay": 19,
+          "hp": 111,
+          "speed": 68,
+          "gold": 12,
+          "livesCost": 1,
+          "type": "split"
+        },
+        {
+          "count": 26,
+          "interval": 0.35,
+          "delay": 19,
+          "hp": 59,
+          "speed": 92,
+          "gold": 3,
+          "livesCost": 1,
+          "type": "swarm"
+        },
+        {
+          "count": 13,
+          "interval": 1.15,
+          "delay": 19,
+          "hp": 131,
+          "speed": 79,
+          "gold": 7,
+          "livesCost": 1,
+          "boss": {
+            "hp": 652,
+            "speed": 55,
+            "gold": 25,
+            "livesCost": 3,
+            "diamonds": 14,
+            "delayAfter": 2
+          }
+        },
+        {
+          "count": 8,
+          "interval": 1.5,
+          "delay": 19,
+          "hp": 218,
+          "speed": 64,
+          "gold": 12,
+          "livesCost": 2,
+          "type": "armored"
+        },
+        {
+          "count": 15,
+          "interval": 0.85,
+          "delay": 19,
+          "hp": 120,
+          "speed": 116,
+          "gold": 7,
+          "livesCost": 1,
+          "type": "fast"
+        },
+        {
+          "count": 8,
+          "interval": 1.6,
+          "delay": 19,
+          "hp": 321,
+          "speed": 68,
+          "gold": 16,
+          "livesCost": 2,
+          "type": "split"
+        },
+        {
+          "count": 37,
+          "interval": 0.35,
+          "delay": 19,
+          "hp": 118,
+          "speed": 92,
+          "gold": 4,
+          "livesCost": 1,
+          "type": "swarm"
+        },
+        {
+          "count": 18,
+          "interval": 0.9,
+          "delay": 19,
+          "hp": 262,
+          "speed": 84,
+          "gold": 8,
+          "livesCost": 2,
+          "boss": {
+            "hp": 3581,
+            "speed": 45,
+            "gold": 40,
+            "livesCost": 5,
+            "diamonds": 12,
+            "delayAfter": 3,
+            "final": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "world": "volcano",
+      "initialLives": 20,
+      "initialGold": 360,
+      "towerCost": 40,
+      "towerEvolveCost": 54,
+      "towerEvolveCost2": 92,
+      "towerDamage": 5,
+      "towerRange": 100,
+      "towerFireRate": 1,
+      "projectileSpeed": 300,
+      "path": [
+        [
+          0,
+          80
+        ],
+        [
+          240,
+          400
+        ],
+        [
+          440,
+          80
+        ],
+        [
+          640,
+          400
+        ],
+        [
+          860,
+          100
+        ],
+        [
+          920,
+          420
+        ]
+      ],
+      "spots": [
+        [
+          230,
+          300
+        ],
+        [
+          150,
+          370
+        ],
+        [
+          440,
+          190
+        ],
+        [
+          350,
+          120
+        ],
+        [
+          490,
+          260
+        ],
+        [
+          640,
+          290
+        ],
+        [
+          720,
+          380
+        ],
+        [
+          830,
+          250
+        ],
+        [
+          760,
+          140
+        ],
+        [
+          930,
+          180
+        ]
+      ],
+      "waves": [
+        {
+          "count": 10,
+          "interval": 1.3,
+          "delay": 6,
+          "hp": 53,
+          "speed": 76,
+          "gold": 6,
+          "livesCost": 1
+        },
+        {
+          "count": 11,
+          "interval": 0.85,
+          "delay": 19,
+          "hp": 43,
+          "speed": 116,
+          "gold": 6,
+          "livesCost": 1,
+          "type": "fast"
+        },
+        {
+          "count": 7,
+          "interval": 1.5,
+          "delay": 19,
+          "hp": 78,
+          "speed": 64,
+          "gold": 10,
+          "livesCost": 2,
+          "type": "armored"
+        },
+        {
+          "count": 13,
+          "interval": 1.15,
+          "delay": 19,
+          "hp": 81,
+          "speed": 79,
+          "gold": 7,
+          "livesCost": 1,
+          "boss": {
+            "hp": 403,
+            "speed": 55,
+            "gold": 25,
+            "livesCost": 3,
+            "diamonds": 14,
+            "delayAfter": 2
+          }
+        },
+        {
+          "count": 7,
+          "interval": 1.6,
+          "delay": 19,
+          "hp": 149,
+          "speed": 68,
+          "gold": 14,
+          "livesCost": 2,
+          "type": "split"
+        },
+        {
+          "count": 33,
+          "interval": 0.35,
+          "delay": 19,
+          "hp": 54,
+          "speed": 92,
+          "gold": 3,
+          "livesCost": 1,
+          "type": "swarm"
+        },
+        {
+          "count": 10,
+          "interval": 1.5,
+          "delay": 19,
+          "hp": 188,
+          "speed": 64,
+          "gold": 13,
+          "livesCost": 2,
+          "type": "armored"
+        },
+        {
+          "count": 17,
+          "interval": 0.85,
+          "delay": 19,
+          "hp": 98,
+          "speed": 116,
+          "gold": 8,
+          "livesCost": 1,
+          "type": "fast"
+        },
+        {
+          "count": 9,
+          "interval": 1.6,
+          "delay": 19,
+          "hp": 195,
+          "speed": 68,
+          "gold": 16,
+          "livesCost": 2,
+          "type": "split"
+        },
+        {
+          "count": 19,
+          "interval": 0.9,
+          "delay": 19,
+          "hp": 187,
+          "speed": 85,
+          "gold": 9,
+          "livesCost": 2,
+          "boss": {
+            "hp": 2559,
+            "speed": 45,
+            "gold": 40,
+            "livesCost": 5,
+            "diamonds": 12,
+            "delayAfter": 3,
+            "final": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "world": "volcano",
+      "initialLives": 20,
+      "initialGold": 370,
+      "towerCost": 40,
+      "towerEvolveCost": 54,
+      "towerEvolveCost2": 94,
+      "towerDamage": 5,
+      "towerRange": 100,
+      "towerFireRate": 1,
+      "projectileSpeed": 300,
+      "path": [
+        [
+          0,
+          440
+        ],
+        [
+          860,
+          440
+        ],
+        [
+          860,
+          80
+        ],
+        [
+          440,
+          80
+        ],
+        [
+          440,
+          320
+        ],
+        [
+          120,
+          320
+        ],
+        [
+          120,
+          80
+        ],
+        [
+          280,
+          80
+        ]
+      ],
+      "spots": [
+        [
+          120,
+          380
+        ],
+        [
+          220,
+          380
+        ],
+        [
+          310,
+          380
+        ],
+        [
+          400,
+          380
+        ],
+        [
+          490,
+          370
+        ],
+        [
+          780,
+          380
+        ],
+        [
+          780,
+          500
+        ],
+        [
+          800,
+          160
+        ],
+        [
+          510,
+          150
+        ],
+        [
+          180,
+          240
+        ],
+        [
+          190,
+          150
+        ]
+      ],
+      "waves": [
+        {
+          "count": 10,
+          "interval": 1.3,
+          "delay": 6,
+          "hp": 69,
+          "speed": 76,
+          "gold": 6,
+          "livesCost": 1
+        },
+        {
+          "count": 6,
+          "interval": 1.6,
+          "delay": 19,
+          "hp": 130,
+          "speed": 68,
+          "gold": 12,
+          "livesCost": 1,
+          "type": "split"
+        },
+        {
+          "count": 26,
+          "interval": 0.35,
+          "delay": 19,
+          "hp": 36,
+          "speed": 92,
+          "gold": 3,
+          "livesCost": 1,
+          "type": "swarm"
+        },
+        {
+          "count": 13,
+          "interval": 1.15,
+          "delay": 19,
+          "hp": 105,
+          "speed": 79,
+          "gold": 7,
+          "livesCost": 1,
+          "boss": {
+            "hp": 525,
+            "speed": 55,
+            "gold": 25,
+            "livesCost": 3,
+            "diamonds": 14,
+            "delayAfter": 2
+          }
+        },
+        {
+          "count": 8,
+          "interval": 1.5,
+          "delay": 19,
+          "hp": 185,
+          "speed": 64,
+          "gold": 12,
+          "livesCost": 2,
+          "type": "armored"
+        },
+        {
+          "count": 15,
+          "interval": 0.85,
+          "delay": 19,
+          "hp": 97,
+          "speed": 116,
+          "gold": 7,
+          "livesCost": 1,
+          "type": "fast"
+        },
+        {
+          "count": 8,
+          "interval": 1.6,
+          "delay": 19,
+          "hp": 258,
+          "speed": 68,
+          "gold": 16,
+          "livesCost": 2,
+          "type": "split"
+        },
+        {
+          "count": 10,
+          "interval": 1.5,
+          "delay": 19,
+          "hp": 286,
+          "speed": 64,
+          "gold": 13,
+          "livesCost": 2,
+          "type": "armored"
+        },
+        {
+          "count": 40,
+          "interval": 0.35,
+          "delay": 19,
+          "hp": 87,
+          "speed": 92,
+          "gold": 4,
+          "livesCost": 1,
+          "type": "swarm"
+        },
+        {
+          "count": 19,
+          "interval": 0.9,
+          "delay": 19,
+          "hp": 243,
+          "speed": 85,
+          "gold": 9,
+          "livesCost": 2,
+          "boss": {
+            "hp": 3333,
+            "speed": 45,
+            "gold": 40,
+            "livesCost": 5,
+            "diamonds": 12,
+            "delayAfter": 3,
+            "final": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "world": "volcano",
+      "initialLives": 20,
+      "initialGold": 380,
+      "towerCost": 42,
+      "towerEvolveCost": 56,
+      "towerEvolveCost2": 96,
+      "towerDamage": 5,
+      "towerRange": 100,
+      "towerFireRate": 1,
+      "projectileSpeed": 300,
+      "path": [
+        [
+          0,
+          60
+        ],
+        [
+          780,
+          60
+        ],
+        [
+          780,
+          420
+        ],
+        [
+          100,
+          420
+        ],
+        [
+          100,
+          190
+        ],
+        [
+          620,
+          190
+        ],
+        [
+          620,
+          310
+        ],
+        [
+          300,
+          310
+        ]
+      ],
+      "spots": [
+        [
+          70,
+          130
+        ],
+        [
+          160,
+          120
+        ],
+        [
+          250,
+          130
+        ],
+        [
+          340,
+          120
+        ],
+        [
+          600,
+          120
+        ],
+        [
+          700,
+          130
+        ],
+        [
+          720,
+          240
+        ],
+        [
+          690,
+          350
+        ],
+        [
+          160,
+          340
+        ],
+        [
+          430,
+          250
+        ],
+        [
+          530,
+          250
+        ]
+      ],
+      "waves": [
+        {
+          "count": 10,
+          "interval": 1.3,
+          "delay": 6,
+          "hp": 84,
+          "speed": 76,
+          "gold": 6,
+          "livesCost": 1
+        },
+        {
+          "count": 24,
+          "interval": 0.35,
+          "delay": 19,
+          "hp": 45,
+          "speed": 92,
+          "gold": 3,
+          "livesCost": 1,
+          "type": "swarm"
+        },
+        {
+          "count": 6,
+          "interval": 1.6,
+          "delay": 19,
+          "hp": 154,
+          "speed": 68,
+          "gold": 12,
+          "livesCost": 1,
+          "type": "split"
+        },
+        {
+          "count": 29,
+          "interval": 0.35,
+          "delay": 19,
+          "hp": 53,
+          "speed": 92,
+          "gold": 3,
+          "livesCost": 1,
+          "type": "swarm",
+          "boss": {
+            "hp": 639,
+            "speed": 55,
+            "gold": 25,
+            "livesCost": 3,
+            "diamonds": 14,
+            "delayAfter": 2
+          }
+        },
+        {
+          "count": 14,
+          "interval": 0.85,
+          "delay": 19,
+          "hp": 103,
+          "speed": 116,
+          "gold": 7,
+          "livesCost": 1,
+          "type": "fast"
+        },
+        {
+          "count": 9,
+          "interval": 1.5,
+          "delay": 19,
+          "hp": 207,
+          "speed": 64,
+          "gold": 12,
+          "livesCost": 2,
+          "type": "armored"
+        },
+        {
+          "count": 8,
+          "interval": 1.6,
+          "delay": 19,
+          "hp": 314,
+          "speed": 68,
+          "gold": 16,
+          "livesCost": 2,
+          "type": "split"
+        },
+        {
+          "count": 37,
+          "interval": 0.35,
+          "delay": 19,
+          "hp": 101,
+          "speed": 92,
+          "gold": 4,
+          "livesCost": 1,
+          "type": "swarm"
+        },
+        {
+          "count": 18,
+          "interval": 0.85,
+          "delay": 19,
+          "hp": 181,
+          "speed": 116,
+          "gold": 8,
+          "livesCost": 1,
+          "type": "fast"
+        },
+        {
+          "count": 19,
+          "interval": 0.9,
+          "delay": 19,
+          "hp": 297,
+          "speed": 85,
+          "gold": 9,
+          "livesCost": 2,
+          "boss": {
+            "hp": 1480,
+            "speed": 55,
+            "gold": 25,
+            "livesCost": 3,
+            "diamonds": 14,
+            "delayAfter": 2
+          }
+        },
+        {
+          "count": 20,
+          "interval": 0.9,
+          "delay": 19,
+          "hp": 340,
+          "speed": 86,
+          "gold": 9,
+          "livesCost": 2,
+          "boss": {
+            "hp": 4659,
+            "speed": 45,
+            "gold": 40,
+            "livesCost": 5,
+            "diamonds": 12,
+            "delayAfter": 3,
+            "final": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "world": "volcano",
+      "initialLives": 20,
+      "initialGold": 400,
+      "towerCost": 42,
+      "towerEvolveCost": 56,
+      "towerEvolveCost2": 98,
+      "towerDamage": 5,
+      "towerRange": 100,
+      "towerFireRate": 1,
+      "projectileSpeed": 300,
+      "path": [
+        [
+          0,
+          460
+        ],
+        [
+          900,
+          460
+        ],
+        [
+          900,
+          330
+        ],
+        [
+          100,
+          330
+        ],
+        [
+          100,
+          200
+        ],
+        [
+          900,
+          200
+        ],
+        [
+          900,
+          70
+        ],
+        [
+          100,
+          70
+        ]
+      ],
+      "spots": [
+        [
+          280,
+          400
+        ],
+        [
+          370,
+          390
+        ],
+        [
+          480,
+          400
+        ],
+        [
+          570,
+          390
+        ],
+        [
+          660,
+          400
+        ],
+        [
+          810,
+          390
+        ],
+        [
+          830,
+          270
+        ],
+        [
+          180,
+          270
+        ],
+        [
+          260,
+          140
+        ],
+        [
+          350,
+          130
+        ],
+        [
+          440,
+          140
+        ],
+        [
+          820,
+          140
+        ]
+      ],
+      "waves": [
+        {
+          "count": 10,
+          "interval": 1.3,
+          "delay": 6,
+          "hp": 80,
+          "speed": 76,
+          "gold": 6,
+          "livesCost": 1
+        },
+        {
+          "count": 11,
+          "interval": 0.85,
+          "delay": 19,
+          "hp": 64,
+          "speed": 116,
+          "gold": 6,
+          "livesCost": 1,
+          "type": "fast"
+        },
+        {
+          "count": 7,
+          "interval": 1.5,
+          "delay": 19,
+          "hp": 134,
+          "speed": 64,
+          "gold": 10,
+          "livesCost": 2,
+          "type": "armored"
+        },
+        {
+          "count": 29,
+          "interval": 0.35,
+          "delay": 19,
+          "hp": 44,
+          "speed": 92,
+          "gold": 3,
+          "livesCost": 1,
+          "type": "swarm",
+          "boss": {
+            "hp": 593,
+            "speed": 55,
+            "gold": 25,
+            "livesCost": 3,
+            "diamonds": 14,
+            "delayAfter": 2
+          }
+        },
+        {
+          "count": 7,
+          "interval": 1.6,
+          "delay": 19,
+          "hp": 183,
+          "speed": 68,
+          "gold": 14,
+          "livesCost": 2,
+          "type": "split"
+        },
+        {
+          "count": 15,
+          "interval": 1.05,
+          "delay": 19,
+          "hp": 158,
+          "speed": 81,
+          "gold": 7,
+          "livesCost": 2
+        },
+        {
+          "count": 10,
+          "interval": 1.5,
+          "delay": 19,
+          "hp": 234,
+          "speed": 64,
+          "gold": 13,
+          "livesCost": 2,
+          "type": "armored"
+        },
+        {
+          "count": 37,
+          "interval": 0.35,
+          "delay": 19,
+          "hp": 95,
+          "speed": 92,
+          "gold": 4,
+          "livesCost": 1,
+          "type": "swarm"
+        },
+        {
+          "count": 9,
+          "interval": 1.6,
+          "delay": 19,
+          "hp": 394,
+          "speed": 68,
+          "gold": 16,
+          "livesCost": 2,
+          "type": "split"
+        },
+        {
+          "count": 19,
+          "interval": 0.85,
+          "delay": 19,
+          "hp": 197,
+          "speed": 116,
+          "gold": 9,
+          "livesCost": 1,
+          "type": "fast"
+        },
+        {
+          "count": 20,
+          "interval": 0.9,
+          "delay": 19,
+          "hp": 322,
+          "speed": 86,
+          "gold": 9,
+          "livesCost": 2,
+          "boss": {
+            "hp": 1577,
+            "speed": 55,
+            "gold": 25,
+            "livesCost": 3,
+            "diamonds": 14,
+            "delayAfter": 2
+          }
+        },
+        {
+          "count": 21,
+          "interval": 0.9,
+          "delay": 19,
+          "hp": 369,
+          "speed": 87,
+          "gold": 9,
+          "livesCost": 2,
+          "boss": {
+            "hp": 5496,
+            "speed": 45,
+            "gold": 40,
+            "livesCost": 5,
+            "diamonds": 12,
+            "delayAfter": 3,
+            "final": true
+          }
+        }
+      ]
     }
   ],
   "worlds": [
@@ -4545,6 +5795,41 @@
       "mapBoss": [
         1135,
         200
+      ]
+    },
+    {
+      "id": "volcano",
+      "name": "Le volcan",
+      "short": "Volcan",
+      "mapNodes": [
+        [
+          150,
+          440
+        ],
+        [
+          320,
+          310
+        ],
+        [
+          480,
+          430
+        ],
+        [
+          640,
+          300
+        ],
+        [
+          810,
+          430
+        ],
+        [
+          950,
+          300
+        ]
+      ],
+      "mapBoss": [
+        1135,
+        195
       ]
     }
   ]

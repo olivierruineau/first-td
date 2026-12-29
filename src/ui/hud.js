@@ -172,11 +172,15 @@ export function createHud(root) {
         field('reward').innerHTML = reward
           ? `${stars(reward.stars)}${reward.diamonds ? `<span class="stat">+${diamonds(reward.diamonds)}</span>` : ''}`
           : '';
-        const opened = session.opens ? ` ${session.opens.name} s’ouvre à toi !` : '';
+        const opened = session.opens
+          ? ` ${session.opens.name} s’ouvre à toi !`
+          : session.last
+            ? ' Tu as sauvé tous les mondes !'
+            : '';
         write(
           field('summary'),
           world.victory
-            ? `Vies restantes : ${world.lives}/${world.level.initialLives}.${opened}${news}`
+            ? `Vies restantes : ${world.lives}/${world.maxLives}.${opened}${news}`
             : 'Essaie une autre place pour tes tours !',
         );
         screen('end').hidden = false;

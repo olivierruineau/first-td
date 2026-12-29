@@ -11,6 +11,7 @@ Jouer : https://olivierruineau.github.io/first-td/
 | La montagne | 7 à 12 | Aigles qui volent tout droit ; yéti, golems et Colosse de givre ; amélioration Portée |
 | Les plaines | 13 à 18 | Taupes qui creusent ; spécialisations Sniper et Bombes ; amélioration Cadence |
 | Le marais | 19 à 24 | Créatures mouillées (craignent l'électricité, résistent au feu), trolls qui se soignent ; spécialisations Téléport et Magie ; amélioration Bourse |
+| Le volcan | 25 à 30 | Créatures brûlantes (craignent la glace, résistent au feu), magmas qui se coupent en deux, dragon final ; amélioration Cœurs |
 
 Un monde s'ouvre en battant le dernier niveau du précédent ; des flèches sur la carte permettent
 d'y revenir. Résistances et faiblesses aux éléments se règlent monstre par monstre
@@ -66,6 +67,6 @@ serrés) et boss. Chaque niveau finit par un boss.
 
 ## Équilibrage
 
-`tests/scenarios/balance.test.js` vérifie que la difficulté monte régulièrement d'un niveau à
+Les tests `tests/scenarios/balance-*.test.js` vérifient que la difficulté monte régulièrement d'un niveau à
 l'autre et qu'un joueur lent, qui place ses tours sans réfléchir, gagne chaque niveau en Moyen mais y perd
 des vies.
