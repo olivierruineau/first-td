@@ -1,5 +1,6 @@
 // Balance constants. Level-specific values are in levels.json.
-export const DIFFICULTY_HP = { simple: 0.75, medium: 1, hard: 1.5 };
+// Enemy health. Set high on purpose: a real child did better than the bots of the balance test.
+export const DIFFICULTY_HP = { simple: 0.95, medium: 1.3, hard: 1.65 };
 
 export const ENEMY_RADIUS = 8;
 export const ENEMY_SCALE = { standard: 1, fast: 0.8, armored: 1.15, swarm: 0.6, boss: 1.8 };

@@ -29,6 +29,17 @@ function strike(element, positions, power = 1) {
 }
 
 describe('elements', () => {
+  it('looks like what fires it', () => {
+    const tower = createTower([0, 0], { towerDamage: 10, towerRange: 100, towerFireRate: 1 });
+    const kind = () => createProjectile(tower, enemyAt(50)).kind;
+    expect(kind()).toBe('bolt');
+    evolveTower(tower);
+    expect(kind()).toBe('ball');
+    evolveTower(tower);
+    specializeTower(tower, 'ice');
+    expect(kind()).toBe('ice');
+  });
+
   it('keeps the full damage of the tower', () => {
     const { tower, enemies } = strike('ice', [500]);
     expect(tower.damage).toBe(22.5);

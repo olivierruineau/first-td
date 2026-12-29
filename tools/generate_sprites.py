@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Draws the forest sprites as SVG, in assets/sprites_v2/.
+"""Draws the forest sprites as SVG, in assets/sprites/.
 
 Shared style: thick dark outline, flat colours with one shade and one highlight, light from the
 top left, a soft shadow on the ground. Towers, enemies and shots use a 128 canvas, scenery 160.
+Each tower is two pieces, `_base` and `_top`: the game turns the top of the weapons towards
+their target.
 
 Usage: python3 tools/generate_sprites.py
 """
@@ -10,7 +12,7 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "assets" / "sprites_v2"
+OUT = ROOT / "assets" / "sprites"
 INK = "#1d1b26"
 
 
@@ -109,10 +111,13 @@ def barrel(x, top, width=18):
     """A cannon barrel pointing up."""
     left = x - width / 2
     return (
-        path(f"M{left} 66 L{left + 2} {top} h{width - 4} L{left + width} 66 Z", "#4d5568", width=4.5)
+        path(f"M{left} 62 L{left + 2} {top} h{width - 4} L{left + width} 62 Z", "#4d5568", width=4.5)
         + path(f"M{left - 2} {top} h{width + 4} v9 h{-width - 4} Z", "#687188", width=4)
-        + path(f"M{left + 5} {top + 14} L{left + 5} 54", stroke="#9aa3b8", width=3.5)
+        + path(f"M{left + 5} {top + 14} L{left + 5} 50", stroke="#9aa3b8", width=3.5)
     )
+
+
+# Each tower returns (base, top). Weapons point up and turn around the centre.
 
 
 def tower_lvl0():
@@ -123,22 +128,20 @@ def tower_lvl0():
         + path("M32 56 L64 70 L96 56", stroke="#f3ead2", width=3)
         + path("M58 36 h12 v50 h-12 Z", "#8a5a33", width=4) + path("M64 18 L72 34 h-16 Z", "#d7dce5", width=4)
     )
-    return (
-        dot(69, 71, 45, "#000000", 0.22) + circle(64, 64, 42, "#c78d54") + crescent(39.5, "#a3703f") + planks + posts
-        + crossbow + moss(42)
-    )
+    deck = dot(69, 71, 45, "#000000", 0.22) + circle(64, 64, 42, "#c78d54") + crescent(39.5, "#a3703f") + planks
+    return deck + posts + moss(42), crossbow
 
 
 def tower_lvl1():
-    mount = circle(64, 68, 21, "#8a5a33") + circle(64, 68, 9, "#5b3a24", width=4)
-    return parapet(44, 8) + barrel(64, 22, 20) + mount + moss(44)
+    mount = circle(64, 64, 21, "#8a5a33") + circle(64, 64, 9, "#5b3a24", width=4)
+    return parapet(44, 8) + moss(44), barrel(64, 18, 20) + mount
 
 
 def tower_lvl2():
     ring = circle(64, 64, 34, "none", width=10) + ellipse(64, 64, 34, 34, "none", stroke="#e0ab2f", width=4.5)
-    mount = circle(64, 70, 23, "#6d5a63") + circle(64, 70, 10, "#e0ab2f", width=4)
+    mount = circle(64, 64, 23, "#6d5a63") + circle(64, 64, 10, "#e0ab2f", width=4)
     studs = "".join(circle(*(float(v) for v in polar(a, 34).split()), 5, "#ffd84a", width=3) for a in (90, 180, 270))
-    return parapet(48, 10) + ring + studs + barrel(51, 20, 17) + barrel(77, 20, 17) + mount + moss(48)
+    return parapet(48, 10) + ring + studs + moss(48), barrel(51, 16, 17) + barrel(77, 16, 17) + mount
 
 
 def facet(angle, length, half, color, light):
@@ -150,7 +153,7 @@ def tower_ice():
     frost = circle(64, 64, 31, "#e8f8ff", width=4)
     spikes = "".join(facet(a, 46, 24, "#7cc8f5", "#b9ecff") for a in (0, 60, 120, 180, 240, 300))
     heart = "".join(facet(a, 27, 36, "#b9ecff", "#ffffff") for a in (30, 120, 210, 300)) + circle(64, 64, 8, "#ffffff", width=3.5)
-    return parapet(44, 8) + frost + spikes + heart + moss(44)
+    return parapet(44, 8) + moss(44), frost + spikes + heart
 
 
 def flame(points, outer, inner, twist, color, width):
@@ -167,7 +170,7 @@ def flame(points, outer, inner, twist, color, width):
 def tower_fire():
     bowl = circle(64, 64, 33, "#c7803a") + circle(64, 64, 25, "#5a2a18", width=4)
     fire = flame(7, 34, 18, 0, "#ff6a1f", 4.5) + flame(6, 23, 12, 25, "#ffb02e", 0) + dot(64, 64, 8, "#fff0a0")
-    return parapet(44, 8) + bowl + fire + moss(44)
+    return parapet(44, 8) + moss(44), bowl + fire
 
 
 def tower_electric():
@@ -182,7 +185,7 @@ def tower_electric():
         for a in (45, 135, 225, 315)
     )
     orb = dot(64, 64, 19, "#fff27a", 0.4) + circle(64, 64, 12, "#ffe23d") + dot(60, 60, 4, "#fffbe0")
-    return parapet(44, 8) + coil + arcs + orb + moss(44)
+    return parapet(44, 8) + moss(44), coil + arcs + orb
 
 
 # --- enemies (128) ---------------------------------------------------------
@@ -475,7 +478,10 @@ def main():
         folder = OUT / family
         folder.mkdir(parents=True, exist_ok=True)
         for build in builders:
-            (folder / f"{build.__name__}.svg").write_text(document(size, build()))
+            drawing = build()
+            pieces = zip(("_base", "_top"), drawing) if isinstance(drawing, tuple) else [("", drawing)]
+            for suffix, body in pieces:
+                (folder / f"{build.__name__}{suffix}.svg").write_text(document(size, body))
         print(f"{family}: {len(builders)} sprites")
 
 

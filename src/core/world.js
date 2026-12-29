@@ -174,7 +174,7 @@ export function createWorld(level, options = {}) {
       if (!target) continue;
       world.projectiles.push(createProjectile(tower, target));
       tower.cooldown = 1 / tower.fireRate;
-      emit('shot', { tower });
+      emit('shot', { tower, target });
     }
 
     for (const enemy of world.enemies) {

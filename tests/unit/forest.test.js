@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import levels from '../../src/data/levels.json' with { type: 'json' };
-import { distanceToSegment } from '../../src/view/decor.js';
-import { growForest } from '../../src/view/forest.js';
+import { distanceToSegment, growForest } from '../../src/view/forest.js';
 import { frameLevel } from '../../src/view/layout.js';
 
 describe.each(levels.levels)('forest of level $id', (level) => {

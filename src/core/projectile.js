@@ -2,8 +2,10 @@ import { ELEMENTS } from '../data/rules.js';
 import { burnEnemy, damageEnemy, slowEnemy } from './enemy.js';
 import { distance } from './math.js';
 
-export function createProjectile({ x, y, damage, element, power }, target) {
-  return { x, y, target, damage, element, power };
+export function createProjectile({ x, y, level, damage, element, power }, target) {
+  // What it looks like: the crossbow shoots bolts, the cannons balls, elements their own.
+  const kind = element ?? (level === 0 ? 'bolt' : 'ball');
+  return { x, y, target, damage, element, power, kind };
 }
 
 function frost({ target, power }, enemies, { onEffect }) {
