@@ -57,6 +57,48 @@ export const FIRST_CAMPAIGN = {
     rateLevel: 2,
     elementLevels: { ice: 1, fire: 1, electric: 1 },
   },
+  19: {
+    upgradeLevel: 5,
+    rangeLevel: 3,
+    rateLevel: 2,
+    purseLevel: 0,
+    elementLevels: { ice: 1, fire: 1, electric: 1 },
+  },
+  20: {
+    upgradeLevel: 5,
+    rangeLevel: 3,
+    rateLevel: 2,
+    purseLevel: 1,
+    elementLevels: { ice: 1, fire: 1, electric: 1 },
+  },
+  21: {
+    upgradeLevel: 5,
+    rangeLevel: 3,
+    rateLevel: 2,
+    purseLevel: 1,
+    elementLevels: { ice: 1, fire: 1, electric: 1 },
+  },
+  22: {
+    upgradeLevel: 5,
+    rangeLevel: 3,
+    rateLevel: 2,
+    purseLevel: 1,
+    elementLevels: { ice: 1, fire: 1, electric: 1 },
+  },
+  23: {
+    upgradeLevel: 5,
+    rangeLevel: 3,
+    rateLevel: 2,
+    purseLevel: 2,
+    elementLevels: { ice: 1, fire: 1, electric: 1 },
+  },
+  24: {
+    upgradeLevel: 5,
+    rangeLevel: 3,
+    rateLevel: 2,
+    purseLevel: 2,
+    elementLevels: { ice: 1, fire: 1, electric: 1 },
+  },
 };
 
 /** The diamond upgrades a child is expected to have bought: not the elements. */

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { canEvolve, pickTarget } from '../core/tower.js';
-import { TOWER } from '../data/rules.js';
+import { ELEMENTS, TOWER } from '../data/rules.js';
 import { growForest } from '../view/forest.js';
 import { frameLevel } from '../view/layout.js';
 import { WORLD_LOOK } from '../view/worlds.js';
@@ -28,6 +28,7 @@ const ENEMY_STYLE = {
   swarm: { size: 38, texture: 'enemy_swarm' },
   eagle: { size: 70, texture: 'enemy_eagle' },
   mole: { size: 58, texture: 'enemy_mole' },
+  regen: { size: 66, texture: 'enemy_regen' },
   boss: { size: 82, texture: 'enemy_boss' },
   final: { size: 112, texture: 'enemy_final' },
 };
@@ -202,13 +203,14 @@ export class LevelScene extends Phaser.Scene {
     this.app.ui.hud.update(session);
   }
 
-  react({ type, enemy, tower, target, x, y, radius, points }) {
+  react({ type, enemy, tower, target, x, y, radius, points, from, to }) {
     if (type === 'spawn' && enemy.final) {
       this.app.ui.hud.toast('BOSS FINAL !');
       this.cameras.main.shake(350, 0.005);
     }
     if (type === 'frost') this.burst(x, y, radius, 0x80d8ff);
     if (type === 'blast') this.burst(x, y, radius, 0xff9a2e);
+    if (type === 'warp') this.warp(from, to);
     if (type === 'chain') this.lightning(points);
     if (type === 'shot') {
       this.fire(tower, target);
@@ -228,6 +230,14 @@ export class LevelScene extends Phaser.Scene {
   /** A short flash showing how far a slow or an explosion reaches. */
   burst(x, y, radius, color) {
     this.fade(this.add.circle(x, y, radius, color, 0.3).setDepth(DEPTH.range), 320);
+  }
+
+  /** Where an enemy left from and where it lands. */
+  warp(from, to) {
+    for (const point of [from, to]) this.burst(point.x, point.y, 24 * this.size, 0xd9a0ff);
+    const trail = this.add.graphics().setDepth(DEPTH.shot);
+    trail.lineStyle(4 * this.size, 0xd9a0ff, 0.8).lineBetween(from.x, from.y, to.x, to.y);
+    this.fade(trail, 260);
   }
 
   lightning(points) {
@@ -273,6 +283,8 @@ export class LevelScene extends Phaser.Scene {
         spot.body?.destroy();
         spot.top?.destroy();
         spot.pips?.destroy();
+        spot.aura?.destroy();
+        spot.aura = null;
         spot.body = tower ? this.addTowerPart(spot, this.skin('tower_lvl0_base')) : null;
         spot.top = tower ? this.addTowerPart(spot, this.skin('tower_lvl0_top')) : null;
         spot.pips = tower ? this.add.graphics().setDepth(DEPTH.tower) : null;
@@ -288,6 +300,13 @@ export class LevelScene extends Phaser.Scene {
         // Elements are round: only weapons point somewhere.
         if (!AIMED.includes(tower.element)) spot.top.setRotation(0);
         this.drawPips(spot, tower);
+        // The towers inside this circle hit harder.
+        if (tower.element === 'magic') {
+          spot.aura = this.add
+            .circle(spot.x, spot.y, ELEMENTS.magic.radius, 0x8fffd8, 0.1)
+            .setStrokeStyle(2, 0x8fffd8, 0.7)
+            .setDepth(DEPTH.floor);
+        }
       }
     });
   }
@@ -391,8 +410,23 @@ export class LevelScene extends Phaser.Scene {
     if (enemy.dotTime > 0) {
       this.overlay.lineStyle(3, 0xff7319).strokeCircle(enemy.x, enemy.y, ring + 4);
     }
-    if (enemy.affinity) this.snowflake(enemy.x + size * 0.34 * k, enemy.y - size * 0.3 * k, k);
+    if (enemy.affinity) {
+      this.mark(enemy.affinity.mark, enemy.x + size * 0.34 * k, enemy.y - size * 0.3 * k, k);
+    }
     if (enemy.hp >= enemy.maxHp) return;
+    // A green cross while a troll is healing.
+    if (enemy.type === 'regen' && enemy.dotTime <= 0) {
+      const px = enemy.x - size * 0.34 * k;
+      const py = enemy.y - size * 0.3 * k;
+      this.overlay
+        .fillStyle(0x1a1f2e)
+        .fillRect(px - 7, py - 3.5, 14, 7)
+        .fillRect(px - 3.5, py - 7, 7, 14);
+      this.overlay
+        .fillStyle(0x6ee06a)
+        .fillRect(px - 5.5, py - 2, 11, 4)
+        .fillRect(px - 2, py - 5.5, 4, 11);
+    }
     const width = (enemy.final ? 80 : boss ? 52 : 32) * k;
     const x = enemy.x - width / 2;
     const y = enemy.y - size * 0.5 * k;
@@ -400,17 +434,28 @@ export class LevelScene extends Phaser.Scene {
     this.overlay.fillStyle(0x5ee06a).fillRect(x, y, width * Math.max(enemy.hp / enemy.maxHp, 0), 5);
   }
 
-  /** Marks the creatures of ice: they resist frost and fear fire. */
-  snowflake(x, y, k) {
+  /** Marks the creatures of an element: snowflake, drop of water or flame. */
+  mark(kind, x, y, k) {
     const r = 8 * k;
-    this.overlay.fillStyle(0x1a1f2e).fillCircle(x, y, r + 3);
-    this.overlay.lineStyle(2.5, 0xbfeaff);
-    for (let i = 0; i < 3; i++) {
-      const a = (Math.PI * i) / 3;
-      const dx = Math.cos(a) * r;
-      const dy = Math.sin(a) * r;
-      this.overlay.lineBetween(x - dx, y - dy, x + dx, y + dy);
+    const g = this.overlay;
+    g.fillStyle(0x1a1f2e).fillCircle(x, y, r + 3);
+    if (kind === 'snow') {
+      g.lineStyle(2.5, 0xbfeaff);
+      for (let i = 0; i < 3; i++) {
+        const a = (Math.PI * i) / 3;
+        g.lineBetween(
+          x - Math.cos(a) * r,
+          y - Math.sin(a) * r,
+          x + Math.cos(a) * r,
+          y + Math.sin(a) * r,
+        );
+      }
+      return;
     }
+    // A drop, or a flame: a round bottom under a point.
+    g.fillStyle(kind === 'drop' ? 0x5ec8ff : 0xff8a1f);
+    g.fillCircle(x, y + r * 0.2, r * 0.6);
+    g.fillTriangle(x - r * 0.55, y, x + r * 0.55, y, x, y - r);
   }
 
   syncShots(projectiles) {

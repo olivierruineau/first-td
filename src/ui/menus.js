@@ -169,24 +169,28 @@ export function createMenus(root) {
       const elementCard = ([id, { name, effect }]) => {
         const level = elementLevel(profile, id);
         const cost = elementUpgradeCost(profile, id);
+        const many = available.length > 3;
+        const force = `${level}/${ELEMENT_UPGRADE.maxLevel}`;
+        // With many cards, the force goes next to the name to save height.
+        const title = many ? `${name} ${force}` : name;
         let action = `<em>Gagne le niveau ${ELEMENTS[id].introLevel - 1}</em>`;
         if (available.includes(id)) {
-          action = `<em>Force ${level}/${ELEMENT_UPGRADE.maxLevel}</em>`;
+          action = many ? '' : `<em>Force ${force}</em>`;
           if (level < ELEMENT_UPGRADE.maxLevel) {
-            const label = available.length > 3 ? diamonds(cost) : `Améliorer ${diamonds(cost)}`;
+            const label = many ? diamonds(cost) : `Améliorer ${diamonds(cost)}`;
             action += button('element-upgrade', label, {
               value: id,
               extra: profile.diamonds < cost ? 'disabled' : '',
             });
           }
         }
-        return `<div class="card ${id}"><strong>${name}</strong><small>${effect}</small>${action}</div>`;
+        return `<div class="card ${id}"><strong>${title}</strong><small>${effect}</small>${action}</div>`;
       };
       const maxed = profile.upgradeLevel >= PERMANENT_UPGRADE.maxLevel;
       const cost = upgradeCost(profile);
       const upgrade = maxed
-        ? '<em>Niveau maximum</em>'
-        : button('upgrade', `Améliorer ${diamonds(cost)}`, {
+        ? '<em>Maximum</em>'
+        : button('upgrade', diamonds(cost), {
             extra: profile.diamonds < cost ? 'disabled' : '',
           });
       const elements = Object.entries(ELEMENT_LABELS)
@@ -203,16 +207,20 @@ export function createMenus(root) {
                   value: id,
                   extra: profile.diamonds < price ? 'disabled' : '',
                 });
-          return `<span>${UPGRADE_LABELS[id]} ${profile[field]}/${maxLevel}</span>${action}`;
+          return `<div class="upgrade"><span>${UPGRADE_LABELS[id]} ${profile[field]}/${maxLevel}</span>${action}</div>`;
         })
         .join('');
       show(
         'upgrades',
-        `<h1>Améliorations</h1>
-         <span class="stat">${diamonds(profile.diamonds)}</span>
+        `<div class="row heading">
+           <h1>Améliorations</h1>
+           <span class="stat">${diamonds(profile.diamonds)}</span>
+         </div>
          <div class="row">
-           <span>Force ${profile.upgradeLevel}/${PERMANENT_UPGRADE.maxLevel}</span>
-           ${upgrade}
+           <div class="upgrade">
+             <span>Force ${profile.upgradeLevel}/${PERMANENT_UPGRADE.maxLevel}</span>
+             ${upgrade}
+           </div>
            ${extras}
          </div>
          <div class="cards${elements.length > 3 ? ' many' : ''}">${elements.join('')}</div>

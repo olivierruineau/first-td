@@ -44,6 +44,9 @@ function placeSpots({ path: points, spotCount, flight }, seed) {
       const gap = Math.min(...fine.map((p) => Math.hypot(p.x - x, p.y - y)));
       if (gap < 52 || gap > 74) continue;
       if ([points[0], points.at(-1)].some(([ex, ey]) => Math.hypot(ex - x, ey - y) < 75)) continue;
+      // Under the lowest road, in the middle, the next-wave button would hide the spot.
+      const across = (x - Math.min(...xs)) / (Math.max(...xs) - Math.min(...xs));
+      if (y > Math.max(...ys) + 10 && across > 0.22 && across < 0.78) continue;
       const covers = samples.map(([p]) => Math.hypot(p.x - x, p.y - y) <= RANGE);
       candidates.push({ x, y, covers });
     }
@@ -135,6 +138,14 @@ function writeWaves(plan) {
         livesCost: 1,
       },
       M: { type: 'mole', count: Math.round(count * 0.7), interval: 1.3, hp: hp * 0.8, speed: 70 },
+      R: {
+        type: 'regen',
+        count: Math.round(count * 0.5),
+        interval: 1.6,
+        hp: hp * 1.2,
+        speed: 66,
+        gold: gold * 2,
+      },
     }[code[0]];
     const wave = { ...base, ...kind };
     wave.hp = Math.round(wave.hp);
@@ -156,7 +167,13 @@ function writeWaves(plan) {
 }
 
 // Novelties are weighed one by one, within these shares of their starting health.
-const RANGES = { armored: [0.4, 1.6], swarm: [0.4, 1.8], eagle: [0.4, 1.3], mole: [0.4, 1.5] };
+const RANGES = {
+  armored: [0.4, 1.6],
+  swarm: [0.4, 1.8],
+  eagle: [0.4, 1.3],
+  mole: [0.4, 1.5],
+  regen: [0.5, 2],
+};
 
 function tune(level, index) {
   const measure = () => margin(level, CHILDREN, childUpgrades(level));

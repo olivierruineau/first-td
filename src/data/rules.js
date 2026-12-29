@@ -10,6 +10,7 @@ export const ENEMY_SCALE = {
   swarm: 0.6,
   eagle: 1,
   mole: 0.9,
+  regen: 1.1,
   boss: 1.8,
 };
 // Share of a blow that gets through armour. Burns ignore it.
@@ -24,15 +25,19 @@ export const TOWER = {
 
 // Some creatures of a world are made of its element: they shrug off a share of it (`resists`) and
 // take extra damage from its opposite (`weakness`). Set monster by monster; the others are normal.
-const FROST = { resists: { ice: 0.5 }, weakness: { fire: 0.5 } };
+// `mark` is the sign drawn above them.
+const FROST = { mark: 'snow', resists: { ice: 0.5 }, weakness: { fire: 0.5 } };
+const WET = { mark: 'drop', resists: { fire: 0.5 }, weakness: { electric: 0.5 } };
 export const AFFINITIES = {
   mountain: { armored: FROST, boss: FROST },
+  swamp: { armored: WET, boss: WET },
 };
 
 // Diamonds: each world reached adds an upgrade to the market. `field` is where the profile keeps it.
 export const DIAMOND_UPGRADES = {
   range: { field: 'rangeLevel', fromLevel: 7, bonus: 0.08, maxLevel: 3, baseCost: 30 },
   rate: { field: 'rateLevel', fromLevel: 13, bonus: 0.06, maxLevel: 3, baseCost: 30 },
+  purse: { field: 'purseLevel', fromLevel: 19, bonus: 25, maxLevel: 3, baseCost: 30 },
 };
 
 // Share of the gold spent on a tower given back when selling it.
@@ -42,7 +47,8 @@ export const SELL_REFUND = 0.7;
  * A specialisation is offered once its `introLevel` is reached; giving it to a tower costs `cost`
  * gold. Ice slows everything around the target, fire burns it for a share of the tower's damage each
  * second, electricity jumps from enemy to enemy, the sniper reaches far and hits hard but slowly at
- * the toughest enemy, bombs hurt everything near the target.
+ * the toughest enemy, bombs hurt everything near the target, the teleporter sends an enemy back down
+ * the road now and then, and magic strengthens the towers around it.
  */
 export const ELEMENTS = {
   ice: { introLevel: 3, cost: 40, radius: 90, multiplier: 0.5, duration: 2.5, vulnerability: 0.4 },
@@ -56,7 +62,12 @@ export const ELEMENTS = {
     fireRateMultiplier: 0.4,
   },
   bomb: { introLevel: 15, cost: 75, radius: 65, damageRatio: 0.7 },
+  teleport: { introLevel: 19, cost: 80, distance: 100, cooldown: 4 },
+  magic: { introLevel: 21, cost: 70, radius: 140, boost: 0.35 },
 };
+
+// Share of its health a troll gets back each second, unless it is burning.
+export const REGEN = 0.06;
 
 // A mole walks above ground, then digs: hidden, it cannot be hit.
 export const MOLE = { above: 3, below: 1.4 };

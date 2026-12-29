@@ -17,6 +17,8 @@ export function createTower([x, y], level, upgrades = {}) {
     element: null,
     power: 1,
     cooldown: 0,
+    // Time before a teleporter can send an enemy back again.
+    recharge: 0,
     inRange: [],
   };
 }
@@ -42,6 +44,17 @@ export function specializeTower(tower, element, power = 1) {
   // Specialisations that hit harder also gain from their upgrades this way.
   if (damageMultiplier) tower.damage *= damageMultiplier * power;
   return true;
+}
+
+/** What a magic tower nearby adds to the shots of `tower`: the strongest one counts. */
+export function magicBoost(tower, towers) {
+  const { radius, boost } = ELEMENTS.magic;
+  let best = 0;
+  for (const other of towers) {
+    if (other === tower || other.element !== 'magic' || distance(other, tower) > radius) continue;
+    best = Math.max(best, boost * other.power);
+  }
+  return 1 + best;
 }
 
 /** Keeps enemies in the order they entered range, which decides ties between targets. */
