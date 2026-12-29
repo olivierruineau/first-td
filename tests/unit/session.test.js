@@ -33,7 +33,7 @@ describe('session', () => {
 });
 
 describe('progress', () => {
-  it('records diamonds as they are won, and the level on victory', () => {
+  it('records stars and pays diamonds on victory', () => {
     const profile = createProfile();
     let saved = 0;
     const session = createSession(levels.levels[0], profile, () => saved++);
@@ -45,9 +45,10 @@ describe('progress', () => {
       });
       session.advance(1 / 60);
     }
-    expect(profile).toMatchObject({ diamonds: 10, completedLevels: [1] });
-    expect(session.diamonds).toBe(10);
-    expect(saved).toBe(2);
+    // 10 for the first win, 5 per star.
+    expect(profile).toMatchObject({ diamonds: 25, completedLevels: [1] });
+    expect(session.reward).toEqual({ stars: 3, diamonds: 25 });
+    expect(saved).toBe(1);
   });
 
   it('keeps each slot separate and forgets a deleted one', () => {

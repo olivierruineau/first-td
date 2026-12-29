@@ -6,11 +6,13 @@ import {
   elementLevel,
   elementUpgradeCost,
   isLevelUnlocked,
+  starsOf,
+  totalStars,
   unlockedElements,
   upgradeCost,
 } from '../core/profile.js';
 import { ELEMENT_UPGRADE, ELEMENTS, PERMANENT_UPGRADE } from '../data/rules.js';
-import { button, diamonds, DIFFICULTY_LABELS, ELEMENT_LABELS } from './dom.js';
+import { button, diamonds, DIFFICULTY_LABELS, ELEMENT_LABELS, stars } from './dom.js';
 
 // Coordinates of the world map image, in which levels.json places the level nodes.
 const MAP = { x: -50, y: -50, width: 1200, height: 700 };
@@ -44,7 +46,7 @@ export function createMenus(root) {
         const slot = i + 1;
         const count = profile?.completedLevels.length;
         const label = profile
-          ? `Partie ${slot} — ${count} niveau${count > 1 ? 'x' : ''} — ${DIFFICULTY_LABELS[profile.difficulty]}`
+          ? `Partie ${slot} — ${count} niveau${count > 1 ? 'x' : ''} — ${totalStars(profile)} ★ — ${DIFFICULTY_LABELS[profile.difficulty]}`
           : `Partie ${slot} — Nouvelle`;
         const remove = profile
           ? button('ask-delete', 'Supprimer', { value: slot, extra: 'class="secondary"' })
@@ -84,7 +86,8 @@ export function createMenus(root) {
         const unlocked = isLevelUnlocked(profile, id);
         const done = profile.completedLevels.includes(id);
         const image = !unlocked ? lockedNode : done ? doneNode : availableNode;
-        return button('level', `<img src="${image}" alt="" /><span>${id}</span>`, {
+        const rating = done ? stars(starsOf(profile, id)) : '';
+        return button('level', `<img src="${image}" alt="" /><span>${id}</span>${rating}`, {
           value: id,
           extra: `class="node" style="${percent(position)}" aria-label="Niveau ${id}" ${unlocked ? '' : 'disabled'}`,
         });

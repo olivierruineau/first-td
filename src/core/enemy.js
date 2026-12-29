@@ -1,7 +1,7 @@
 import { ELEMENTS, ENEMY_RADIUS, ENEMY_SCALE } from '../data/rules.js';
 
 export function createEnemy(path, stats) {
-  const { type = 'standard', hp, speed, gold, livesCost, diamonds = 0 } = stats;
+  const { type = 'standard', hp, speed, gold, livesCost } = stats;
   return {
     type,
     hp,
@@ -9,7 +9,6 @@ export function createEnemy(path, stats) {
     speed,
     gold,
     livesCost,
-    diamonds,
     radius: ENEMY_RADIUS * ENEMY_SCALE[type],
     progress: 0,
     ...path.sample(0),
