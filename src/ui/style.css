@@ -1026,3 +1026,138 @@ button.arrow b {
 .topics button {
   font-size: 0.85em;
 }
+
+/* Achievements: one card each, with its medal and the way to the next one. */
+[data-menu='achievements'] {
+  gap: 1cqw;
+}
+
+[data-menu='achievements'] h1 {
+  font-size: 1.4em;
+}
+
+.achievements {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.8cqw;
+  width: 96%;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.achievement {
+  display: grid;
+  grid-template-columns: 1.8em 1fr;
+  align-content: start;
+  align-items: center;
+  column-gap: 0.4em;
+  row-gap: 0.15em;
+  padding: 0.45em 0.5em;
+  border: 0.15em solid #14192a;
+  border-radius: 0.7em;
+  background: #2b3350;
+  font-size: 0.82em;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.achievement .medal {
+  grid-row: span 2;
+  width: 1.8em;
+  height: 2.25em;
+  fill: #555d75;
+  stroke: #14192a;
+  stroke-width: 2;
+}
+
+.achievement .medal .ribbon {
+  fill: #6b7285;
+}
+
+.achievement .medal .shine {
+  fill: rgb(255 255 255 / 35%);
+  stroke: none;
+}
+
+.achievement small {
+  color: #c7cde0;
+}
+
+.achievement.tier-1 .medal circle,
+.pips .tier-1 {
+  fill: #cd7f3a;
+  background: #cd7f3a;
+}
+
+.achievement.tier-2 .medal circle,
+.pips .tier-2 {
+  fill: #cfd6e4;
+  background: #cfd6e4;
+}
+
+.achievement.tier-3 .medal circle,
+.pips .tier-3 {
+  fill: #ffcf33;
+  background: #ffcf33;
+}
+
+.achievement:not(.tier-0) .medal .ribbon {
+  fill: #d6453d;
+}
+
+.achievement.tier-3 {
+  border-color: #ffcf33;
+}
+
+.pips {
+  display: flex;
+  justify-content: center;
+  gap: 0.15em;
+}
+
+.pips i {
+  width: 0.45em;
+  height: 0.45em;
+  border-radius: 50%;
+  background: #555d75;
+}
+
+.bar {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1em;
+  background: #14192a;
+  text-align: center;
+}
+
+.bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #2f8f4e;
+}
+
+.bar b {
+  position: relative;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* New medals waiting to be looked at. */
+.news {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-left: 0.4em;
+  border-radius: 1em;
+  background: #e23b30;
+}
+
+[data-field='medals'] {
+  max-width: 80%;
+  color: #ffd84a;
+  font-weight: 700;
+}
+
+[data-field='medals']:empty {
+  display: none;
+}

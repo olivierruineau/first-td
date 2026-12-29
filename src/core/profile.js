@@ -20,6 +20,10 @@ export function createProfile(difficulty = 'medium') {
     elementLevels: {},
     // Tutorial cards already read.
     seen: [],
+    // What the achievements count and the profile does not already tell.
+    stats: {},
+    // Medals already looked at on the achievements screen.
+    medalsSeen: 0,
   };
 }
 

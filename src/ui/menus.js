@@ -1,3 +1,4 @@
+import { medalCount } from '../core/achievements.js';
 import {
   elementLevel,
   elementUpgradeCost,
@@ -19,6 +20,7 @@ import {
   stars,
   UPGRADE_LABELS,
 } from './dom.js';
+import { achievementsPage } from './achievements.js';
 import { CARDS } from './tutorialCards.js';
 
 // The frame of the map drawings, in which levels.json places the levels and the final boss.
@@ -131,6 +133,8 @@ export function createMenus(root) {
       const legs = trailLegs([start, ...nodes, boss]);
       const reached = legs.filter((_, i) => i < nodes.length && isLevelUnlocked(profile, ids[i]));
       const beaten = completed(ids.at(-1));
+      const fresh = medalCount(profile) - profile.medalsSeen;
+      const medalsBadge = fresh > 0 ? `<span class="news">${fresh}</span>` : '';
       const arrow = (side, other, mark) =>
         other
           ? button('world', `<b>${mark}</b><small>${other.short}</small>`, {
@@ -161,6 +165,7 @@ export function createMenus(root) {
          </div>
          <div class="corner right">
            <span class="stat">${diamonds(profile.diamonds)}</span>
+           ${button('achievements', `Succès${medalsBadge}`)}
            ${button('upgrades', 'Améliorations')}
          </div>`,
         entering ? `from-${entering}` : '',
@@ -178,6 +183,10 @@ export function createMenus(root) {
          <div class="topics">${cards.join('') || '<p>Joue un niveau pour découvrir le jeu !</p>'}</div>
          ${button('map', 'Retour à la carte')}`,
       );
+    },
+
+    achievements(profile) {
+      show('achievements', achievementsPage(profile));
     },
 
     upgrades(profile) {

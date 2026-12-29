@@ -1,4 +1,5 @@
 import { FIXED_DT } from '../config.js';
+import { medals, newMedals, recordPerfect, tally } from '../core/achievements.js';
 import { createClock } from '../core/clock.js';
 import { recordVictory, unlockedElements } from '../core/profile.js';
 import { createWorld } from '../core/world.js';
@@ -19,6 +20,8 @@ export function createSession(level, profile, onProgress = () => {}) {
     unlockedElements: elements,
     /** Elements this victory has just made available. */
     newElements: [],
+    /** Medals earned during this play. */
+    newMedals: [],
     paused: false,
     speed: 1,
     selected: null,
@@ -29,11 +32,19 @@ export function createSession(level, profile, onProgress = () => {}) {
     advance(seconds) {
       if (!session.paused) clock.advance(seconds, session.speed, world.step);
       const events = world.takeEvents();
-      if (events.some((event) => event.type === 'victory')) {
+      if (!events.length) return events;
+      const before = medals(profile);
+      for (const event of events) tally(profile, event);
+      const won = events.some((event) => event.type === 'victory');
+      if (won) {
         session.reward = recordVictory(profile, level, difficulty, world.lives, world.maxLives);
         session.newElements = unlockedElements(profile).filter((id) => !elements.includes(id));
-        onProgress();
+        if (world.lives >= world.maxLives) recordPerfect(profile, level.id);
       }
+      const earned = newMedals(before, medals(profile));
+      if (earned.length) session.newMedals = [...session.newMedals, ...earned];
+      // A defeat still counts for the achievements.
+      if (won || events.some((event) => event.type === 'defeat')) onProgress();
       if (world.ended) session.selected = null;
       return events;
     },

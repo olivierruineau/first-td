@@ -6,7 +6,7 @@ const ENEMY_CARDS = ['armored', 'swarm', 'eagle', 'mole', 'regen', 'split'];
 
 /** Cards on what victories have opened: the market, towers and upgrades. */
 export const unlockedCards = (profile) => [
-  ...(profile.completedLevels.length ? ['market'] : []),
+  ...(profile.completedLevels.length ? ['market', 'medals'] : []),
   ...unlockedElements(profile),
   ...Object.keys(DIAMOND_UPGRADES).filter((id) => upgradeUnlocked(profile, id)),
 ];
@@ -36,7 +36,7 @@ export function markSeen(profile, id) {
 export function passedCards(profile, levels) {
   const done = levels.filter((level) => profile.completedLevels.includes(level.id));
   const passed = new Set([...done.flatMap(levelCards), ...unlockedCards(profile)]);
-  // The bonus for early waves is newer than those games: they are told about it too.
-  passed.delete('early');
+  // Newer than those games, which are told about them too.
+  for (const id of ['early', 'medals']) passed.delete(id);
   return [...passed];
 }

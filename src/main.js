@@ -7,6 +7,7 @@ import {
   createProfile,
   isLevelUnlocked,
 } from './core/profile.js';
+import { medalCount } from './core/achievements.js';
 import { levelCards, markSeen, unlockedCards, unseen } from './core/tutorial.js';
 import levels from './data/levels.json';
 import { createSaves, SLOT_COUNT } from './game/saves.js';
@@ -87,6 +88,7 @@ function teach(ids, options = {}) {
 function leaveLevel() {
   app.ui.tutorial.hide();
   if (!app.session) return;
+  persist();
   app.session = null;
   app.ui.hud.hide();
   redraw();
@@ -114,6 +116,8 @@ function showMap({ entering = null, announce = false } = {}) {
 }
 
 function openLevel(id) {
+  // What was counted in a level left to start again is kept.
+  if (app.session) persist();
   app.levelId = id;
   const level = levels.levels[id - 1];
   const opens = openedBy(id);
@@ -201,6 +205,11 @@ app.ui = createUI(document.querySelector('#ui'), {
   },
   upgrades: () => app.ui.menus.upgrades(app.profile),
   guide: () => app.ui.menus.guide(app.profile.seen),
+  achievements() {
+    app.profile.medalsSeen = medalCount(app.profile);
+    persist();
+    app.ui.menus.achievements(app.profile);
+  },
   card: (id) => app.ui.tutorial.show([id]),
   'next-card': () => app.ui.tutorial.next(),
   upgrade: () => buy(buyUpgrade),
@@ -252,7 +261,10 @@ app.game = new Phaser.Game({
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) pause();
+  if (document.hidden) {
+    pause();
+    if (app.session) persist();
+  }
   syncSound();
 });
 portrait.addEventListener('change', () => portrait.matches && pause());
