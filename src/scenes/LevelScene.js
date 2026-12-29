@@ -3,6 +3,7 @@ import { canEvolve, pickTarget } from '../core/tower.js';
 import { ELEMENTS, TOWER } from '../data/rules.js';
 import { growForest } from '../view/forest.js';
 import { frameLevel } from '../view/layout.js';
+import { facing, walkFrame } from '../view/walk.js';
 import { WORLD_LOOK } from '../view/worlds.js';
 import { preloadAssets } from './assets.js';
 
@@ -21,19 +22,21 @@ const DEPTH = {
 };
 const ENEMY_VARIANTS = ['enemy_a', 'enemy_b', 'enemy_c'];
 // Drawn size of each sprite canvas, in world units.
+// `stride` is the distance walked between two poses.
 const ENEMY_STYLE = {
   standard: { size: 52 },
-  fast: { size: 48, texture: 'enemy_fast' },
+  fast: { size: 48, texture: 'enemy_fast', stride: 11 },
   armored: { size: 60, texture: 'enemy_armored' },
-  swarm: { size: 38, texture: 'enemy_swarm' },
-  eagle: { size: 70, texture: 'enemy_eagle' },
+  swarm: { size: 38, texture: 'enemy_swarm', stride: 5 },
+  eagle: { size: 70, texture: 'enemy_eagle', stride: 12 },
   mole: { size: 58, texture: 'enemy_mole' },
   regen: { size: 66, texture: 'enemy_regen' },
   split: { size: 66, texture: 'enemy_split' },
-  splitlet: { size: 44, texture: 'enemy_splitlet' },
-  boss: { size: 82, texture: 'enemy_boss' },
-  final: { size: 112, texture: 'enemy_final' },
+  splitlet: { size: 44, texture: 'enemy_splitlet', stride: 7 },
+  boss: { size: 82, texture: 'enemy_boss', stride: 11 },
+  final: { size: 112, texture: 'enemy_final', stride: 13 },
 };
+const STRIDE = 9;
 const TOWER_SIZE = 60;
 // Specialisations that still point a weapon at their target.
 const AIMED = [null, 'sniper', 'bomb'];
@@ -221,13 +224,67 @@ export class LevelScene extends Phaser.Scene {
     }
     if (type === 'hit') this.play('impact', 0.3);
     if (type === 'victory' || type === 'defeat') this.play(type, 0.8);
-    if (type === 'kill') this.float(enemy.x, enemy.y, `+${enemy.gold}`, '#ffd84a', 17);
+    if (type === 'kill') {
+      this.vanish(enemy);
+      this.float(enemy.x, enemy.y - 12 * this.size, `+${enemy.gold}`, '#ffd84a', 17);
+    }
     if (type === 'kill' && enemy.type === 'boss') this.app.ui.hud.toast('Boss vaincu !');
     if (type === 'leak') {
       this.cameras.main.shake(220, 0.006);
       this.app.ui.hud.hurt();
       this.float(enemy.x, enemy.y, `-${enemy.livesCost}`, '#ff6b5e', 26);
     }
+  }
+
+  /** A fallen monster goes up in smoke and drops its gold. */
+  vanish({ x, y, type, final, gold }) {
+    const size = ENEMY_STYLE[final ? 'final' : type].size * this.size;
+    this.smoke(x, y, size, 0, 0);
+    for (let i = 0; i < 5; i++) {
+      const angle = (i / 5) * Math.PI * 2 + Math.random();
+      this.smoke(x, y, size * 0.45, Math.cos(angle) * size * 0.6, Math.sin(angle) * size * 0.4);
+    }
+    const count = final ? 9 : Phaser.Math.Clamp(Math.ceil(gold / 3), 1, 5);
+    for (let i = 0; i < count; i++) this.coin(x, y, size);
+  }
+
+  smoke(x, y, size, dx, dy) {
+    const cloud = this.add
+      .image(x, y, 'puff')
+      .setDisplaySize(size * 0.5, size * 0.5)
+      .setDepth(DEPTH.shot);
+    this.tweens.add({
+      targets: cloud,
+      x: x + dx,
+      y: y + dy - size * 0.2,
+      displayWidth: size * 1.1,
+      displayHeight: size * 1.1,
+      alpha: 0,
+      duration: 500,
+      ease: 'Quad.easeOut',
+      onComplete: () => cloud.destroy(),
+    });
+  }
+
+  /** Pops up, falls beside the body, then fades. */
+  coin(x, y, spread) {
+    const side = 18 * this.size;
+    const coin = this.add.image(x, y, 'coin').setDisplaySize(side, side).setDepth(DEPTH.top);
+    const fall = y + (0.15 + Math.random() * 0.25) * spread;
+    this.tweens.add({
+      targets: coin,
+      x: x + (Math.random() - 0.5) * spread * 1.3,
+      duration: 420,
+    });
+    this.tweens.chain({
+      targets: coin,
+      tweens: [
+        { y: y - (25 + Math.random() * 20) * this.size, duration: 210, ease: 'Quad.easeOut' },
+        { y: fall, duration: 210, ease: 'Quad.easeIn' },
+        { alpha: 0, delay: 500, duration: 300 },
+      ],
+      onComplete: () => coin.destroy(),
+    });
   }
 
   /** A short flash showing how far a slow or an explosion reaches. */
@@ -375,29 +432,35 @@ export class LevelScene extends Phaser.Scene {
   syncEnemies(enemies) {
     this.syncSprites(this.enemySprites, enemies, (enemy) => {
       const { size, texture } = ENEMY_STYLE[enemy.final ? 'final' : enemy.type];
-      const variant = this.skin(texture ?? Phaser.Utils.Array.GetRandom(ENEMY_VARIANTS));
+      const name = texture ?? Phaser.Utils.Array.GetRandom(ENEMY_VARIANTS);
       // The origin sits above the shadow, so the feet stand on the road.
-      return this.add
-        .image(enemy.x, enemy.y, variant)
+      const sprite = this.add
+        .sprite(enemy.x, enemy.y, this.skin(`walk/${name}`))
         .setDisplaySize(size * this.size, size * this.size)
         .setOrigin(0.5, 0.56)
         .setDepth(enemy.type === 'eagle' ? DEPTH.flying : DEPTH.enemy);
+      sprite.walk = sprite.texture.key;
+      return sprite;
     });
-    // Characters look where they walk.
-    for (const [enemy, sprite] of this.enemySprites) {
-      const dx = enemy.x - (sprite.lastX ?? enemy.x);
-      if (dx) sprite.setFlipX(dx < 0);
-      sprite.lastX = enemy.x;
-      // A digging mole shows as a heap of earth.
-      if (enemy.type === 'mole' && sprite.hidden !== enemy.hidden) {
-        sprite.hidden = enemy.hidden;
-        const size = ENEMY_STYLE.mole.size * this.size;
-        sprite.setTexture(this.skin(enemy.hidden ? 'enemy_mound' : 'enemy_mole'));
-        sprite.setDisplaySize(size, size);
-      }
-    }
+    for (const [enemy, sprite] of this.enemySprites) this.animate(enemy, sprite);
     this.overlay.clear();
     for (const enemy of enemies) this.drawStatus(enemy);
+  }
+
+  /** Turns a monster where its road leads and moves its legs as it goes. */
+  animate(enemy, sprite) {
+    const { size, stride = STRIDE } = ENEMY_STYLE[enemy.final ? 'final' : enemy.type];
+    // A digging mole shows as a heap of earth.
+    if (sprite.hidden !== enemy.hidden && enemy.type === 'mole') {
+      sprite.hidden = enemy.hidden;
+      sprite.setTexture(enemy.hidden ? this.skin('enemy_mound') : sprite.walk);
+      sprite.setDisplaySize(size * this.size, size * this.size);
+    }
+    if (enemy.hidden) return;
+    const ahead = enemy.route.sample(enemy.progress + 4);
+    const behind = enemy.route.sample(enemy.progress - 4);
+    const { row, flip } = facing(ahead.x - behind.x, ahead.y - behind.y);
+    sprite.setFrame(walkFrame(row, enemy.progress, stride)).setFlipX(flip);
   }
 
   /** Rings for the effects in progress, and the health bar once hurt. */

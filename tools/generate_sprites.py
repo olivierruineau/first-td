@@ -17,6 +17,15 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "sprites"
 INK = "#1d1b26"
 
+# Walk sheets: one row per heading (rightwards ones, the game mirrors them for the left), one
+# column per pose. The drawings read VIEW and STEP; "still" is the single picture.
+VIEWS = ("front", "frontside", "side", "backside", "back")
+STEPS = (1, 0, -1)
+BOB = {1: 0, 0: -4, -1: 0}
+VIEW, STEP = "still", 0
+# Slant of a creature drawn from the side, when it heads diagonally.
+TILT = 0
+
 
 def path(d, fill="none", stroke=INK, width=5, extra=""):
     return (
@@ -45,7 +54,10 @@ def circle(cx, cy, r, fill, width=5):
 
 
 def shadow(cx, cy, rx, ry):
-    return f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="#000000" opacity="0.22"/>'
+    # While a creature is lifted by its step, its shadow stays on the ground.
+    cy += -BOB[STEP] if VIEW != "still" else 0
+    flat_ = f' transform="rotate({-TILT} 64 80)"' if TILT else ""
+    return f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="#000000" opacity="0.22"{flat_}/>'
 
 
 def eyes(x1, x2, y, r=8, look=2, brow=True):
@@ -197,8 +209,70 @@ def tower_electric():
 # --- enemies (128) ---------------------------------------------------------
 
 
+def group(svg, transform):
+    return f'<g transform="{transform}">{svg}</g>' if transform else svg
+
+
+def face(svg, cx=64, size=1.0):
+    """Eyes and mouth: they turn with the creature, and are gone once it walks away."""
+    if VIEW == "back":
+        return ""
+    turn = {"frontside": (10, 0.86), "side": (19, 0.68), "backside": (27, 0.38)}.get(VIEW)
+    if not turn:
+        return svg
+    shift, squeeze = turn
+    return group(svg, f"translate({cx + shift * size:.1f} 0) scale({squeeze} 1) translate({-cx} 0)")
+
+
+def limb(svg, side, reach=8, lift=8):
+    """A leg or a fist: one side steps while the other stands."""
+    phase = STEP * side
+    if not phase:
+        return svg
+    dx = reach * phase if VIEW not in ("front", "back") else 0
+    return group(svg, f"translate({dx} {-lift if phase > 0 else 0})")
+
+
+def swing(svg, x, y, side=1, angle=20):
+    """A wing, a neck or a flame turning around (x, y) with the steps."""
+    return group(svg, f"rotate({angle * STEP * side} {x} {y})" if STEP else "")
+
+
+def squash(svg, y=104, amount=0.08):
+    """For those without legs: they stretch and gather themselves."""
+    if not STEP:
+        return svg
+    wide = 1 + amount * STEP
+    return group(svg, f"translate(64 {y}) scale({wide:.3f} {2 - wide:.3f}) translate(-64 {-y})")
+
+
+def profile(front):
+    """For creatures drawn from the side: `front` draws them coming or going."""
+
+    def decorate(side):
+        def build():
+            global TILT
+            if VIEW in ("front", "back"):
+                return front()
+            TILT = {"frontside": 20, "backside": -20}.get(VIEW, 0)
+            drawing = group(side(), f"rotate({TILT} 64 80)" if TILT else "")
+            TILT = 0
+            return drawing
+
+        build.__name__ = side.__name__
+        build.profile = True
+        return build
+
+    return decorate
+
+
+def paws(color, y=102, spread=20, rx=10):
+    """Two feet seen from the front or the back."""
+    return "".join(limb(ellipse(64 + side * spread, y, rx, 8, color, width=4), side) for side in (-1, 1))
+
+
 def feet(x1, x2, y, color):
-    return ellipse(x1, y, 14, 8, color, width=4) + ellipse(x2, y, 14, 8, color, width=4)
+    return limb(ellipse(x1, y, 14, 8, color, width=4), 1) + limb(ellipse(x2, y, 14, 8, color, width=4), -1)
 
 
 def goblin(body, shade, light):
@@ -206,11 +280,13 @@ def goblin(body, shade, light):
     horns = path("M40 42 L30 20 L54 34 Z", "#f1e3c2", width=4) + path("M88 42 L98 20 L74 34 Z", "#f1e3c2", width=4)
     shape = "M28 74 C26 44 44 30 64 30 C84 30 102 44 100 74 C99 94 84 102 64 102 C44 102 29 94 28 74 Z"
     mouth = path("M50 84 Q64 92 78 84", width=4) + path("M55 86 l4 8 l5 -6 Z", "#ffffff", width=2.5)
+    tail = {"back": path("M64 94 q14 8 4 20", width=9) + path("M64 94 q14 8 4 20", stroke=shade, width=3),
+            "backside": path("M36 88 q-18 4 -18 22", width=9) + path("M36 88 q-18 4 -18 22", stroke=shade, width=3)}.get(VIEW, "")
     return (
         shadow(64, 104, 36, 9) + feet(46, 82, 101, shade) + horns + flat(shape, body)
         + flat("M84 40 C98 52 100 66 98 78 C94 94 82 99 70 101 C86 88 92 70 84 40 Z", shade)
         + ellipse(48, 46, 11, 7, light, stroke="none", extra='opacity="0.8"')
-        + path(shape) + eyes(50, 78, 64) + mouth
+        + path(shape) + face(eyes(50, 78, 64) + mouth) + tail
     )
 
 
@@ -226,10 +302,25 @@ def enemy_c():
     return goblin("#b93663", "#8a2348", "#ee7ea4")
 
 
+def fast_front():
+    ears = path("M50 44 L32 10 L62 36 Z", "#f2b32b", width=4.5) + path("M78 44 L96 10 L66 36 Z", "#f2b32b", width=4.5)
+    body = ellipse(64, 68, 26, 31, "#ffd438")
+    tail = path("M64 90 q10 10 0 22", width=10) + path("M64 90 q10 10 0 22", stroke="#e6a21c", width=4) if VIEW == "back" else ""
+    return (
+        shadow(64, 107, 30, 8) + paws("#d98e1f", spread=17) + ears + body
+        + flat("M80 46 C90 60 90 84 76 96 C84 80 86 62 80 46 Z", "#e6a21c")
+        + face(eyes(54, 74, 60, r=7.5, look=0) + path("M56 80 Q64 86 72 80", width=4)) + tail
+    )
+
+
+@profile(fast_front)
 def enemy_fast():
     """A lean yellow runner, leaning forward, ears swept back."""
     lines = path("M6 58 h18 M2 74 h22 M10 90 h16", stroke="#ffffff", width=5, extra='opacity="0.8"')
-    legs = path("M54 88 L40 106 L30 104 M82 88 L90 106 L104 104", width=12) + path("M54 88 L40 106 L30 104 M82 88 L90 106 L104 104", stroke="#d98e1f", width=5)
+    legs = "".join(
+        limb(path(d, width=12) + path(d, stroke="#d98e1f", width=5), side)
+        for d, side in (("M54 88 L40 106 L30 104", 1), ("M82 90 L90 106 L104 104", -1))
+    )
     ears = path("M58 44 L22 26 L52 62 Z", "#f2b32b", width=4.5) + path("M76 40 L48 12 L66 46 Z", "#f2b32b", width=4.5)
     shape = "M44 66 C46 44 66 36 84 40 C104 46 110 66 100 80 C90 96 66 98 54 90 C46 84 43 76 44 66 Z"
     return (
@@ -241,55 +332,66 @@ def enemy_fast():
 
 def enemy_armored():
     """A beetle under a steel shell."""
-    legs = path("M34 86 L18 98 M42 96 L34 110 M94 86 L110 98 M86 96 L94 110", width=9) + path("M34 86 L18 98 M42 96 L34 110 M94 86 L110 98 M86 96 L94 110", stroke="#4d5568", width=3)
-    face = ellipse(64, 84, 30, 22, "#4d5568")
+
+    def legs(d, side):
+        return limb(path(d, width=9) + path(d, stroke="#4d5568", width=3), side, reach=6, lift=6)
+
+    under = ellipse(64, 84, 30, 22, "#4d5568")
     shell = "M22 74 C20 36 42 20 64 20 C86 20 108 36 106 74 C92 66 78 64 64 68 C50 64 36 66 22 74 Z"
     horn = path("M56 26 C52 12 60 4 70 2 C66 10 72 14 72 24 Z", "#e8edf3", width=4)
+    back = path("M26 72 C26 100 50 108 64 108 C78 108 102 100 102 72 Q64 62 26 72 Z", "#9aa7b8") + path("M64 68 v38", width=4) if VIEW == "back" else ""
     return (
-        shadow(64, 107, 42, 10) + legs + face + flat(shell, "#b7c3d1")
+        shadow(64, 107, 42, 10) + legs("M34 86 L18 98", 1) + legs("M42 96 L34 110", -1) + legs("M94 86 L110 98", -1)
+        + legs("M86 96 L94 110", 1) + under + flat(shell, "#b7c3d1")
         + flat("M78 23 C100 34 108 52 106 74 C98 68 90 66 82 66 C94 50 90 34 78 23 Z", "#8290a3")
         + path("M38 38 Q46 28 56 26", stroke="#ffffff", width=6)
         + path(shell) + path("M64 24 L64 66", width=4)
         + "".join(dot(x, y, 4, "#5c677a") for x, y in ((34, 58), (48, 46), (80, 46), (94, 58)))
-        + horn + eyes(52, 76, 84, r=8)
+        + horn + back + face(eyes(52, 76, 84, r=8))
     )
 
 
 def enemy_swarm():
     """A wasp: small, striped, in numbers."""
     wings = (
-        ellipse(36, 36, 27, 15, "#e9f7ff", width=4, extra='transform="rotate(32 36 36)" opacity="0.92"')
-        + ellipse(92, 36, 27, 15, "#e9f7ff", width=4, extra='transform="rotate(-32 92 36)" opacity="0.92"')
+        swing(ellipse(36, 36, 27, 15, "#e9f7ff", width=4, extra='transform="rotate(32 36 36)" opacity="0.92"'), 56, 52, 1)
+        + swing(ellipse(92, 36, 27, 15, "#e9f7ff", width=4, extra='transform="rotate(-32 92 36)" opacity="0.92"'), 72, 52, -1)
     )
     sting = path("M54 100 L64 118 L74 100 Z", "#3a3340", width=4)
     body = ellipse(64, 72, 34, 32, "#ffcc2e")
     stripes = flat("M32 80 Q64 94 96 80 L93 90 Q64 104 35 90 Z", INK) + flat("M44 98 Q64 106 84 98 Q64 110 44 98 Z", INK)
     antennae = path("M52 44 Q46 26 34 24 M76 44 Q82 26 94 24", width=4.5) + circle(34, 24, 4, INK) + circle(94, 24, 4, INK)
-    return shadow(64, 112, 26, 7) + wings + sting + body + stripes + ellipse(64, 72, 34, 32, "none") + antennae + eyes(52, 76, 66, r=9)
+    return shadow(64, 112, 26, 7) + wings + sting + body + stripes + ellipse(64, 72, 34, 32, "none") + antennae + face(eyes(52, 76, 66, r=9))
 
 
 def enemy_boss():
     """A purple ogre."""
     shape = "M16 80 C12 46 36 24 64 24 C92 24 116 46 112 80 C110 104 90 110 64 110 C38 110 18 104 16 80 Z"
     horns = path("M32 42 C14 36 12 18 18 6 C22 20 34 24 46 30 Z", "#f1e3c2", width=4.5) + path("M96 42 C114 36 116 18 110 6 C106 20 94 24 82 30 Z", "#f1e3c2", width=4.5)
-    arms = ellipse(16, 82, 13, 18, "#7d3fae") + ellipse(112, 82, 13, 18, "#7d3fae")
+    arms = limb(ellipse(16, 82, 13, 18, "#7d3fae"), -1, lift=10) + limb(ellipse(112, 82, 13, 18, "#7d3fae"), 1, lift=10)
     jaw = path("M40 82 Q64 76 88 82 Q84 102 64 102 Q44 102 40 82 Z", "#3d1a52", width=4)
     tusks = path("M44 83 L49 68 L57 80 Z", "#fff6dc", width=3) + path("M84 83 L79 68 L71 80 Z", "#fff6dc", width=3)
     return (
         shadow(64, 112, 50, 11) + feet(42, 86, 108, "#5e2b86") + horns + arms + flat(shape, "#9a54cc")
         + flat("M90 32 C110 50 114 70 110 84 C106 102 90 108 72 109 C98 92 106 66 90 32 Z", "#72389f")
         + ellipse(44, 42, 14, 8, "#c58ae8", stroke="none")
-        + path(shape) + eyes(48, 80, 58, r=10) + jaw + tusks
+        + path(shape) + face(eyes(48, 80, 58, r=10) + jaw + tusks)
     )
 
 
 def enemy_final():
     """The forest's final boss: an old stump come alive."""
-    roots = path("M30 96 C18 98 14 108 4 112 M44 104 C40 110 36 116 28 120 M84 104 C88 110 92 116 100 120 M98 96 C110 98 114 108 124 112", width=15) + path(
-        "M30 96 C18 98 14 108 4 112 M44 104 C40 110 36 116 28 120 M84 104 C88 110 92 116 100 120 M98 96 C110 98 114 108 124 112", stroke="#6b4527", width=8
+
+    def bark(d, width, inner, color):
+        return path(d, width=width) + path(d, stroke=color, width=inner)
+
+    roots = (
+        limb(bark("M30 96 C18 98 14 108 4 112 M44 104 C40 110 36 116 28 120", 15, 8, "#6b4527"), 1, reach=5, lift=7)
+        + limb(bark("M84 104 C88 110 92 116 100 120 M98 96 C110 98 114 108 124 112", 15, 8, "#6b4527"), -1, reach=5, lift=7)
     )
-    arms = path("M26 66 C10 62 8 46 10 36 M14 52 L2 48 M102 66 C118 62 120 46 118 36 M114 52 L126 48", width=14) + path(
-        "M26 66 C10 62 8 46 10 36 M14 52 L2 48 M102 66 C118 62 120 46 118 36 M114 52 L126 48", stroke="#7d5330", width=7
+    arms = (
+        swing(bark("M26 66 C10 62 8 46 10 36 M14 52 L2 48", 14, 7, "#7d5330"), 26, 66, angle=10)
+        + swing(bark("M102 66 C118 62 120 46 118 36 M114 52 L126 48", 14, 7, "#7d5330"), 102, 66, angle=10)
     )
     trunk = "M24 40 L34 28 L44 40 L54 24 L66 38 L78 22 L88 38 L100 28 L104 42 C112 78 108 100 96 108 Q64 116 32 108 C20 100 16 78 24 40 Z"
     leaves = "".join(circle(x, y, r, c, width=4) for x, y, r, c in ((34, 24, 14, "#4f9b47"), (92, 22, 15, "#4f9b47"), (64, 17, 13, "#67b853")))
@@ -303,7 +405,7 @@ def enemy_final():
         shadow(64, 114, 56, 11) + roots + arms + leaves + flat(trunk, "#8a5c35")
         + flat("M90 40 L104 44 C112 78 108 100 96 108 Q82 112 72 112 C96 94 98 68 90 40 Z", "#63401f")
         + path(trunk) + path("M36 70 q4 16 2 30 M92 72 q-4 14 -2 28", width=3, extra='opacity="0.55"')
-        + glow + brows + mouth
+        + face(glow + brows + mouth)
     )
 
 
@@ -345,6 +447,15 @@ def shot_electric():
         dot(72, 64, 46, "#fff27a", 0.35)
         + path("M10 70 L52 40 L58 58 L118 46 L74 92 L68 72 Z", "#ffe23d", width=9)
     )
+
+
+def puff():
+    """The cloud left where a creature falls."""
+    blobs = ((64, 66, 30), (38, 74, 20), (92, 72, 22), (50, 44, 22), (82, 46, 20), (64, 90, 20))
+    outline = "".join(circle(x, y, r, "#f4f1ea", width=9) for x, y, r in blobs)
+    fill = "".join(dot(x, y, r - 1, "#f4f1ea") for x, y, r in blobs)
+    shade = dot(84, 82, 12, "#d6d1c6") + dot(48, 82, 9, "#d6d1c6")
+    return outline + fill + shade + dot(52, 40, 8, "#ffffff")
 
 
 # --- scenery (160) ---------------------------------------------------------
@@ -491,13 +602,30 @@ def mountain_c():
     return snow_goblin("#8fd0c8", "#569c95", "#cdf3ee")
 
 
+def ibex_front():
+    horns = "M50 42 C42 14 16 14 14 40 M78 42 C86 14 112 14 114 40"
+    legs = "".join(
+        limb(path(f"M{x} 84 v24", width=12) + path(f"M{x} 84 v22", stroke="#7a5a40", width=5), side)
+        for x, side in ((50, -1), (78, 1))
+    )
+    tail = ellipse(64, 92, 9, 7, "#e8d8c0", width=4) if VIEW == "back" else ""
+    return (
+        shadow(64, 110, 34, 8) + legs + ellipse(64, 76, 30, 26, "#a98663") + path(horns, width=13) + path(horns, stroke="#e8dcc0", width=6)
+        + circle(64, 52, 21, "#a98663") + face(eyes(55, 73, 49, r=7, look=0) + ellipse(64, 63, 8, 5, "#4a3526", width=2) + path("M58 72 L64 84 L70 72 Z", "#e8d8c0", width=4))
+        + tail
+    )
+
+
+@profile(ibex_front)
 def mountain_fast():
     """An ibex at full gallop."""
-    legs = "M44 82 L30 104 L20 102 M58 86 L54 108 L44 108 M84 86 L96 106 L108 104 M96 78 L112 96 L122 92"
+    legs = "".join(
+        limb(path(d, width=12) + path(d, stroke="#7a5a40", width=5), side)
+        for d, side in (("M44 82 L30 104 L20 102", 1), ("M58 86 L54 108 L44 108", -1), ("M84 86 L96 106 L108 104", 1), ("M96 78 L112 96 L122 92", -1))
+    )
     horns = "M80 40 C74 14 46 10 34 30 M92 40 C92 16 74 4 58 8"
     return (
-        shadow(66, 108, 44, 8) + path("M4 66 h18 M2 80 h20", stroke="#ffffff", width=5)
-        + path(legs, width=12) + path(legs, stroke="#7a5a40", width=5)
+        shadow(66, 108, 44, 8) + path("M4 66 h18 M2 80 h20", stroke="#ffffff", width=5) + legs
         + path("M28 70 L14 56", width=9) + ellipse(62, 72, 38, 24, "#a98663")
         + flat("M30 80 Q62 104 96 80 Q88 96 62 96 Q40 96 30 80 Z", "#e8d8c0")
         + path(horns, width=13) + path(horns, stroke="#e8dcc0", width=6)
@@ -509,14 +637,14 @@ def mountain_fast():
 def mountain_armored():
     """A golem of stacked stones."""
     stone_fill, lit = "#8c8f9c", "#b7bbc8"
-    fists = path("M6 70 L24 60 L34 76 L28 94 L10 90 Z", stone_fill) + path("M122 70 L104 60 L94 76 L100 94 L118 90 Z", stone_fill)
-    legs = path("M34 90 h24 l2 20 h-28 Z", "#6f7280") + path("M70 90 h24 l4 20 h-28 Z", "#6f7280")
+    fists = limb(path("M6 70 L24 60 L34 76 L28 94 L10 90 Z", stone_fill), -1) + limb(path("M122 70 L104 60 L94 76 L100 94 L118 90 Z", stone_fill), 1)
+    legs = limb(path("M34 90 h24 l2 20 h-28 Z", "#6f7280"), 1, reach=6) + limb(path("M70 90 h24 l4 20 h-28 Z", "#6f7280"), -1, reach=6)
     torso = path("M26 48 L46 30 L86 32 L104 52 L98 92 L66 102 L32 92 Z", stone_fill)
-    face = path("M42 24 L62 14 L86 22 L90 46 L66 56 L40 46 Z", lit)
+    head = path("M42 24 L62 14 L86 22 L90 46 L66 56 L40 46 Z", lit)
     cracks = path("M46 66 L58 74 L52 88 M84 60 L74 76 L84 90", width=3.5)
     glow = "".join(dot(x, 36, 10, "#5ee0ff", 0.4) + circle(x, 36, 6, "#7fe9ff", width=3) for x in (55, 77))
     snow_top = path("M40 26 Q52 8 66 12 Q82 8 88 24 Q76 18 70 24 Q62 16 54 26 Q48 20 40 26 Z", "#ffffff", width=4)
-    return shadow(64, 111, 48, 10) + legs + fists + torso + cracks + face + snow_top + glow + path("M54 47 h24", width=4.5)
+    return shadow(64, 111, 48, 10) + legs + fists + torso + cracks + head + snow_top + face(glow + path("M54 47 h24", width=4.5))
 
 
 def mountain_swarm():
@@ -526,8 +654,8 @@ def mountain_swarm():
     ears = path("M46 46 L40 18 L60 38 Z", "#5b4a7a", width=4.5) + path("M82 46 L88 18 L68 38 Z", "#5b4a7a", width=4.5)
     fangs = path("M56 82 l4 9 l4 -8 Z M68 83 l4 8 l4 -9 Z", "#ffffff", width=2.5)
     return (
-        shadow(64, 114, 24, 6) + path(wing_left, "#6c5690") + path(wing_right, "#6c5690")
-        + ears + ellipse(64, 64, 26, 28, "#5b4a7a") + eyes(53, 75, 60, r=9) + path("M52 80 Q64 88 76 80", width=4) + fangs
+        shadow(64, 114, 24, 6) + swing(path(wing_left, "#6c5690"), 48, 68, 1, 24) + swing(path(wing_right, "#6c5690"), 80, 68, -1, 24)
+        + ears + ellipse(64, 64, 26, 28, "#5b4a7a") + face(eyes(53, 75, 60, r=9) + path("M52 80 Q64 88 76 80", width=4) + fangs)
     )
 
 
@@ -537,31 +665,34 @@ def mountain_eagle():
     right = "M78 58 C98 26 114 24 126 28 L116 40 L126 44 L112 54 L120 60 C102 74 88 72 76 76 Z"
     tail = path("M52 86 L46 106 L58 98 L64 108 L70 98 L82 106 L76 86 Z", "#f4efe4")
     return (
-        shadow(64, 121, 26, 5) + path(left, "#7a5232") + path(right, "#7a5232") + tail
+        shadow(64, 121, 26, 5) + swing(path(left, "#7a5232"), 52, 66, 1) + swing(path(right, "#7a5232"), 76, 66, -1) + tail
         + ellipse(64, 70, 20, 26, "#8d6240") + circle(64, 44, 20, "#f4efe4")
-        + eyes(55, 73, 41, r=6.5, look=0) + path("M57 50 Q64 46 71 50 L64 66 Z", "#ffc62e", width=3.5)
+        + face(eyes(55, 73, 41, r=6.5, look=0) + path("M57 50 Q64 46 71 50 L64 66 Z", "#ffc62e", width=3.5))
     )
 
 
 def mountain_boss():
     """A yeti."""
     fur = "M20 76 Q10 66 20 58 Q14 42 30 38 Q34 20 52 24 Q64 10 76 24 Q94 20 98 38 Q114 42 108 58 Q118 66 108 76 Q116 96 96 98 Q90 112 72 104 Q64 114 56 104 Q38 112 32 98 Q12 96 20 76 Z"
-    face = ellipse(64, 64, 28, 27, "#8fbfe0")
+    skin = ellipse(64, 64, 28, 27, "#8fbfe0")
     horns = path("M36 34 C20 30 16 16 22 4 C28 16 38 20 46 24 Z", "#d9cdb4", width=4.5) + path("M92 34 C108 30 112 16 106 4 C100 16 90 20 82 24 Z", "#d9cdb4", width=4.5)
-    fists = ellipse(16, 92, 14, 16, "#eef4fa") + ellipse(112, 92, 14, 16, "#eef4fa")
+    fists = limb(ellipse(16, 92, 14, 16, "#eef4fa"), -1) + limb(ellipse(112, 92, 14, 16, "#eef4fa"), 1)
     mouth = path("M46 76 Q64 70 82 76 Q78 90 64 90 Q50 90 46 76 Z", "#22384f", width=4) + path("M50 76 l5 8 l5 -9 Z M68 75 l5 9 l5 -8 Z", "#ffffff", width=2.5)
     return (
         shadow(64, 114, 52, 10) + feet(42, 86, 108, "#cfdbe8") + horns + flat(fur, "#eef4fa")
-        + flat("M92 36 Q114 56 106 80 Q108 96 86 100 Q100 76 92 36 Z", "#c3d3e4") + path(fur) + face
-        + eyes(52, 76, 58, r=8) + mouth + fists
+        + flat("M92 36 Q114 56 106 80 Q108 96 86 100 Q100 76 92 36 Z", "#c3d3e4") + path(fur)
+        + face(skin + eyes(52, 76, 58, r=8) + mouth) + fists
     )
 
 
 def mountain_final():
     """The mountain's final boss: a colossus of rock with a frozen heart."""
     stone_fill, dark, lit = "#7d8294", "#5f6375", "#a8adbf"
-    arms = path("M30 46 L8 52 L2 84 L14 100 L30 94 L26 70 L40 62 Z", stone_fill) + path("M98 46 L120 52 L126 84 L114 100 L98 94 L102 70 L88 62 Z", stone_fill)
-    legs = path("M32 92 L56 92 L58 118 L26 118 Z", dark) + path("M72 92 L96 92 L102 118 L70 118 Z", dark)
+    arms = (
+        limb(path("M30 46 L8 52 L2 84 L14 100 L30 94 L26 70 L40 62 Z", stone_fill), -1, reach=6)
+        + limb(path("M98 46 L120 52 L126 84 L114 100 L98 94 L102 70 L88 62 Z", stone_fill), 1, reach=6)
+    )
+    legs = limb(path("M32 92 L56 92 L58 118 L26 118 Z", dark), 1, reach=6) + limb(path("M72 92 L96 92 L102 118 L70 118 Z", dark), -1, reach=6)
     torso = path("M28 40 L50 26 L80 26 L102 42 L94 94 L64 106 L34 94 Z", stone_fill)
     head = path("M44 24 L54 8 L74 8 L86 24 L80 44 L64 50 L48 44 Z", lit)
     crystals = "".join(path(d, "#9fdcff", width=4) for d in ("M30 42 L20 14 L38 26 L40 40 Z", "M98 42 L110 12 L92 24 L88 40 Z", "M52 12 L56 0 L64 10 Z"))
@@ -570,8 +701,8 @@ def mountain_final():
     snow_caps = "".join(path(d, "#ffffff", width=4) for d in ("M28 44 Q36 28 50 30 Q48 40 40 38 Q38 48 28 44 Z", "M100 44 Q92 28 78 30 Q80 40 88 38 Q90 48 100 44 Z"))
     cracks = path("M40 62 L48 76 L42 88 M90 58 L82 74 L90 84", width=3.5)
     return (
-        shadow(64, 118, 56, 9) + legs + arms + torso + cracks + crystals + snow_caps + head + glow
-        + path("M50 39 Q64 34 78 39", width=5) + path("M46 20 L60 26 M82 20 L68 26", width=5) + heart
+        shadow(64, 118, 56, 9) + legs + arms + torso + cracks + crystals + snow_caps + head
+        + face(glow + path("M50 39 Q64 34 78 39", width=5) + path("M46 20 L60 26 M82 20 L68 26", width=5) + heart)
     )
 
 
@@ -895,21 +1026,45 @@ def plains_c():
     return straw_goblin("#b98a5a", "#8a6038", "#e0bd92")
 
 
+def hare_front():
+    ears = path("M52 44 C36 26 36 6 46 4 C58 8 62 28 62 40 Z", "#c9a27a", width=4.5) + path("M76 44 C92 26 92 6 82 4 C70 8 66 28 66 40 Z", "#c9a27a", width=4.5)
+    tail = circle(64, 88, 12, "#f7f1e4", width=4) if VIEW == "back" else ""
+    return (
+        shadow(64, 108, 34, 8) + paws("#a47c55", spread=20, rx=12) + ears + ellipse(64, 76, 27, 25, "#c9a27a")
+        + circle(64, 56, 22, "#c9a27a") + face(eyes(55, 73, 53, r=7, look=0) + ellipse(64, 66, 5, 4, "#e07a8a", width=2.5) + path("M58 73 Q64 77 70 73", width=3.5))
+        + tail
+    )
+
+
+@profile(hare_front)
 def plains_fast():
     """A hare at full speed."""
-    legs = "M40 84 Q24 90 14 108 L28 108 M82 90 L94 106 L108 104"
+    legs = "".join(
+        limb(path(d, width=13) + path(d, stroke="#a47c55", width=6), side)
+        for d, side in (("M40 84 Q24 90 14 108 L28 108", 1), ("M82 90 L94 106 L108 104", -1))
+    )
     ears = path("M76 46 C58 26 34 16 22 22 C34 38 56 46 70 54 Z", "#c9a27a", width=4.5) + path("M88 40 C80 14 62 2 50 8 C56 26 72 38 80 48 Z", "#c9a27a", width=4.5)
     return (
-        shadow(64, 108, 44, 8) + path("M4 62 h18 M2 78 h16", stroke="#ffffff", width=5) + path(legs, width=13) + path(legs, stroke="#a47c55", width=6)
+        shadow(64, 108, 44, 8) + path("M4 62 h18 M2 78 h16", stroke="#ffffff", width=5) + legs
         + circle(24, 72, 11, "#f7f1e4", width=4) + ears + ellipse(58, 76, 36, 25, "#c9a27a")
         + flat("M30 86 Q58 106 90 86 Q80 98 58 99 Q40 98 30 86 Z", "#f0e2cc")
         + circle(90, 62, 23, "#c9a27a") + eyes(84, 101, 58, r=7, look=2.5) + ellipse(111, 70, 5, 4, "#e07a8a", width=2.5)
     )
 
 
+def tortoise_front():
+    legs = "".join(limb(ellipse(x, 98, 13, 12, "#8fae5a", width=4.5), side) for x, side in ((30, -1), (98, 1)))
+    shell = "M20 82 C18 40 40 24 64 24 C88 24 110 40 108 82 Q64 102 20 82 Z"
+    plates = path("M46 40 L82 40 L90 62 L64 74 L38 62 Z M46 40 L32 32 M82 40 L96 32 M90 62 L106 66 M38 62 L22 66 M64 74 V90", width=4)
+    head = "" if VIEW == "back" else circle(64, 88, 20, "#9fc46a") + face(eyes(56, 72, 84, r=7, look=0) + path("M56 96 Q64 101 72 96", width=4))
+    tail = path("M64 90 L64 108", width=12) + path("M64 90 L64 106", stroke="#8fae5a", width=5) if VIEW == "back" else ""
+    return shadow(64, 110, 48, 10) + legs + tail + flat(shell, "#7a5c3a") + path(shell) + plates + path("M30 56 Q38 40 52 34", stroke="#c9a875", width=6) + head
+
+
+@profile(tortoise_front)
 def plains_armored():
     """A tortoise."""
-    legs = "".join(ellipse(x, y, 13, 10, "#8fae5a", width=4.5) for x, y in ((28, 98), (56, 106), (88, 104)))
+    legs = "".join(limb(ellipse(x, y, 13, 10, "#8fae5a", width=4.5), side, reach=6, lift=5) for x, y, side in ((28, 98, 1), (56, 106, -1), (88, 104, 1)))
     head = circle(100, 70, 21, "#9fc46a") + eyes(94, 110, 66, r=7, look=2.5) + path("M94 80 Q102 84 110 79", width=4)
     shell = "M12 88 C10 46 34 28 58 28 C84 28 100 52 100 88 Q56 104 12 88 Z"
     plates = path("M36 46 L60 40 L76 56 L70 76 L46 78 L32 64 Z M36 46 L22 40 M76 56 L92 52 M70 76 L80 94 M46 78 L36 96 M32 64 L14 68", width=4)
@@ -919,12 +1074,31 @@ def plains_armored():
     )
 
 
+def locust_front():
+    wings = (
+        swing(ellipse(30, 56, 28, 11, "#eaf6c8", width=4, extra='transform="rotate(28 30 56)"'), 52, 70, 1)
+        + swing(ellipse(98, 56, 28, 11, "#eaf6c8", width=4, extra='transform="rotate(-28 98 56)"'), 76, 70, -1)
+    )
+    legs = "".join(limb(path(d, width=10) + path(d, stroke="#7f9e2e", width=4), side) for d, side in (("M46 84 L28 74 L24 106", -1), ("M82 84 L100 74 L104 106", 1)))
+    return (
+        shadow(64, 112, 30, 6) + wings + legs + ellipse(64, 80, 22, 27, "#a8c93c") + circle(64, 60, 23, "#b9d94a")
+        + path("M54 42 Q46 20 30 20 M74 42 Q82 20 98 20", width=4.5) + face(eyes(55, 73, 58, r=8, look=0) + path("M56 74 Q64 78 72 74", width=4))
+    )
+
+
+@profile(locust_front)
 def plains_swarm():
     """A locust, one of a cloud."""
-    wings = ellipse(40, 50, 30, 11, "#eaf6c8", width=4, extra='transform="rotate(20 40 50)"') + ellipse(50, 40, 30, 11, "#eaf6c8", width=4, extra='transform="rotate(38 50 40)"')
-    legs = "M50 82 L30 62 L18 104 M66 86 L60 106 M80 84 L90 106"
+    wings = swing(
+        ellipse(40, 50, 30, 11, "#eaf6c8", width=4, extra='transform="rotate(20 40 50)"') + ellipse(50, 40, 30, 11, "#eaf6c8", width=4, extra='transform="rotate(38 50 40)"'),
+        66, 66, 1, 16,
+    )
+    legs = "".join(
+        limb(path(d, width=10) + path(d, stroke="#7f9e2e", width=4), side)
+        for d, side in (("M50 82 L30 62 L18 104", 1), ("M66 86 L60 106", -1), ("M80 84 L90 106", 1))
+    )
     return (
-        shadow(64, 112, 34, 6) + path(legs, width=10) + path(legs, stroke="#7f9e2e", width=4) + wings
+        shadow(64, 112, 34, 6) + legs + wings
         + ellipse(58, 76, 34, 19, "#a8c93c") + path("M44 62 v28 M60 58 v36", width=4, extra='opacity="0.6"')
         + circle(92, 68, 22, "#b9d94a") + path("M92 48 Q94 30 112 24 M102 52 Q112 40 122 40", width=4.5) + eyes(86, 103, 64, r=7.5, look=2.5)
         + path("M88 82 Q96 85 103 80", width=4)
@@ -933,12 +1107,18 @@ def plains_swarm():
 
 def plains_mole():
     mound = path("M10 108 Q22 76 46 82 Q64 70 84 82 Q108 76 118 108 Q64 122 10 108 Z", "#9a6b3c")
-    claws = "".join(path(f"M{x} 94 l{dx} 10 M{x + 7} 92 l{dx} 13 M{x + 14} 94 l{dx} 10", stroke="#f1e3c2", width=5) for x, dx in ((24, -4), (88, 4)))
+    claws = "".join(
+        limb("".join(path(f"M{x} 94 l{dx} 10 M{x + 7} 92 l{dx} 13 M{x + 14} 94 l{dx} 10", stroke="#f1e3c2", width=5)), side, reach=4, lift=10)
+        for x, dx, side in ((24, -4, -1), (88, 4, 1))
+    )
     body = path("M32 94 C28 46 44 28 64 28 C84 28 100 46 96 94 Q64 104 32 94 Z", "#6b5368")
+    features = (
+        ellipse(64, 72, 17, 12, "#f0a7b4") + dot(58, 71, 3.5, INK) + dot(70, 71, 3.5, INK) + eyes(50, 78, 52, r=7, look=1)
+        + path("M36 72 h-18 M38 80 l-17 6 M92 72 h18 M90 80 l17 6", width=3.5)
+    )
     return (
         shadow(64, 112, 54, 9) + body + flat("M80 34 C96 48 100 70 96 94 Q84 98 74 99 C88 76 90 54 80 34 Z", "#523f50")
-        + ellipse(64, 72, 17, 12, "#f0a7b4") + dot(58, 71, 3.5, INK) + dot(70, 71, 3.5, INK) + eyes(50, 78, 52, r=7, look=1)
-        + path("M36 72 h-18 M38 80 l-17 6 M92 72 h18 M90 80 l17 6", width=3.5) + mound + claws
+        + face(features) + mound + claws
     )
 
 
@@ -952,13 +1132,14 @@ def plains_mound():
 def plains_boss():
     """A bull."""
     horns = path("M32 46 C10 46 6 26 14 12 C18 28 30 30 44 32 Z", "#f1e3c2", width=4.5) + path("M96 46 C118 46 122 26 114 12 C110 28 98 30 84 32 Z", "#f1e3c2", width=4.5)
-    legs = path("M32 96 v18 h20 v-14 M76 100 v14 h20 v-18", "#5a3a2a")
+    legs = limb(path("M32 96 v18 h20 v-14", "#5a3a2a"), 1) + limb(path("M76 100 v14 h20 v-18", "#5a3a2a"), -1)
     body = "M18 74 C14 40 36 26 64 26 C92 26 114 40 110 74 C108 100 90 108 64 108 C38 108 20 100 18 74 Z"
     muzzle = ellipse(64, 86, 30, 19, "#e3b394") + ellipse(54, 84, 5, 6, INK) + ellipse(74, 84, 5, 6, INK)
     ring = ellipse(64, 101, 11, 9, "none", stroke="#e0ab2f", width=5)
+    tail = path("M64 84 q12 14 2 30", width=9) + path("M64 84 q12 14 2 30", stroke="#6a3a28", width=3) if VIEW == "back" else ""
     return (
         shadow(64, 115, 52, 10) + legs + horns + flat(body, "#8a4f38") + flat("M90 32 C110 48 114 68 110 82 C104 102 90 106 74 108 C98 90 104 60 90 32 Z", "#6a3a28")
-        + path(body) + eyes(46, 82, 54, r=9) + muzzle + ring
+        + path(body) + face(eyes(46, 82, 54, r=9) + muzzle + ring) + tail
     )
 
 
@@ -970,13 +1151,15 @@ def plains_final():
     coat = path("M38 52 L90 52 L108 108 L86 100 L72 112 L58 100 L40 110 L20 106 Z", "#c1452f")
     patches = path("M46 78 h16 v16 h-16 Z", "#4a7fd4", width=3.5) + path("M74 66 h14 v14 h-14 Z", "#f2c94c", width=3.5)
     head = circle(64, 40, 27, "#f0d79a")
-    face = (
-        "".join(path(f"M{x - 8} {30} L{x + 8} {40}", width=1) for x in ()) + dot(52, 38, 9, "#ff8a1f", 0.45) + dot(76, 38, 9, "#ff8a1f", 0.45)
+    features = (
+        dot(52, 38, 9, "#ff8a1f", 0.45) + dot(76, 38, 9, "#ff8a1f", 0.45)
         + circle(52, 38, 6, "#ffd23d", width=3.5) + circle(76, 38, 6, "#ffd23d", width=3.5) + path("M42 26 L58 33 M86 26 L70 33", width=5)
         + path("M46 52 l6 -5 l6 6 l6 -6 l6 6 l6 -6 l6 5", width=4.5)
     )
     hat = path("M24 24 Q64 4 104 24 Q64 34 24 24 Z", "#6b4527", width=4.5) + path("M42 20 L50 0 L80 2 L86 20 Q64 26 42 20 Z", "#6b4527", width=4.5)
-    return shadow(64, 118, 50, 9) + post + straw + arms + coat + patches + head + face + hat
+    # It hops on its post, swaying from side to side.
+    body = post + swing(straw + arms, 64, 62, angle=9) + coat + patches + head + face(features) + hat
+    return shadow(64, 118, 50, 9) + swing(body, 64, 118, angle=6)
 
 
 # --- plains: scenery (160) ---------------------------------------------------
@@ -1183,14 +1366,16 @@ def shot_magic():
 
 def frog_imp(body, shade, light):
     """The standard critter of the swamp: a frog with a horned grin."""
-    legs = ellipse(30, 96, 17, 11, shade, width=4.5) + ellipse(98, 96, 17, 11, shade, width=4.5)
+    legs = limb(ellipse(30, 96, 17, 11, shade, width=4.5), 1) + limb(ellipse(98, 96, 17, 11, shade, width=4.5), -1)
     body_path = "M24 80 C22 52 42 44 64 44 C86 44 106 52 104 80 C102 100 86 106 64 106 C42 106 26 100 24 80 Z"
     pops = "".join(circle(x, 42, 17, body) for x in (43, 85))
+    lids = "".join(flat(f"M{x - 13} 48 Q{x} 62 {x + 13} 48 Z", body) for x in (43, 85))
     mouth = path("M38 80 Q64 100 90 80", width=5)
+    # The eye bumps turn with the eyes; from behind only the bumps show.
+    top = pops + lids if VIEW == "back" else face(pops + lids + eyes(43, 85, 40, r=11, look=1))
     return (
-        shadow(64, 108, 44, 9) + legs + pops + flat(body_path, body) + path(body_path)
-        + ellipse(64, 92, 22, 10, light, stroke="none") + "".join(flat(f"M{x - 13} 48 Q{x} 62 {x + 13} 48 Z", body) for x in (43, 85))
-        + eyes(43, 85, 40, r=11, look=1) + mouth + dot(34, 72, 4, shade) + dot(96, 70, 3, shade)
+        shadow(64, 108, 44, 9) + legs + flat(body_path, body) + path(body_path) + top
+        + face(ellipse(64, 92, 22, 10, light, stroke="none") + mouth) + dot(34, 72, 4, shade) + dot(96, 70, 3, shade)
     )
 
 
@@ -1206,12 +1391,26 @@ def swamp_c():
     return frog_imp("#9aa83a", "#6d7826", "#e3ea9a")
 
 
+def dragonfly_front():
+    wings = "".join(
+        swing(ellipse(64 + side * 34, y, 30, 10, "#dff6ff", width=4, extra=f'transform="rotate({side * a} {64 + side * 34} {y})" opacity="0.92"'), 64, 66, side, 14)
+        for side in (-1, 1)
+        for y, a in ((50, 18), (78, -14))
+    )
+    return (
+        shadow(64, 116, 34, 6) + wings + ellipse(64, 80, 13, 22, "#2f9ec4") + circle(64, 58, 22, "#3fc0e0")
+        + face(eyes(55, 73, 54, r=9, look=0) + path("M56 70 Q64 75 72 70", width=4))
+    )
+
+
+@profile(dragonfly_front)
 def swamp_fast():
     """A dragonfly."""
-    wings = "".join(
-        ellipse(x, y, 32, 10, "#dff6ff", width=4, extra=f'transform="rotate({a} {x} {y})" opacity="0.92"')
-        for x, y, a in ((44, 40, 40), (44, 90, -40), (70, 36, 65), (70, 94, -65))
-    )
+
+    def pane(x, y, a):
+        return ellipse(x, y, 32, 10, "#dff6ff", width=4, extra=f'transform="rotate({a} {x} {y})" opacity="0.92"')
+
+    wings = swing(pane(44, 40, 40) + pane(70, 36, 65), 70, 62, 1, 12) + swing(pane(44, 90, -40) + pane(70, 94, -65), 70, 68, -1, 12)
     tail = path("M54 66 L8 70", width=17) + path("M54 66 L8 70", stroke="#2f9ec4", width=8) + path("M40 60 v14 M26 61 v14", width=4)
     return (
         shadow(64, 116, 40, 6) + wings + tail + ellipse(68, 66, 22, 15, "#3fc0e0") + circle(94, 62, 21, "#3fc0e0")
@@ -1219,18 +1418,49 @@ def swamp_fast():
     )
 
 
+def snail_front():
+    foot = ellipse(64, 100, 32, 13, "#b8d67a")
+    shell = circle(64, 58, 36, "#a86b4a")
+    spiral = path("M64 58 m-4 0 a6 6 0 1 1 8 6 a14 14 0 1 1 -2 -24 a24 24 0 1 1 -24 26", width=5) + path("M40 38 Q52 24 70 25", stroke="#d99b74", width=6)
+    horns = "M52 78 L38 46 M76 78 L90 46"
+    stalks = path(horns, width=9) + path(horns, stroke="#b8d67a", width=4)
+    head = stalks + ellipse(64, 88, 24, 20, "#b8d67a") + face(eyes(38, 90, 42, r=8, look=0) + path("M54 92 Q64 99 74 92", width=4))
+    # From behind, the shell hides all but the tips of its eyes.
+    parts = stalks + circle(38, 44, 7, "#b8d67a") + circle(90, 44, 7, "#b8d67a") + foot + shell + spiral if VIEW == "back" else shell + spiral + foot + head
+    return shadow(64, 110, 40, 9) + squash(parts, 108)
+
+
+@profile(snail_front)
 def swamp_armored():
     """A giant snail."""
     foot = path("M8 104 Q20 88 46 92 L96 88 Q92 56 108 56 Q124 56 118 92 Q114 108 90 108 Z", "#b8d67a")
     horns = path("M100 58 L94 34 M114 60 L122 36", width=8) + path("M100 58 L94 34 M114 60 L122 36", stroke="#b8d67a", width=3)
     shell = circle(52, 62, 39, "#a86b4a")
     spiral = path("M52 62 m-4 0 a6 6 0 1 1 8 6 a14 14 0 1 1 -2 -24 a24 24 0 1 1 -24 26", width=5) + path("M28 40 Q40 26 58 27", stroke="#d99b74", width=6)
-    return shadow(64, 110, 56, 9) + foot + shell + spiral + horns + eyes(98, 114, 68, r=7, look=1.5) + path("M100 82 Q108 86 114 80", width=4)
+    body = foot + shell + spiral + horns + eyes(98, 114, 68, r=7, look=1.5) + path("M100 82 Q108 86 114 80", width=4)
+    return shadow(64, 110, 56, 9) + squash(body, 108)
 
 
+def mosquito_front():
+    wings = (
+        swing(ellipse(32, 46, 28, 11, "#e9f7ff", width=4, extra='transform="rotate(32 32 46)" opacity="0.9"'), 54, 62, 1)
+        + swing(ellipse(96, 46, 28, 11, "#e9f7ff", width=4, extra='transform="rotate(-32 96 46)" opacity="0.9"'), 74, 62, -1)
+    )
+    legs = path("M50 84 L34 108 M64 90 V112 M78 84 L94 108", width=8)
+    return (
+        shadow(64, 116, 28, 5) + legs + wings + ellipse(64, 78, 17, 24, "#8b7ba8") + circle(64, 60, 22, "#6f608e")
+        + face(path("M64 72 V100", width=7) + eyes(55, 73, 56, r=8.5, look=0))
+    )
+
+
+@profile(mosquito_front)
 def swamp_swarm():
     """A mosquito."""
-    wings = ellipse(38, 42, 28, 11, "#e9f7ff", width=4, extra='transform="rotate(30 38 42)" opacity="0.9"') + ellipse(62, 34, 28, 11, "#e9f7ff", width=4, extra='transform="rotate(62 62 34)" opacity="0.9"')
+    wings = swing(
+        ellipse(38, 42, 28, 11, "#e9f7ff", width=4, extra='transform="rotate(30 38 42)" opacity="0.9"')
+        + ellipse(62, 34, 28, 11, "#e9f7ff", width=4, extra='transform="rotate(62 62 34)" opacity="0.9"'),
+        62, 68, 1, 18,
+    )
     legs = "M48 82 L34 108 M62 86 L62 110 M74 82 L90 106"
     return (
         shadow(64, 116, 30, 5) + path(legs, width=8) + wings + ellipse(48, 72, 30, 16, "#8b7ba8", extra='transform="rotate(-10 48 72)"')
@@ -1240,27 +1470,33 @@ def swamp_swarm():
 
 def swamp_regen():
     """A swamp troll that heals."""
-    arms = path("M30 66 Q8 76 14 102", width=19) + path("M30 66 Q8 76 14 102", stroke="#6f9a5a", width=10) + path("M98 66 Q120 76 114 102", width=19) + path("M98 66 Q120 76 114 102", stroke="#6f9a5a", width=10)
+
+    def arm(d, side):
+        return limb(path(d, width=19) + path(d, stroke="#6f9a5a", width=10), side, reach=6)
+
     body = "M28 76 C24 44 44 26 64 26 C84 26 104 44 100 76 C98 102 84 110 64 110 C44 110 30 102 28 76 Z"
     moss_hair = "".join(circle(x, y, r, "#3f7a3a", width=4) for x, y, r in ((46, 30, 11), (64, 23, 13), (82, 30, 11)))
     heart = path("M64 98 C50 88 52 78 58 78 C62 78 64 82 64 84 C64 82 66 78 70 78 C76 78 78 88 64 98 Z", "#ff6b7a", width=3.5)
     return (
-        shadow(64, 114, 46, 10) + feet(46, 82, 108, "#4f7a40") + arms + flat(body, "#8ab86a") + flat("M86 36 C100 50 104 68 100 82 C94 100 82 108 70 109 C90 90 96 66 86 36 Z", "#6a9452")
-        + path(body) + moss_hair + eyes(50, 78, 56, r=9) + circle(64, 68, 7, "#6a9452", width=4) + path("M48 80 Q64 72 80 80", width=4.5) + heart
+        shadow(64, 114, 46, 10) + feet(46, 82, 108, "#4f7a40") + arm("M30 66 Q8 76 14 102", -1) + arm("M98 66 Q120 76 114 102", 1)
+        + flat(body, "#8ab86a") + flat("M86 36 C100 50 104 68 100 82 C94 100 82 108 70 109 C90 90 96 66 86 36 Z", "#6a9452")
+        + path(body) + moss_hair + face(eyes(50, 78, 56, r=9) + circle(64, 68, 7, "#6a9452", width=4) + path("M48 80 Q64 72 80 80", width=4.5) + heart)
     )
 
 
 def swamp_boss():
     """A giant toad."""
-    legs = ellipse(22, 94, 21, 16, "#7a7a2e") + ellipse(106, 94, 21, 16, "#7a7a2e")
+    legs = limb(ellipse(22, 94, 21, 16, "#7a7a2e"), 1) + limb(ellipse(106, 94, 21, 16, "#7a7a2e"), -1)
     body = "M14 78 C12 46 36 36 64 36 C92 36 116 46 114 78 C112 106 92 112 64 112 C36 112 16 106 14 78 Z"
     pops = "".join(circle(x, 34, 19, "#9a9a3a") for x in (38, 90))
+    lids = "".join(flat(f"M{x - 15} 42 Q{x} 58 {x + 15} 42 Z", "#9a9a3a") for x in (38, 90))
     warts = "".join(circle(x, y, r, "#6a6a26", width=3) for x, y, r in ((28, 62, 5), (98, 58, 6), (40, 100, 4), (90, 98, 5)))
     mouth = path("M28 74 Q64 102 100 74", width=6) + ellipse(64, 96, 24, 9, "#e3d98a", stroke="none")
     crown = path("M46 22 L48 4 L58 14 L64 2 L70 14 L80 4 L82 22 Z", "#e0ab2f", width=4.5)
+    top = pops + lids if VIEW == "back" else face(pops + lids + eyes(38, 90, 32, r=12, look=1))
     return (
-        shadow(64, 114, 56, 10) + legs + pops + flat(body, "#9a9a3a") + flat("M92 42 C112 54 118 72 112 86 C106 104 90 110 74 111 C100 94 106 66 92 42 Z", "#76762a")
-        + path(body) + "".join(flat(f"M{x - 15} 42 Q{x} 58 {x + 15} 42 Z", "#9a9a3a") for x in (38, 90)) + warts + eyes(38, 90, 32, r=12, look=1) + mouth + crown
+        shadow(64, 114, 56, 10) + legs + flat(body, "#9a9a3a") + flat("M92 42 C112 54 118 72 112 86 C106 104 90 110 74 111 C100 94 106 66 92 42 Z", "#76762a")
+        + path(body) + top + warts + face(mouth) + crown
     )
 
 
@@ -1274,12 +1510,15 @@ def swamp_final():
         jaw = path(f"M{x - r * 0.6} {y + r * 0.45} L{x} {y + r * 0.9} L{x + r * 0.6} {y + r * 0.45}", width=4)
         fangs = path(f"M{x - r * 0.35} {y + r * 0.45} l3 7 l4 -6 Z M{x + r * 0.15} {y + r * 0.45} l3 6 l4 -7 Z", "#ffffff", width=2)
         frill = path(f"M{x - r * 0.6} {y - r * 0.6} L{x - r * 0.3} {y - r * 1.45} L{x} {y - r * 0.9} L{x + r * 0.3} {y - r * 1.45} L{x + r * 0.6} {y - r * 0.6} Z", "#e0803a", width=3.5)
-        return frill + circle(x, y, r, "#3fae96") + eyes(x - r * 0.4, x + r * 0.4, y - r * 0.15, r=r * 0.29, look=1) + jaw + fangs
+        features = eyes(x - r * 0.4, x + r * 0.4, y - r * 0.15, r=r * 0.29, look=1) + jaw + fangs
+        return frill + circle(x, y, r, "#3fae96") + face(features, x, r / 40)
 
     body = ellipse(64, 94, 40, 24, "#3fae96") + ellipse(64, 100, 24, 12, "#cdeb9a", stroke="none")
     return (
         shadow(64, 118, 56, 9) + path("M96 100 Q124 104 122 80", width=17) + path("M96 100 Q124 104 122 80", stroke="#2f8a78", width=8)
-        + neck("M46 86 Q14 80 22 48") + neck("M82 86 Q114 80 106 48") + neck("M64 82 L64 40") + body + head(22, 46, 17) + head(106, 46, 17) + head(64, 34, 21)
+        + swing(neck("M46 86 Q14 80 22 48") + head(22, 46, 17), 46, 86, 1, 8)
+        + swing(neck("M82 86 Q114 80 106 48") + head(106, 46, 17), 82, 86, 1, 8)
+        + swing(neck("M64 82 L64 40"), 64, 82, -1, 7) + body + swing(head(64, 34, 21), 64, 82, -1, 7)
     )
 
 
@@ -1397,13 +1636,34 @@ def volcano_c():
     return horned_imp("#d9742a", "#a34f12", "#ffb26b")
 
 
+def salamander_front():
+    tail = path("M64 66 Q84 40 66 12", width=20) + path("M64 66 Q84 40 66 12", stroke="#e8692a", width=10)
+    legs = "".join(
+        limb(path(d, width=12) + path(d, stroke="#c4501c", width=5), side)
+        for d, side in (("M50 74 L30 66 L22 80", 1), ("M78 74 L98 66 L106 80", -1), ("M50 92 L32 96 L28 108", -1), ("M78 92 L96 96 L100 108", 1))
+    )
+    spots = "".join(circle(x, y, r, "#ffd23d", width=2.5) for x, y, r in ((56, 70, 5), (72, 80, 5)))
+    head = circle(64, 88, 22, "#e8692a") + face(eyes(55, 73, 84, r=8, look=0) + path("M54 98 Q64 104 74 98", width=4))
+    body = ellipse(64, 72, 22, 27, "#e8692a")
+    if VIEW == "back":
+        # Walking away: the head is at the top and the tail trails behind.
+        parts = legs + circle(64, 48, 22, "#e8692a") + body + spots + group(tail, "rotate(180 64 66)")
+    else:
+        parts = tail + legs + body + spots + head
+    return shadow(64, 110, 38, 7) + parts
+
+
+@profile(salamander_front)
 def volcano_fast():
     """A salamander."""
-    legs = "M44 80 L30 98 L18 96 M62 86 L58 104 L46 106 M86 82 L96 102 L108 100 M92 68 L112 82"
-    tail = path("M38 68 Q10 66 8 40", width=22) + path("M38 68 Q10 66 8 40", stroke="#e8692a", width=12)
+    legs = "".join(
+        limb(path(d, width=12) + path(d, stroke="#c4501c", width=5), side)
+        for d, side in (("M44 80 L30 98 L18 96", 1), ("M62 86 L58 104 L46 106", -1), ("M86 82 L96 102 L108 100", 1), ("M92 68 L112 82", -1))
+    )
+    tail = swing(path("M38 68 Q10 66 8 40", width=22) + path("M38 68 Q10 66 8 40", stroke="#e8692a", width=12), 38, 68, 1, 10)
     spots = "".join(circle(x, y, r, "#ffd23d", width=2.5) for x, y, r in ((48, 68, 5), (64, 76, 6), (74, 62, 4)))
     return (
-        shadow(64, 108, 48, 7) + path(legs, width=12) + path(legs, stroke="#c4501c", width=5) + tail + ellipse(62, 70, 34, 19, "#e8692a")
+        shadow(64, 108, 48, 7) + legs + tail + ellipse(62, 70, 34, 19, "#e8692a")
         + spots + circle(96, 62, 22, "#e8692a") + eyes(90, 107, 56, r=7.5, look=2.5) + path("M94 74 Q104 80 114 71", width=4)
     )
 
@@ -1411,13 +1671,13 @@ def volcano_fast():
 def volcano_armored():
     """A golem of obsidian, veined with lava."""
     rock, lit = "#3d3548", "#6a5f7a"
-    fists = path("M4 66 L26 58 L36 76 L28 96 L8 90 Z", rock) + path("M124 66 L102 58 L92 76 L100 96 L120 90 Z", rock)
-    legs = path("M34 90 h24 l2 20 h-28 Z", rock) + path("M70 90 h24 l4 20 h-28 Z", rock)
+    fists = limb(path("M4 66 L26 58 L36 76 L28 96 L8 90 Z", rock), -1) + limb(path("M124 66 L102 58 L92 76 L100 96 L120 90 Z", rock), 1)
+    legs = limb(path("M34 90 h24 l2 20 h-28 Z", rock), 1, reach=6) + limb(path("M70 90 h24 l4 20 h-28 Z", rock), -1, reach=6)
     torso = path("M24 46 L46 28 L86 30 L106 52 L98 94 L66 104 L32 94 Z", rock)
-    face = path("M42 22 L64 10 L86 20 L90 46 L66 58 L40 46 Z", lit)
+    head = path("M42 22 L64 10 L86 20 L90 46 L66 58 L40 46 Z", lit)
     veins = path("M38 62 L52 72 L46 90 M92 58 L78 74 L86 92 M62 62 L68 80 L60 98", stroke="#ff7a1f", width=5)
     glow = "".join(dot(x, 34, 10, "#ffb02e", 0.45) + circle(x, 34, 6, "#ffd23d", width=3) for x in (55, 77))
-    return shadow(64, 111, 50, 10) + legs + fists + torso + veins + face + glow + path("M52 46 h26", stroke="#ff7a1f", width=4.5)
+    return shadow(64, 111, 50, 10) + legs + fists + torso + veins + head + face(glow + path("M52 46 h26", stroke="#ff7a1f", width=4.5))
 
 
 def volcano_swarm():
@@ -1425,35 +1685,41 @@ def volcano_swarm():
     flame_ = "M64 6 C72 28 100 36 100 68 C100 92 84 106 64 106 C44 106 28 92 28 68 C28 52 40 46 44 34 C50 44 52 48 56 46 C50 30 58 18 64 6 Z"
     core = "M64 46 C70 58 84 64 84 78 C84 90 75 98 64 98 C53 98 44 90 44 78 C44 66 58 60 64 46 Z"
     sparks = dot(20, 40, 5, "#ffb02e") + dot(108, 30, 4, "#ffd23d") + dot(112, 82, 5, "#ffb02e")
-    return shadow(64, 116, 28, 6) + sparks + path(flame_, "#ff6a1f") + flat(core, "#ffc23d") + eyes(52, 76, 72, r=8.5) + path("M56 88 Q64 94 72 88", width=4)
+    return (
+        shadow(64, 116, 28, 6) + swing(sparks, 64, 64, 1, 14)
+        + swing(path(flame_, "#ff6a1f") + flat(core, "#ffc23d") + face(eyes(52, 76, 72, r=8.5) + path("M56 88 Q64 94 72 88", width=4)), 64, 106, 1, 9)
+    )
 
 
 def volcano_split():
     """A blob of magma, about to become two."""
     body = "M14 100 C10 74 28 42 64 42 C100 42 118 74 114 100 Q104 110 94 104 Q84 114 72 106 Q60 116 48 106 Q36 114 28 106 Q18 110 14 100 Z"
     crust = "".join(path(d, "#5a2a22", width=3.5) for d in ("M30 66 l14 -10 l8 12 l-12 8 Z", "M82 54 l14 8 l-6 12 l-12 -6 Z", "M92 86 l12 2 l-4 12 l-10 -4 Z"))
-    return (
-        shadow(64, 112, 54, 8) + path(body, "#f2601c") + flat("M86 48 C108 58 118 80 114 100 Q104 110 94 104 Q88 108 82 106 C100 88 100 66 86 48 Z", "#c43e10")
-        + crust + ellipse(46, 60, 11, 6, "#ffc23d", stroke="none") + eyes(50, 78, 74, r=10) + path("M50 94 Q64 100 78 94", width=4.5)
+    blob = (
+        path(body, "#f2601c") + flat("M86 48 C108 58 118 80 114 100 Q104 110 94 104 Q88 108 82 106 C100 88 100 66 86 48 Z", "#c43e10")
+        + crust + ellipse(46, 60, 11, 6, "#ffc23d", stroke="none") + face(eyes(50, 78, 74, r=10) + path("M50 94 Q64 100 78 94", width=4.5))
         + path("M64 42 v12", width=4, extra='opacity="0.5"')
     )
+    return shadow(64, 112, 54, 8) + squash(blob, 110, 0.1)
 
 
 def volcano_splitlet():
     body = "M30 100 C26 80 40 58 64 58 C88 58 102 80 98 100 Q88 110 76 104 Q64 114 52 104 Q40 110 30 100 Z"
-    return shadow(64, 110, 36, 6) + path(body, "#ff7a2e") + ellipse(52, 70, 9, 5, "#ffd23d", stroke="none") + eyes(53, 75, 82, r=8) + path("M56 96 Q64 101 72 96", width=4)
+    blob = path(body, "#ff7a2e") + ellipse(52, 70, 9, 5, "#ffd23d", stroke="none") + face(eyes(53, 75, 82, r=8) + path("M56 96 Q64 101 72 96", width=4))
+    return shadow(64, 110, 36, 6) + squash(blob, 108, 0.12)
 
 
 def volcano_boss():
     """A lava ogre."""
     horns = path("M32 42 C12 38 8 20 14 6 C20 22 32 24 46 28 Z", "#3d3548", width=4.5) + path("M96 42 C116 38 120 20 114 6 C108 22 96 24 82 28 Z", "#3d3548", width=4.5)
-    arms = ellipse(16, 82, 14, 19, "#9c3420") + ellipse(112, 82, 14, 19, "#9c3420")
+    arms = limb(ellipse(16, 82, 14, 19, "#9c3420"), -1, lift=10) + limb(ellipse(112, 82, 14, 19, "#9c3420"), 1, lift=10)
     shape = "M16 80 C12 46 36 24 64 24 C92 24 116 46 112 80 C110 104 90 110 64 110 C38 110 18 104 16 80 Z"
     cracks = path("M30 60 L44 68 L38 84 M98 54 L84 66 L94 80 M56 30 L64 40 L74 32", stroke="#ffc23d", width=5)
     mouth = path("M40 82 Q64 74 88 82 Q84 104 64 104 Q44 104 40 82 Z", "#ffb02e", width=4) + path("M46 83 l6 9 l6 -10 l6 10 l6 -10 l6 10 l6 -9", width=3.5)
     return (
         shadow(64, 114, 52, 10) + feet(42, 86, 108, "#7a2416") + horns + arms + flat(shape, "#c4452a")
-        + flat("M90 32 C110 50 114 70 110 84 C106 102 90 108 72 109 C98 92 106 66 90 32 Z", "#9c3420") + path(shape) + cracks + eyes(48, 80, 56, r=10) + mouth
+        + flat("M90 32 C110 50 114 70 110 84 C106 102 90 108 72 109 C98 92 106 66 90 32 Z", "#9c3420") + path(shape) + cracks
+        + face(eyes(48, 80, 56, r=10) + mouth)
     )
 
 
@@ -1462,13 +1728,14 @@ def volcano_final():
     wing = "M40 64 L2 20 L16 48 L2 52 L18 68 L6 80 L44 86 Z"
     right = "M88 64 L126 20 L112 48 L126 52 L110 68 L122 80 L84 86 Z"
     tail = path("M82 104 Q116 118 120 92", width=19) + path("M82 104 Q116 118 120 92", stroke="#a82a1c", width=9) + path("M120 96 l-10 -4 l12 -18 l8 20 Z", "#ffb02e", width=4)
-    body = ellipse(64, 90, 34, 27, "#c43224") + ellipse(64, 96, 20, 17, "#ffc23d", stroke="none") + path("M48 90 h32 M50 100 h28", stroke="#d98a1f", width=3)
+    body = ellipse(64, 90, 34, 27, "#c43224") + face(ellipse(64, 96, 20, 17, "#ffc23d", stroke="none") + path("M48 90 h32 M50 100 h28", stroke="#d98a1f", width=3))
     head = "M36 38 C38 18 52 12 64 12 C76 12 90 18 92 38 C94 56 82 68 64 68 C46 68 34 56 36 38 Z"
     horns = path("M46 22 L32 2 L56 14 Z", "#f1e3c2", width=4) + path("M82 22 L96 2 L72 14 Z", "#f1e3c2", width=4)
     snout = ellipse(64, 54, 20, 13, "#e0503a") + dot(57, 52, 3.5, INK) + dot(71, 52, 3.5, INK) + path("M50 62 l4 8 l5 -6 l5 8 l5 -8 l5 6 l4 -8", "#ffffff", width=2.5)
+    spine = "".join(path(f"M56 {y} L64 {y - 12} L72 {y} Z", "#ffb02e", width=3.5) for y in (46, 76, 92, 108)) if VIEW == "back" else ""
     return (
-        shadow(64, 118, 56, 9) + path(wing, "#8a1f16") + path(right, "#8a1f16") + tail + body + feet(44, 84, 116, "#8a1f16")
-        + horns + path(head, "#c43224") + eyes(51, 77, 34, r=8.5, look=0) + snout
+        shadow(64, 118, 56, 9) + swing(path(wing, "#8a1f16"), 42, 76, 1, 16) + swing(path(right, "#8a1f16"), 86, 76, -1, 16)
+        + tail + body + feet(44, 84, 116, "#8a1f16") + horns + path(head, "#c43224") + face(eyes(51, 77, 34, r=8.5, look=0) + snout) + spine
     )
 
 
@@ -1562,6 +1829,27 @@ def write(folder, name, size, build):
         (folder / f"{name}{suffix}.svg").write_text(document(size, body))
 
 
+def walk_sheet(build, size):
+    """Every heading and pose of a creature, `size` pixels per cell."""
+    global VIEW, STEP
+    cells = []
+    for row, view in enumerate(VIEWS):
+        for column, step in enumerate(STEPS):
+            VIEW, STEP = view, step
+            lean = 0 if getattr(build, "profile", False) else {"frontside": 4, "side": 8, "backside": 4}.get(view, 0)
+            turn = f"translate(0 {BOB[step]}) rotate({lean} 64 100)"
+            cells.append(
+                f'<svg x="{column * 128}" y="{row * 128}" width="128" height="128" viewBox="0 0 128 128">'
+                f'<g transform="{turn}">{build()}</g></svg>'
+            )
+    VIEW, STEP = "still", 0
+    width, height = 128 * len(STEPS), 128 * len(VIEWS)
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{size * len(STEPS)}" height="{size * len(VIEWS)}" '
+        f'viewBox="0 0 {width} {height}">{"".join(cells)}</svg>\n'
+    )
+
+
 def write_map(folder, name, landscape):
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{name}.svg").write_text(document(1280, landscape, 720))
@@ -1582,12 +1870,17 @@ def main():
         for build in SPRITES["towers"][1] + [tower_sniper, tower_bomb, tower_teleport, tower_magic]:
             write(folder / "towers", build.__name__, 128, build)
         for build in enemies:
-            write(folder / "enemies", "enemy_" + build.__name__.split("_", 1)[1], 128, build)
+            name = "enemy_" + build.__name__.split("_", 1)[1]
+            write(folder / "enemies", name, 128, build)
+            # A heap of earth does not walk.
+            if name != "enemy_mound":
+                (folder / "walk").mkdir(exist_ok=True)
+                (folder / "walk" / f"{name}.svg").write_text(walk_sheet(build, 224 if name == "enemy_final" else 160))
         for build in decor:
             write(folder / "decor", build.__name__, 160, build)
         write_map(folder / "maps", f"map_{world}", landscape())
         print(f"{world}: {len(enemies)} enemies, {len(decor)} pieces of scenery")
-    for build in SPRITES["shots"][1] + [shot_sniper, shot_bomb, shot_teleport, shot_magic]:
+    for build in SPRITES["shots"][1] + [shot_sniper, shot_bomb, shot_teleport, shot_magic, puff]:
         write(OUT / "shots", build.__name__, 128, build)
 
 
