@@ -41,6 +41,7 @@ npm install
 npm run dev               # serveur de développement
 npm run dev -- --host     # pour tester depuis un téléphone sur le même réseau
 npm run check             # lint, format, tests, build (dans dist/web)
+npm run test:fast         # tests unitaires seuls, quelques secondes
 npm run balance           # difficulté de chaque niveau, mesurée par des joueurs automatiques
 npm run world -- plains   # reconstruit et équilibre un monde depuis tools/worlds/plains.json
 ```
@@ -73,6 +74,6 @@ serrés) et boss. Chaque niveau finit par un boss.
 
 ## Équilibrage
 
-Les tests `tests/scenarios/balance-*.test.js` vérifient que la difficulté monte régulièrement d'un niveau à
-l'autre et qu'un joueur lent, qui place ses tours sans réfléchir, gagne chaque niveau en Moyen mais y perd
+Les tests de `tests/scenarios/` vérifient que la difficulté monte régulièrement d'un niveau à l'autre
+(`progression-*`) et, niveau par niveau (`balance-*`), qu'un joueur lent, qui place ses tours sans réfléchir, gagne chaque niveau en Moyen mais y perd
 des vies.

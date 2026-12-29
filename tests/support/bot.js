@@ -215,11 +215,19 @@ export function playLevel(level, difficulty, player, options = {}) {
   const order = spots(level);
   const period = Math.max(1, delay * 60);
   let bossEscaped = false;
+  // Everything a player can do depends on the gold: with the same amount as last time, after doing
+  // nothing, there is still nothing to do.
+  let idleGold = null;
   for (let frame = 0; !world.ended && frame < MAX_FRAMES; frame++) {
-    if (!options.idle && frame % period === 0)
+    if (!options.idle && frame % period === 0 && world.gold !== idleGold) {
+      const before = world.gold;
       act(world, order, elements, towersBeforeUpgrading, options.maxElements);
+      idleGold = world.gold === before ? before : null;
+    }
     world.step();
-    bossEscaped ||= world.takeEvents().some((e) => e.type === 'leak' && e.enemy.final);
+    if (world.events.length) {
+      bossEscaped ||= world.takeEvents().some((e) => e.type === 'leak' && e.enemy.final);
+    }
   }
   return {
     win: world.victory,
@@ -232,8 +240,15 @@ export function playLevel(level, difficulty, player, options = {}) {
 
 /** The largest enemy health multiplier every one of `players` still beats. */
 export function margin(level, players, options = {}, difficulty = 'medium') {
-  const beats = (hpScale) =>
-    players.every((p) => playLevel(level, difficulty, p, { ...options, hpScale }).win);
+  // One loss settles it: whoever lost last plays first.
+  const order = [...players];
+  const beats = (hpScale) => {
+    const loser = order.findIndex(
+      (p) => !playLevel(level, difficulty, p, { ...options, hpScale }).win,
+    );
+    if (loser > 0) order.unshift(...order.splice(loser, 1));
+    return loser < 0;
+  };
   let low = 0.1;
   let high = 6;
   for (let i = 0; i < 9; i++) {

@@ -33,59 +33,75 @@ const campaignOf = childUpgrades;
 
 const PLAYERS_ALL = [...EXPERTS, ...CHILDREN];
 
-/** The balance requirements of one world; each world has its own test file, run in parallel. */
-export function balanceSuite(worldId) {
-  const own = levels.levels.filter((level) => level.world === worldId);
+const levelsOf = (worldId) => levels.levels.filter((level) => level.world === worldId);
 
-  describe.each(own)('level $id', (level) => {
+/**
+ * What every level of a world must offer. Plays stop at the first player who meets a requirement,
+ * and a play needed by two tests is run once.
+ */
+export function levelSuite(worldId) {
+  const played = new Map();
+  const play = (level, difficulty, player, options) => {
+    const key = JSON.stringify([level.id, difficulty, player, options]);
+    if (!played.has(key)) played.set(key, playLevel(level, difficulty, player, options));
+    return played.get(key);
+  };
+
+  describe.each(levelsOf(worldId))('level $id', (level) => {
     it('is won on easy however towers are placed', () => {
       // Nothing needs buying in the forest; one reaches the mountain with diamonds to spend.
       const options = level.world === 'forest' ? {} : campaignOf(level);
       for (const child of CHILDREN) {
-        expect(playLevel(level, 'simple', child, options).win).toBe(true);
+        expect(play(level, 'simple', child, options).win).toBe(true);
       }
     });
 
     it('is won on medium by a child who spends diamonds on tower upgrades only', () => {
       for (const child of CHILDREN) {
-        expect(playLevel(level, 'medium', child, campaignOf(level)).win).toBe(true);
+        expect(play(level, 'medium', child, campaignOf(level)).win).toBe(true);
       }
     });
 
     // A real child finished medium without losing a life when it was easier.
     it('costs lives on medium when towers are placed without thinking', () => {
-      const lost = CHILDREN.map((child) => {
-        const result = playLevel(level, 'medium', child, campaignOf(level));
-        return result.maxLives - result.lives;
-      });
-      expect(Math.max(...lost)).toBeGreaterThan(0);
+      const loses = (child) => {
+        const result = play(level, 'medium', child, campaignOf(level));
+        return result.lives < result.maxLives;
+      };
+      expect(CHILDREN.some(loses)).toBe(true);
     });
 
     it('can earn three stars on medium once upgraded', () => {
-      const shares = PLAYERS_ALL.map((player) => {
-        const result = playLevel(level, 'medium', player, UPGRADED[level.world]);
-        return result.lives / result.maxLives;
-      });
-      expect(Math.max(...shares)).toBeGreaterThanOrEqual(0.9);
+      const threeStars = (player) => {
+        const result = play(level, 'medium', player, UPGRADED[level.world]);
+        return result.lives >= 0.9 * result.maxLives;
+      };
+      expect(PLAYERS_ALL.some(threeStars)).toBe(true);
     });
 
     it('lets well placed towers bring the final boss down on medium', () => {
-      const results = PLAYERS_ALL.map((player) =>
-        playLevel(level, 'medium', player, FIRST_CAMPAIGN[level.id]),
-      );
-      expect(results.some((r) => r.win && !r.bossEscaped)).toBe(true);
+      const stopsBoss = (player) => {
+        const result = play(level, 'medium', player, FIRST_CAMPAIGN[level.id]);
+        return result.win && !result.bossEscaped;
+      };
+      expect(PLAYERS_ALL.some(stopsBoss)).toBe(true);
     });
 
     it('can be won on hard with the upgrades easier stars pay for', () => {
       expect(
-        PLAYERS_ALL.some((player) => playLevel(level, 'hard', player, UPGRADED[level.world]).win),
+        PLAYERS_ALL.some((player) => play(level, 'hard', player, UPGRADED[level.world]).win),
       ).toBe(true);
     });
 
     it('is lost without towers', () => {
-      expect(playLevel(level, 'simple', 'expert', { idle: true }).win).toBe(false);
+      expect(play(level, 'simple', 'expert', { idle: true }).win).toBe(false);
     });
   });
+}
+
+/** How the levels of a world follow each other. */
+export function progressionSuite(worldId) {
+  const own = levelsOf(worldId);
 
   describe(`world ${worldId}`, () => {
     it('gets harder from each level to the next, without any wall', () => {
