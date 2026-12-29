@@ -106,7 +106,7 @@ ENEMIES = [
     ("enemy_swarm", "enemy_swarm.svg", 530, 0.27, 0.34), ("enemy_swarm", "enemy_swarm.svg", 560, 0.27, 0.34),
     ("enemy_boss", "enemy_e.png", 750, 0.56, 0.76), ("enemy_final", "enemy_f.png", 1000, 0.8, 1.03),
 ]
-SHOTS = [("shot_stone", 0, 0), ("shot_ice", 3, 120), ("shot_fire", 4, 200), ("shot_electric", 5, 160)]
+SHOTS = [("shot_bolt", 0, 0), ("shot_ball", 1, 100), ("shot_ice", 3, 120), ("shot_fire", 4, 200), ("shot_electric", 5, 160)]
 
 
 # The game currently recolours these by multiplying, so "before" must too.
@@ -147,7 +147,7 @@ def scene(new):
         x, y = sx + (tx - sx) * 0.55, sy - 20 + (ty - sy + 20) * 0.55
         angle = round(__import__("math").degrees(__import__("math").atan2(ty - sy, tx - sx)))
         if new:
-            body.append(place(NEW / "shots" / f"{name}.svg", x, y, 26, angle))
+            body.append(place(NEW / "shots" / f"{name}.svg", x, y, 34, angle))
         else:
             body.append(f'<circle cx="{x}" cy="{y}" r="6" fill="#fff1a8" stroke="#1a1f2e" stroke-width="2"/>')
     ground = data_uri(OLD / "backgrounds/ground_tile_forest.png")
@@ -167,6 +167,22 @@ def gallery():
     return "".join(parts)
 
 
+# Which shot each tower fires.
+FIRES = [
+    ("tower_lvl0", "shot_bolt", "Arbalète"), ("tower_lvl1", "shot_ball", "Canon"), ("tower_lvl2", "shot_ball", "Double canon"),
+    ("tower_ice", "shot_ice", "Glace"), ("tower_fire", "shot_fire", "Feu"), ("tower_electric", "shot_electric", "Éclair"),
+]
+
+
+def firing_range():
+    lanes = "".join(
+        f'<figure><img class="shot" src="{data_uri(NEW / "shots" / f"{shot}.svg")}" alt="">'
+        f'<img src="{data_uri(NEW / "towers" / f"{tower}.svg")}" alt=""><figcaption>{label}</figcaption></figure>'
+        for tower, shot, label in FIRES
+    )
+    return f"<h2>Tirs</h2><div class='range'>{lanes}</div>"
+
+
 PAGE = f"""<!doctype html>
 <html lang="fr">
 <meta charset="utf-8">
@@ -182,12 +198,17 @@ PAGE = f"""<!doctype html>
   #before {{ position: absolute; opacity: 0; }}
   .grid {{ display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 8px; padding: 8px; background: #8fa45c; border-radius: 12px; }}
   img {{ width: 104px; height: 104px; }}
+  .range {{ display: flex; flex-wrap: wrap; justify-content: center; margin: 0 8px; background: #8fa45c; border-radius: 12px; }}
+  figure {{ position: relative; width: 104px; margin: 4px; padding-top: 120px; color: #1d1b26; font-weight: 700; }}
+  .shot {{ position: absolute; left: 28px; top: 120px; width: 48px; height: 48px; animation: fly 1.1s linear infinite; }}
+  @keyframes fly {{ from {{ transform: translateY(10px) rotate(-90deg); }} to {{ transform: translateY(-120px) rotate(-90deg); }} }}
 </style>
 <input type="checkbox" id="before">
 <label for="before">Voir avant / après</label>
 {sprite_library()}
 {scene(True)}
 {scene(False)}
+{firing_range()}
 {gallery()}
 </html>
 """
