@@ -1,7 +1,7 @@
 import { canEvolve } from '../core/tower.js';
 import { TOWER } from '../data/rules.js';
 import { frameLevel } from '../view/layout.js';
-import { button, diamondIcon, ELEMENT_LABELS, gold, goldIcon, lifeIcon } from './dom.js';
+import { button, diamonds, ELEMENT_LABELS, gold, goldIcon, lifeIcon, stars } from './dom.js';
 
 const TEMPLATE = `
   <div class="hurt"></div>
@@ -25,6 +25,7 @@ const TEMPLATE = `
   </section>
   <section class="screen" data-screen="end" hidden>
     <h1 data-field="result"></h1>
+    <div data-field="reward"></div>
     <p data-field="summary"></p>
     ${button('restart', 'Rejouer')}
     ${button('map', 'Carte')}
@@ -129,10 +130,14 @@ export function createHud(root) {
         const news = session.newElements
           .map((id) => ` Nouveau pouvoir : ${ELEMENT_LABELS[id].name} !`)
           .join('');
+        const { reward } = session;
+        field('reward').innerHTML = reward
+          ? `${stars(reward.stars)}${reward.diamonds ? `<span class="stat">+${diamonds(reward.diamonds)}</span>` : ''}`
+          : '';
         write(
           field('summary'),
           world.victory
-            ? `Vies restantes : ${world.lives}/${world.level.initialLives}. Diamants gagnés : ${session.diamonds}.${news}`
+            ? `Vies restantes : ${world.lives}/${world.level.initialLives}.${news}`
             : 'Essaie une autre place pour tes tours !',
         );
         screen('end').hidden = false;
@@ -164,7 +169,7 @@ export function createHud(root) {
     },
 
     toast(text) {
-      toast.innerHTML = `<img src="${diamondIcon}" alt="" />${text}`;
+      toast.textContent = text;
       toast.hidden = false;
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => (toast.hidden = true), 2000);

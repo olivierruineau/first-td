@@ -13,5 +13,7 @@ export const ELEMENT_LABELS = {
 
 export const button = (action, label, { value = '', extra = '' } = {}) =>
   `<button type="button" data-action="${action}" data-value="${value}" ${extra}>${label}</button>`;
+export const stars = (count) =>
+  `<span class="stars" role="img" aria-label="${count} étoiles sur 3">${'★'.repeat(count)}<i>${'★'.repeat(3 - count)}</i></span>`;
 export const gold = (amount) => `<img src="${goldIcon}" alt="or" />${amount}`;
 export const diamonds = (amount) => `<img src="${diamondIcon}" alt="diamants" />${amount}`;

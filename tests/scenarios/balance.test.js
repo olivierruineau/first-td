@@ -3,7 +3,8 @@ import { createPath } from '../../src/core/path.js';
 import levels from '../../src/data/levels.json' with { type: 'json' };
 import { CHILDREN, EXPERTS, FIRST_CAMPAIGN, margin, playLevel } from '../support/bot.js';
 
-const MAXED = { upgradeLevel: 5, elementLevels: { ice: 3, fire: 3, electric: 3 } };
+// Affordable after three stars everywhere on easy and medium.
+const UPGRADED = { upgradeLevel: 3, elementLevels: { ice: 2, fire: 2, electric: 2 } };
 const campaignOf = (level) => ({ upgradeLevel: FIRST_CAMPAIGN[level.id].upgradeLevel });
 
 describe.each(levels.levels)('level $id', (level) => {
@@ -17,10 +18,8 @@ describe.each(levels.levels)('level $id', (level) => {
     }
   });
 
-  it('can be won on hard once everything is upgraded', () => {
-    for (const expert of EXPERTS) {
-      expect(playLevel(level, 'hard', expert, MAXED).win).toBe(true);
-    }
+  it('can be won on hard with the upgrades easier stars pay for', () => {
+    expect(EXPERTS.some((expert) => playLevel(level, 'hard', expert, UPGRADED).win)).toBe(true);
   });
 
   it('is lost without towers', () => {

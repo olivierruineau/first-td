@@ -335,3 +335,30 @@ button.node span {
   right: 1.5cqw;
   bottom: 1.5cqw;
 }
+
+.stars {
+  color: #ffd84a;
+  letter-spacing: 0.05em;
+  text-shadow: 0 0.08em 0 #14192a;
+}
+
+.stars i {
+  color: #6b7285;
+  font-style: normal;
+}
+
+[data-field='reward'] {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  font-size: 2em;
+}
+
+[data-field='reward']:empty {
+  display: none;
+}
+
+.node .stars {
+  padding: 0 0.3em;
+  font-size: 1.1em;
+}

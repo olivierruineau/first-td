@@ -25,6 +25,10 @@ export const ELEMENTS = {
   electric: { introLevel: 5, jumps: 2, range: 130, damageRatio: 0.55 },
 };
 
+// A victory is rated by the share of lives left. Stars are kept per level and difficulty.
+export const STAR_THRESHOLDS = [0.9, 0.5];
+export const STAR_DIAMONDS = 5;
+
 // Diamonds: each element upgrade makes its effect this much stronger.
 export const ELEMENT_UPGRADE = { bonus: 0.25, maxLevel: 3, baseCost: 20 };
 export const PERMANENT_UPGRADE = { damageBonus: 0.15, maxLevel: 5, baseCost: 15 };

@@ -1,4 +1,11 @@
-import { ELEMENT_UPGRADE, ELEMENTS, PERMANENT_UPGRADE } from '../data/rules.js';
+import {
+  ELEMENT_UPGRADE,
+  ELEMENTS,
+  PERMANENT_UPGRADE,
+  STAR_DIAMONDS,
+  STAR_THRESHOLDS,
+} from '../data/rules.js';
+import { levelReward } from './waves.js';
 
 /** Progression of one save slot. Functions mutate the profile and return false when refused. */
 export function createProfile(difficulty = 'medium') {
@@ -6,6 +13,7 @@ export function createProfile(difficulty = 'medium') {
     difficulty,
     diamonds: 0,
     completedLevels: [],
+    stars: {},
     upgradeLevel: 0,
     elementLevels: {},
   };
@@ -15,6 +23,36 @@ export const isLevelUnlocked = (profile, id) => id <= 1 || profile.completedLeve
 
 export function completeLevel(profile, id) {
   if (!profile.completedLevels.includes(id)) profile.completedLevels.push(id);
+}
+
+export const rating = (lives, initialLives) =>
+  1 + STAR_THRESHOLDS.filter((share) => lives >= share * initialLives).length;
+
+export const starsOf = (profile, id, difficulty = profile.difficulty) =>
+  profile.stars[id]?.[difficulty] ?? 0;
+
+export const totalStars = (profile) =>
+  Object.values(profile.stars)
+    .flatMap((byDifficulty) => Object.values(byDifficulty))
+    .reduce((sum, stars) => sum + stars, 0);
+
+/**
+ * Records a victory and pays for it: the level's reward the first time, then only for stars not
+ * yet earned at this difficulty. Replaying for the same result gives nothing.
+ */
+export function recordVictory(profile, level, difficulty, lives) {
+  const stars = rating(lives, level.initialLives);
+  const before = starsOf(profile, level.id, difficulty);
+  const firstWin = !profile.completedLevels.includes(level.id);
+  const diamonds =
+    (firstWin ? levelReward(level) : 0) + Math.max(stars - before, 0) * STAR_DIAMONDS;
+  completeLevel(profile, level.id);
+  profile.stars = {
+    ...profile.stars,
+    [level.id]: { ...profile.stars[level.id], [difficulty]: Math.max(stars, before) },
+  };
+  profile.diamonds += diamonds;
+  return { stars, diamonds };
 }
 
 export const upgradeCost = (profile) => PERMANENT_UPGRADE.baseCost * (profile.upgradeLevel + 1);

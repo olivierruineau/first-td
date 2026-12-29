@@ -11,7 +11,7 @@ import {
   specializeTower,
   updateInRange,
 } from './tower.js';
-import { generateWaves } from './waves.js';
+import { levelWaves } from './waves.js';
 
 /**
  * State and rules of one level attempt. Call step() once per FIXED_DT; read `events` to react
@@ -27,7 +27,7 @@ export function createWorld(level, options = {}) {
     hpScale = 1,
   } = options;
   const path = createPath(level.path);
-  const waves = level.waves ?? generateWaves(level.waveGenerator, level.id);
+  const waves = levelWaves(level);
   const world = {
     level,
     path,
@@ -64,7 +64,6 @@ export function createWorld(level, options = {}) {
     world.enemiesAlive -= 1;
     world.gold += enemy.gold;
     emit('kill', { enemy });
-    if (enemy.diamonds > 0) emit('diamonds', { amount: enemy.diamonds });
     checkVictory();
   }
 

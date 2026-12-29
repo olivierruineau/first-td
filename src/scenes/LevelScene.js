@@ -154,14 +154,14 @@ export class LevelScene extends Phaser.Scene {
     this.app.ui.hud.update(session);
   }
 
-  react({ type, enemy, amount, x, y, radius, points }) {
+  react({ type, enemy, x, y, radius, points }) {
     if (type === 'frost') this.frost(x, y, radius);
     if (type === 'chain') this.lightning(points);
     if (type === 'shot') this.play('shoot', 0.25);
     if (type === 'hit') this.play('impact', 0.3);
     if (type === 'victory' || type === 'defeat') this.play(type, 0.8);
     if (type === 'kill') this.float(enemy.x, enemy.y, `+${enemy.gold}`, '#ffd84a', 17);
-    if (type === 'diamonds') this.app.ui.hud.toast(`+${amount} diamants`);
+    if (type === 'kill' && enemy.type === 'boss') this.app.ui.hud.toast('Boss vaincu !');
     if (type === 'leak') {
       this.cameras.main.shake(220, 0.006);
       this.app.ui.hud.hurt();

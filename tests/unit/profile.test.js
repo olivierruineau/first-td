@@ -5,6 +5,9 @@ import {
   completeLevel,
   createProfile,
   isLevelUnlocked,
+  rating,
+  recordVictory,
+  totalStars,
   unlockedElements,
 } from '../../src/core/profile.js';
 
@@ -47,5 +50,20 @@ describe('profile', () => {
       false,
     ]);
     expect(profile).toMatchObject({ diamonds: 380, elementLevels: { ice: 3 } });
+  });
+
+  it('rates a victory by the lives left', () => {
+    expect([20, 18, 17, 10, 9, 1].map((lives) => rating(lives, 20))).toEqual([3, 3, 2, 2, 1, 1]);
+  });
+
+  it('pays the first win, then only new stars at each difficulty', () => {
+    const level = { id: 1, initialLives: 20, waves: [{ boss: { diamonds: 10 } }] };
+    const profile = createProfile();
+    expect(recordVictory(profile, level, 'medium', 12)).toEqual({ stars: 2, diamonds: 20 });
+    expect(recordVictory(profile, level, 'medium', 5)).toEqual({ stars: 1, diamonds: 0 });
+    expect(recordVictory(profile, level, 'medium', 20)).toEqual({ stars: 3, diamonds: 5 });
+    expect(recordVictory(profile, level, 'hard', 20)).toEqual({ stars: 3, diamonds: 15 });
+    expect(profile.diamonds).toBe(40);
+    expect(totalStars(profile)).toBe(6);
   });
 });

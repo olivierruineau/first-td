@@ -1,3 +1,9 @@
+export const levelWaves = (level) => level.waves ?? generateWaves(level.waveGenerator, level.id);
+
+/** Diamonds granted by the first victory of a level: what its bosses are worth. */
+export const levelReward = (level) =>
+  levelWaves(level).reduce((sum, wave) => sum + (wave.boss?.diamonds ?? 0), 0);
+
 /**
  * Builds a wave table from a few parameters, for levels without hand-written waves.
  * Every parameter is optional.
