@@ -291,28 +291,33 @@ button.active {
   background: var(--element);
 }
 
-.map {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  height: 100%;
-  aspect-ratio: 12 / 7;
-  translate: -50% 0;
-}
-
-.map > img,
-.map svg {
+.land,
+.trail {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.map polyline {
+.trail path {
   fill: none;
-  stroke: #e9dfc4;
-  stroke-width: 9;
-  stroke-dasharray: 18 12;
+  stroke-linecap: round;
+}
+
+.trail .edge {
+  stroke: #5d432f;
+  stroke-width: 34;
+}
+
+.trail .dirt {
+  stroke: #c9a26b;
+  stroke-width: 24;
+}
+
+.trail .steps {
+  stroke: #fff4c2;
+  stroke-width: 8;
+  stroke-dasharray: 4 22;
 }
 
 button.node,
@@ -327,19 +332,94 @@ button.node:disabled {
   background: none;
   box-shadow: none;
   color: #fff;
-  translate: -50% -40%;
+  /* The disc, not the stars under it, sits on the trail. */
+  translate: -50% calc(max(48px, 8cqw) / -2);
 }
 
-button.node img {
+.disc {
+  display: grid;
+  place-items: center;
   width: max(48px, 8cqw);
   height: max(48px, 8cqw);
-  margin: 0;
+  border: 3px solid #1d1b26;
+  border-radius: 50%;
+  box-shadow:
+    0 0.25em 0 rgb(29 27 38 / 70%),
+    inset 0 0 0 0.25em rgb(255 255 255 / 55%);
+  font-size: 1.5em;
+  text-shadow: 0 0.08em 0 #1d1b26;
 }
 
-button.node span {
-  padding: 0 0.6em;
+.disc svg {
+  width: 45%;
+  height: 45%;
+}
+
+.node.open .disc {
+  background: #2f9e4f;
+  animation: beckon 1.2s ease-in-out infinite alternate;
+}
+
+.node.done .disc {
+  background: #e0a512;
+}
+
+.node.locked .disc {
+  background: #7b8191;
+  color: #e6e8ee;
+}
+
+@keyframes beckon {
+  to {
+    scale: 1.14;
+  }
+}
+
+.node .stars {
+  padding: 0 0.3em;
   border-radius: 1em;
   background: rgb(20 25 42 / 85%);
+}
+
+.boss {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 17cqw;
+  translate: -50% -50%;
+}
+
+.boss img {
+  width: 100%;
+  height: auto;
+  margin: 0;
+  animation: breathe 1.8s ease-in-out infinite alternate;
+  transform-origin: 50% 90%;
+}
+
+.boss span {
+  padding: 0.1em 0.8em;
+  border: 0.15em solid #1d1b26;
+  border-radius: 1em;
+  background: #7d2a86;
+  font-weight: 700;
+}
+
+.boss.beaten img {
+  animation: none;
+  rotate: -14deg;
+  filter: grayscale(1) brightness(0.8);
+}
+
+.boss.beaten span {
+  background: #2f8f4e;
+}
+
+@keyframes breathe {
+  to {
+    scale: 1.06 1.1;
+  }
 }
 
 .corner {
@@ -353,6 +433,12 @@ button.node span {
   top: 1.5cqw;
   left: 50%;
   translate: -50% 0;
+}
+
+.corner.title {
+  top: 1.5cqw;
+  left: 1.5cqw;
+  font-weight: 700;
 }
 
 .corner.left {
@@ -385,9 +471,4 @@ button.node span {
 
 [data-field='reward']:empty {
   display: none;
-}
-
-.node .stars {
-  padding: 0 0.3em;
-  font-size: 1.1em;
 }

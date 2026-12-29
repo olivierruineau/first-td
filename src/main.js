@@ -62,7 +62,8 @@ function showSlots() {
 
 function showMap() {
   leaveLevel();
-  app.ui.menus.map(app.profile, levels.mapNodes, musicLabel());
+  const layout = { nodes: levels.mapNodes, boss: levels.mapBoss };
+  app.ui.menus.map(app.profile, layout, musicLabel());
 }
 
 function openLevel(id) {

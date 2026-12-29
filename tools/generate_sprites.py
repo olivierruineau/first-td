@@ -8,7 +8,9 @@ their target.
 
 Usage: python3 tools/generate_sprites.py
 """
+import json
 import math
+import random
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -469,8 +471,100 @@ SPRITES = {
 }
 
 
-def document(size, body):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">{body}</svg>\n'
+# --- world maps (1280 x 720) -----------------------------------------------
+# The trail, the level markers and the boss are drawn by the game on top of this landscape.
+
+
+def distance_to_route(x, y, route):
+    best = math.inf
+    for (ax, ay), (bx, by) in zip(route, route[1:]):
+        dx, dy = bx - ax, by - ay
+        t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+        best = min(best, math.hypot(x - ax - dx * t, y - ay - dy * t))
+    return best
+
+
+def map_forest():
+    data = json.loads((ROOT / "src/data/levels.json").read_text())
+    boss = data["mapBoss"]
+    route = [(data["mapNodes"][0][0] - 120, data["mapNodes"][0][1] + 40), *data["mapNodes"], boss]
+    rng = random.Random(1)
+    pond = (690, 588, 105, 46)
+
+    def free(x, y, gap):
+        px, py, prx, pry = pond
+        return (
+            distance_to_route(x, y, route) >= gap
+            and math.hypot(x - boss[0], y - boss[1]) >= 135 + gap / 3
+            and ((x - px) / (prx + 40)) ** 2 + ((y - py) / (pry + 40)) ** 2 >= 1
+        )
+
+    pieces = []
+
+    def plant(build, x, y, scale, spacing, gap):
+        if not free(x, y, gap) or any(math.hypot(x - px, y - py) < spacing for px, py, _ in pieces):
+            return False
+        flip = -scale if rng.random() < 0.5 else scale
+        pieces.append((x, y, f'<g transform="translate({x:.0f} {y:.0f}) scale({flip:.2f} {scale:.2f}) translate(-80 -80)">{build()}</g>'))
+        return True
+
+    trees = [tree_pine, tree_pine_b, tree_oak, tree_oak_b]
+    groves = []
+    for _ in range(2000):
+        x, y = rng.uniform(0, 1280), rng.uniform(0, 720)
+        if len(groves) < 13 and free(x, y, 105) and all(math.hypot(x - gx, y - gy) > 185 for gx, gy, _ in groves):
+            groves.append((x, y, rng.uniform(70, 110)))
+    for gx, gy, radius in groves:
+        main_tree = rng.choice(trees)
+        planted = 0
+        for _ in range(120):
+            angle, reach = rng.uniform(0, 2 * math.pi), math.sqrt(rng.random()) * radius
+            build = main_tree if rng.random() < 0.7 else rng.choice(trees)
+            planted += plant(build, gx + math.cos(angle) * reach, gy + math.sin(angle) * reach * 0.7, rng.uniform(0.5, 0.72), 30, 78)
+            if planted == 14:
+                break
+    # A dense edge all around.
+    for x in range(0, 1281, 46):
+        for y in (14, 708):
+            plant(rng.choice(trees), x + rng.uniform(-12, 12), y + rng.uniform(-12, 12), rng.uniform(0.55, 0.75), 30, 78)
+    for y in range(60, 690, 46):
+        for x in (12, 1268):
+            plant(rng.choice(trees), x + rng.uniform(-10, 10), y + rng.uniform(-12, 12), rng.uniform(0.55, 0.75), 30, 78)
+    # The boss's lair is ringed with stumps and logs.
+    for angle in range(0, 360, 40):
+        a = math.radians(angle)
+        x, y = boss[0] + math.cos(a) * 140, boss[1] + math.sin(a) * 108
+        if distance_to_route(x, y, route) > 62:
+            pieces.append((x, y, f'<g transform="translate({x:.0f} {y:.0f}) scale(0.42) translate(-80 -80)">{(stump if angle % 80 else log_a)()}</g>'))
+    for build in (mushroom_a, rock_a, flowers, bush, rock_b, fern_a, flowers, mushroom_a):
+        for _ in range(6):
+            plant(build, rng.uniform(40, 1240), rng.uniform(60, 670), rng.uniform(0.28, 0.42), 62, 62)
+    pieces.sort(key=lambda piece: piece[1])
+
+    patches = "".join(
+        f'<ellipse cx="{rng.uniform(0, 1280):.0f}" cy="{rng.uniform(0, 720):.0f}" rx="{rng.uniform(30, 90):.0f}" ry="{rng.uniform(16, 40):.0f}" fill="{rng.choice(["#9db46a", "#83984f"])}" opacity="0.6"/>'
+        for _ in range(60)
+    )
+    floors = "".join(
+        f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{r + 34:.0f}" ry="{r * 0.7 + 30:.0f}" fill="#3f6b32" opacity="0.38"/>' for x, y, r in groves
+    )
+    px, py, prx, pry = pond
+    water = (
+        ellipse(px, py, prx + 9, pry + 9, "#c9b98a", stroke="none")
+        + ellipse(px, py, prx, pry, "#62b4d8")
+        + ellipse(px - 30, py - 12, 34, 9, "#a4dcf0", stroke="none")
+        + "".join(ellipse(px + dx, py + dy, 17, 9, "#4f9b47", width=3) for dx, dy in ((36, 12), (58, -8), (-8, 20)))
+        + circle(px + 40, py + 7, 6, "#f3a3d0", width=2.5)
+    )
+    lair = ellipse(boss[0], boss[1] + 18, 128, 100, "#6f5a3a", stroke="none", extra='opacity="0.75"') + ellipse(
+        boss[0], boss[1] + 26, 96, 72, "#4a3a26", stroke="none", extra='opacity="0.7"'
+    )
+    return f'<rect width="1280" height="720" fill="#8fa45c"/>{patches}{floors}{lair}{water}' + "".join(p[2] for p in pieces)
+
+
+def document(width, body, height=None):
+    height = height or width
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">{body}</svg>\n'
 
 
 def main():
@@ -483,6 +577,9 @@ def main():
             for suffix, body in pieces:
                 (folder / f"{build.__name__}{suffix}.svg").write_text(document(size, body))
         print(f"{family}: {len(builders)} sprites")
+    (OUT / "maps").mkdir(parents=True, exist_ok=True)
+    (OUT / "maps" / "map_forest.svg").write_text(document(1280, map_forest(), 720))
+    print("maps: 1 landscape")
 
 
 if __name__ == "__main__":
