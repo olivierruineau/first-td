@@ -66,12 +66,14 @@ export const ELEMENTS = {
     introLevel: 13,
     cost: 70,
     rangeMultiplier: 1.6,
-    damageMultiplier: 3,
-    fireRateMultiplier: 0.4,
+    damageMultiplier: 5,
+    fireRateMultiplier: 0.5,
+    pierce: true,
   },
-  bomb: { introLevel: 15, cost: 75, radius: 65, damageRatio: 0.7 },
-  teleport: { introLevel: 19, cost: 80, distance: 100, cooldown: 4 },
-  magic: { introLevel: 21, cost: 70, radius: 140, boost: 0.35 },
+  // Wide enough to reach the neighbours of a wave, which walk about 100 apart.
+  bomb: { introLevel: 15, cost: 75, radius: 120, damageRatio: 1 },
+  teleport: { introLevel: 19, cost: 80, distance: 180, cooldown: 2, damageMultiplier: 1.8 },
+  magic: { introLevel: 21, cost: 70, radius: 170, boost: 0.5, damageMultiplier: 1.7 },
 };
 
 // A magma blob splits into two smaller ones: share of its health each gets, and how much faster.
@@ -88,5 +90,6 @@ export const STAR_THRESHOLDS = [0.9, 0.5];
 export const STAR_DIAMONDS = 5;
 
 // Diamonds: each element upgrade makes its effect this much stronger.
-export const ELEMENT_UPGRADE = { bonus: 0.25, maxLevel: 3, baseCost: 20 };
+// Elements that do not multiply the damage still gain `damageShare` of the bonus on their blows.
+export const ELEMENT_UPGRADE = { bonus: 0.25, damageShare: 0.4, maxLevel: 3, baseCost: 20 };
 export const PERMANENT_UPGRADE = { damageBonus: 0.15, maxLevel: 5, baseCost: 15 };

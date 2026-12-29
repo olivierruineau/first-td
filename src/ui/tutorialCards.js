@@ -112,7 +112,7 @@ export const CARDS = {
     'Sniper',
     'plains',
     [
-      'Elle tire très loin et très fort, mais lentement. Elle vise le monstre le plus costaud.',
+      'Elle tire très loin et très fort, à travers les armures. Elle vise le monstre le plus costaud.',
       'Bonne contre les boss et les gros monstres.',
     ],
     { targets: ['plains/enemy_boss'], aimed: true },

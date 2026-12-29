@@ -67,7 +67,8 @@ function teleport({ target, tower, power }, { onEffect }) {
 
 function impact(projectile, enemies, handlers) {
   const { target, damage, element, power } = projectile;
-  damageEnemy(target, damage, handlers.onDeath, { element });
+  const pierce = ELEMENTS[element]?.pierce ?? false;
+  damageEnemy(target, damage, handlers.onDeath, { element, pierce });
   if (element === 'ice') {
     frost(projectile, enemies, handlers);
   } else if (element === 'fire') {

@@ -13,7 +13,8 @@ for (const level of levels.levels) {
   const campaign = FIRST_CAMPAIGN[level.id];
   // A child is not expected to spend diamonds on elements.
   const child = margin(level, CHILDREN, childUpgrades(level));
-  const expert = Math.max(...EXPERTS.map((p) => margin(level, [p], campaign)));
+  // The best of every bot: the hasty players are sometimes beaten by the slow ones.
+  const expert = Math.max(...[...EXPERTS, ...CHILDREN].map((p) => margin(level, [p], campaign)));
   const lives = CHILDREN.map((p) => playLevel(level, 'medium', p, childUpgrades(level)).lives);
   console.log(
     `niveau ${level.id} | enfant ×${child.toFixed(2)} | expert ×${expert.toFixed(2)} | ` +
