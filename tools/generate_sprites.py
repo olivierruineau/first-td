@@ -109,6 +109,10 @@ def moss(r):
     return tuft(305, 0.75) + tuft(140, 0.55)
 
 
+# Set by main() for the world being drawn.
+ACCENT = moss
+
+
 def barrel(x, top, width=18):
     """A cannon barrel pointing up."""
     left = x - width / 2
@@ -131,19 +135,19 @@ def tower_lvl0():
         + path("M58 36 h12 v50 h-12 Z", "#8a5a33", width=4) + path("M64 18 L72 34 h-16 Z", "#d7dce5", width=4)
     )
     deck = dot(69, 71, 45, "#000000", 0.22) + circle(64, 64, 42, "#c78d54") + crescent(39.5, "#a3703f") + planks
-    return deck + posts + moss(42), crossbow
+    return deck + posts + ACCENT(42), crossbow
 
 
 def tower_lvl1():
     mount = circle(64, 64, 21, "#8a5a33") + circle(64, 64, 9, "#5b3a24", width=4)
-    return parapet(44, 8) + moss(44), barrel(64, 18, 20) + mount
+    return parapet(44, 8) + ACCENT(44), barrel(64, 18, 20) + mount
 
 
 def tower_lvl2():
     ring = circle(64, 64, 34, "none", width=10) + ellipse(64, 64, 34, 34, "none", stroke="#e0ab2f", width=4.5)
     mount = circle(64, 64, 23, "#6d5a63") + circle(64, 64, 10, "#e0ab2f", width=4)
     studs = "".join(circle(*(float(v) for v in polar(a, 34).split()), 5, "#ffd84a", width=3) for a in (90, 180, 270))
-    return parapet(48, 10) + ring + studs + moss(48), barrel(51, 16, 17) + barrel(77, 16, 17) + mount
+    return parapet(48, 10) + ring + studs + ACCENT(48), barrel(51, 16, 17) + barrel(77, 16, 17) + mount
 
 
 def facet(angle, length, half, color, light):
@@ -155,7 +159,7 @@ def tower_ice():
     frost = circle(64, 64, 31, "#e8f8ff", width=4)
     spikes = "".join(facet(a, 46, 24, "#7cc8f5", "#b9ecff") for a in (0, 60, 120, 180, 240, 300))
     heart = "".join(facet(a, 27, 36, "#b9ecff", "#ffffff") for a in (30, 120, 210, 300)) + circle(64, 64, 8, "#ffffff", width=3.5)
-    return parapet(44, 8) + moss(44), frost + spikes + heart
+    return parapet(44, 8) + ACCENT(44), frost + spikes + heart
 
 
 def flame(points, outer, inner, twist, color, width):
@@ -172,7 +176,7 @@ def flame(points, outer, inner, twist, color, width):
 def tower_fire():
     bowl = circle(64, 64, 33, "#c7803a") + circle(64, 64, 25, "#5a2a18", width=4)
     fire = flame(7, 34, 18, 0, "#ff6a1f", 4.5) + flame(6, 23, 12, 25, "#ffb02e", 0) + dot(64, 64, 8, "#fff0a0")
-    return parapet(44, 8) + moss(44), bowl + fire
+    return parapet(44, 8) + ACCENT(44), bowl + fire
 
 
 def tower_electric():
@@ -187,7 +191,7 @@ def tower_electric():
         for a in (45, 135, 225, 315)
     )
     orb = dot(64, 64, 19, "#fff27a", 0.4) + circle(64, 64, 12, "#ffe23d") + dot(60, 60, 4, "#fffbe0")
-    return parapet(44, 8) + moss(44), coil + arcs + orb
+    return parapet(44, 8) + ACCENT(44), coil + arcs + orb
 
 
 # --- enemies (128) ---------------------------------------------------------
@@ -463,6 +467,267 @@ def flowers():
     return shadow(80, 134, 46, 9) + flower(52, 104, "#ffffff") + flower(104, 96, "#ffffff") + flower(82, 120, "#f3a3d0")
 
 
+# --- mountain: enemies (128) -----------------------------------------------
+
+
+def snow_goblin(body, shade, light):
+    """The standard critter in its winter coat: a snow imp with a woolly cap."""
+    cap = (
+        path("M36 40 Q40 14 64 16 Q88 14 92 40 Q64 30 36 40 Z", "#d94a4a", width=4.5)
+        + path("M34 42 Q64 28 94 42", stroke="#ffffff", width=11) + circle(64, 13, 9, "#ffffff", width=4)
+    )
+    return goblin(body, shade, light) + cap
+
+
+def mountain_a():
+    return snow_goblin("#7fb8e8", "#4f86bd", "#c6e4ff")
+
+
+def mountain_b():
+    return snow_goblin("#a9c4d8", "#7690a8", "#e2f0fb")
+
+
+def mountain_c():
+    return snow_goblin("#8fd0c8", "#569c95", "#cdf3ee")
+
+
+def mountain_fast():
+    """An ibex at full gallop."""
+    legs = "M44 82 L30 104 L20 102 M58 86 L54 108 L44 108 M84 86 L96 106 L108 104 M96 78 L112 96 L122 92"
+    horns = "M80 40 C74 14 46 10 34 30 M92 40 C92 16 74 4 58 8"
+    return (
+        shadow(66, 108, 44, 8) + path("M4 66 h18 M2 80 h20", stroke="#ffffff", width=5)
+        + path(legs, width=12) + path(legs, stroke="#7a5a40", width=5)
+        + path("M28 70 L14 56", width=9) + ellipse(62, 72, 38, 24, "#a98663")
+        + flat("M30 80 Q62 104 96 80 Q88 96 62 96 Q40 96 30 80 Z", "#e8d8c0")
+        + path(horns, width=13) + path(horns, stroke="#e8dcc0", width=6)
+        + circle(92, 54, 21, "#a98663") + path("M104 66 L108 84 L96 72 Z", "#e8d8c0", width=4)
+        + eyes(86, 103, 51, r=7, look=2.5) + ellipse(110, 64, 6, 4, "#4a3526", width=2)
+    )
+
+
+def mountain_armored():
+    """A golem of stacked stones."""
+    stone_fill, lit = "#8c8f9c", "#b7bbc8"
+    fists = path("M6 70 L24 60 L34 76 L28 94 L10 90 Z", stone_fill) + path("M122 70 L104 60 L94 76 L100 94 L118 90 Z", stone_fill)
+    legs = path("M34 90 h24 l2 20 h-28 Z", "#6f7280") + path("M70 90 h24 l4 20 h-28 Z", "#6f7280")
+    torso = path("M26 48 L46 30 L86 32 L104 52 L98 92 L66 102 L32 92 Z", stone_fill)
+    face = path("M42 24 L62 14 L86 22 L90 46 L66 56 L40 46 Z", lit)
+    cracks = path("M46 66 L58 74 L52 88 M84 60 L74 76 L84 90", width=3.5)
+    glow = "".join(dot(x, 36, 10, "#5ee0ff", 0.4) + circle(x, 36, 6, "#7fe9ff", width=3) for x in (55, 77))
+    snow_top = path("M40 26 Q52 8 66 12 Q82 8 88 24 Q76 18 70 24 Q62 16 54 26 Q48 20 40 26 Z", "#ffffff", width=4)
+    return shadow(64, 111, 48, 10) + legs + fists + torso + cracks + face + snow_top + glow + path("M54 47 h24", width=4.5)
+
+
+def mountain_swarm():
+    """A bat, one of many."""
+    wing_left = "M46 62 C30 30 12 30 2 44 Q16 46 14 60 Q26 54 30 72 Q38 66 46 78 Z"
+    wing_right = "M82 62 C98 30 116 30 126 44 Q112 46 114 60 Q102 54 98 72 Q90 66 82 78 Z"
+    ears = path("M46 46 L40 18 L60 38 Z", "#5b4a7a", width=4.5) + path("M82 46 L88 18 L68 38 Z", "#5b4a7a", width=4.5)
+    fangs = path("M56 82 l4 9 l4 -8 Z M68 83 l4 8 l4 -9 Z", "#ffffff", width=2.5)
+    return (
+        shadow(64, 114, 24, 6) + path(wing_left, "#6c5690") + path(wing_right, "#6c5690")
+        + ears + ellipse(64, 64, 26, 28, "#5b4a7a") + eyes(53, 75, 60, r=9) + path("M52 80 Q64 88 76 80", width=4) + fangs
+    )
+
+
+def mountain_eagle():
+    """Flies straight to the exit: its shadow stays on the ground, far below."""
+    left = "M50 58 C30 26 14 24 2 28 L12 40 L2 44 L16 54 L8 60 C26 74 40 72 52 76 Z"
+    right = "M78 58 C98 26 114 24 126 28 L116 40 L126 44 L112 54 L120 60 C102 74 88 72 76 76 Z"
+    tail = path("M52 86 L46 106 L58 98 L64 108 L70 98 L82 106 L76 86 Z", "#f4efe4")
+    return (
+        shadow(64, 121, 26, 5) + path(left, "#7a5232") + path(right, "#7a5232") + tail
+        + ellipse(64, 70, 20, 26, "#8d6240") + circle(64, 44, 20, "#f4efe4")
+        + eyes(55, 73, 41, r=6.5, look=0) + path("M57 50 Q64 46 71 50 L64 66 Z", "#ffc62e", width=3.5)
+    )
+
+
+def mountain_boss():
+    """A yeti."""
+    fur = "M20 76 Q10 66 20 58 Q14 42 30 38 Q34 20 52 24 Q64 10 76 24 Q94 20 98 38 Q114 42 108 58 Q118 66 108 76 Q116 96 96 98 Q90 112 72 104 Q64 114 56 104 Q38 112 32 98 Q12 96 20 76 Z"
+    face = ellipse(64, 64, 28, 27, "#8fbfe0")
+    horns = path("M36 34 C20 30 16 16 22 4 C28 16 38 20 46 24 Z", "#d9cdb4", width=4.5) + path("M92 34 C108 30 112 16 106 4 C100 16 90 20 82 24 Z", "#d9cdb4", width=4.5)
+    fists = ellipse(16, 92, 14, 16, "#eef4fa") + ellipse(112, 92, 14, 16, "#eef4fa")
+    mouth = path("M46 76 Q64 70 82 76 Q78 90 64 90 Q50 90 46 76 Z", "#22384f", width=4) + path("M50 76 l5 8 l5 -9 Z M68 75 l5 9 l5 -8 Z", "#ffffff", width=2.5)
+    return (
+        shadow(64, 114, 52, 10) + feet(42, 86, 108, "#cfdbe8") + horns + flat(fur, "#eef4fa")
+        + flat("M92 36 Q114 56 106 80 Q108 96 86 100 Q100 76 92 36 Z", "#c3d3e4") + path(fur) + face
+        + eyes(52, 76, 58, r=8) + mouth + fists
+    )
+
+
+def mountain_final():
+    """The mountain's final boss: a colossus of rock with a frozen heart."""
+    stone_fill, dark, lit = "#7d8294", "#5f6375", "#a8adbf"
+    arms = path("M30 46 L8 52 L2 84 L14 100 L30 94 L26 70 L40 62 Z", stone_fill) + path("M98 46 L120 52 L126 84 L114 100 L98 94 L102 70 L88 62 Z", stone_fill)
+    legs = path("M32 92 L56 92 L58 118 L26 118 Z", dark) + path("M72 92 L96 92 L102 118 L70 118 Z", dark)
+    torso = path("M28 40 L50 26 L80 26 L102 42 L94 94 L64 106 L34 94 Z", stone_fill)
+    head = path("M44 24 L54 8 L74 8 L86 24 L80 44 L64 50 L48 44 Z", lit)
+    crystals = "".join(path(d, "#9fdcff", width=4) for d in ("M30 42 L20 14 L38 26 L40 40 Z", "M98 42 L110 12 L92 24 L88 40 Z", "M52 12 L56 0 L64 10 Z"))
+    heart = dot(64, 70, 22, "#5ee0ff", 0.4) + path("M64 54 L78 70 L64 88 L50 70 Z", "#8ff0ff", width=4) + flat("M64 58 L73 70 L64 70 Z", "#ffffff")
+    glow = "".join(dot(x, 28, 9, "#5ee0ff", 0.45) + circle(x, 28, 5.5, "#c8fbff", width=3) for x in (55, 73))
+    snow_caps = "".join(path(d, "#ffffff", width=4) for d in ("M28 44 Q36 28 50 30 Q48 40 40 38 Q38 48 28 44 Z", "M100 44 Q92 28 78 30 Q80 40 88 38 Q90 48 100 44 Z"))
+    cracks = path("M40 62 L48 76 L42 88 M90 58 L82 74 L90 84", width=3.5)
+    return (
+        shadow(64, 118, 56, 9) + legs + arms + torso + cracks + crystals + snow_caps + head + glow
+        + path("M50 39 Q64 34 78 39", width=5) + path("M46 20 L60 26 M82 20 L68 26", width=5) + heart
+    )
+
+
+# --- mountain: scenery (160) -----------------------------------------------
+
+
+def snow_pine(dark, mid):
+    def tier(y, half, height):
+        d = f"M80 {y - height} L{80 + half} {y} Q{80 + half * 0.5} {y - 6} {80 + half * 0.35} {y + 6} Q80 {y - 4} {80 - half * 0.35} {y + 6} Q{80 - half * 0.5} {y - 6} {80 - half} {y} Z"
+        cap = f"M80 {y - height} L{80 + half * 0.55} {y - height * 0.45} Q{80 + half * 0.25} {y - height * 0.3} 80 {y - height * 0.45} Q{80 - half * 0.25} {y - height * 0.3} {80 - half * 0.55} {y - height * 0.45} Z"
+        return flat(d, mid) + flat(f"M80 {y - height} L{80 + half} {y} L86 {y - 8} Z", dark) + path(d) + path(cap, "#ffffff", width=3.5)
+
+    return shadow(80, 142, 44, 12) + trunk(80, 110, 138, 9) + tier(118, 52, 48) + tier(90, 43, 46) + tier(62, 32, 50)
+
+
+def pine_snow():
+    return snow_pine("#1f4f4a", "#2f6b62")
+
+
+def pine_snow_b():
+    return snow_pine("#2a4a5e", "#3d6a80")
+
+
+def peak():
+    body = "M6 140 L52 52 L68 68 L84 24 L154 140 Q80 154 6 140 Z"
+    return (
+        shadow(82, 142, 76, 12) + flat(body, "#8e93a8") + flat("M84 24 L154 140 L96 146 Z", "#6d7288") + path(body)
+        + path("M84 24 L108 64 L96 60 L88 74 L80 60 L70 68 Z", "#ffffff", width=4)
+        + path("M52 52 L64 76 L52 72 L42 72 Z", "#ffffff", width=4)
+    )
+
+
+def peak_b():
+    body = "M20 140 L76 44 L140 140 Q80 152 20 140 Z"
+    return (
+        shadow(82, 142, 62, 11) + flat(body, "#9a9db0") + flat("M76 44 L140 140 L88 144 Z", "#777b90") + path(body)
+        + path("M76 44 L102 84 L90 80 L82 94 L72 80 L58 82 Z", "#ffffff", width=4)
+    )
+
+
+def boulder_snow():
+    cap = path("M38 76 Q52 54 68 56 Q92 50 108 64 Q100 76 90 68 Q80 82 68 70 Q56 82 38 76 Z", "#ffffff", width=4)
+    return shadow(82, 128, 58, 13) + stone(((26, 116), (38, 74), (66, 54), (106, 60), (134, 92), (130, 120), (80, 130)), ((38, 74), (66, 54), (106, 60), (96, 82), (58, 88))) + cap
+
+
+def rocks_snow():
+    return rock_b() + path("M34 90 Q52 70 70 82 Q60 90 52 86 Q44 96 34 90 Z M88 100 Q108 86 128 104 Q114 108 108 102 Q98 110 88 100 Z", "#ffffff", width=3.5)
+
+
+def crystal():
+    shards = (
+        path("M62 130 L44 74 L60 62 L78 128 Z", "#8ad2f5") + path("M94 130 L120 80 L104 66 L80 126 Z", "#6fbbe8")
+        + path("M70 132 L66 58 L82 32 L98 58 L94 132 Z", "#b9ecff") + flat("M82 36 L96 59 L92 130 L82 130 Z", "#73c2ee")
+        + path("M74 62 L76 108", stroke="#ffffff", width=6)
+    )
+    return shadow(82, 132, 46, 10) + shards
+
+
+def dead_tree():
+    d = "M80 138 L78 92 L52 68 L36 70 M78 92 L80 58 L66 34 M80 58 L98 40 L102 22 M79 108 L108 86 L126 90"
+    return shadow(80, 138, 34, 8) + path(d, width=17) + path(d, stroke="#8a6f62", width=8) + path("M54 66 q8 -6 16 0 M98 36 q8 -4 12 4", stroke="#ffffff", width=6)
+
+
+def snowdrift():
+    d = "M16 126 Q28 98 58 104 Q76 82 104 100 Q138 98 146 126 Q80 144 16 126 Z"
+    return shadow(82, 130, 66, 10) + path(d, "#ffffff") + flat("M104 100 Q138 98 146 126 Q120 134 100 134 Q122 120 104 100 Z", "#cfe0f0")
+
+
+def cabin():
+    walls = path("M36 76 L124 76 L124 136 L36 136 Z", "#8a5a33") + path("M36 96 h88 M36 116 h88", width=3.5)
+    door = path("M68 136 v-32 a12 12 0 0 1 24 0 v32 Z", "#4a2c18", width=4) + path("M46 92 h16 v18 h-16 Z", "#ffd84a", width=4)
+    roof = path("M22 82 L80 28 L138 82 L124 88 L80 48 L36 88 Z", "#a84435")
+    cap = path("M40 66 L80 28 L120 66 Q108 70 104 60 Q94 72 86 56 Q80 66 72 56 Q64 72 56 60 Q52 70 40 66 Z", "#ffffff", width=4)
+    return shadow(82, 138, 62, 11) + walls + door + roof + cap
+
+
+# --- mountain: tower accent and world map ----------------------------------
+
+
+def snow(r):
+    """The mountain touch: a little snow on the rim."""
+
+    def tuft(angle, size):
+        x, y = (float(v) for v in polar(angle, r - 3).split())
+        blobs = ((0, 0, 7), (8, 3, 5), (-7, 4, 4.5), (3, -5, 4))
+        outline = "".join(circle(x + dx * size, y + dy * size, br * size, "#ffffff", width=4) for dx, dy, br in blobs)
+        return outline + "".join(dot(x + dx * size, y + dy * size, br * size - 0.5, "#ffffff") for dx, dy, br in blobs)
+
+    return tuft(305, 0.85) + tuft(140, 0.65)
+
+
+def map_mountain():
+    data = json.loads((ROOT / "tools/drafts/mountain.json").read_text())
+    boss = data["mapBoss"]
+    route = [(data["mapNodes"][0][0] - 120, data["mapNodes"][0][1] + 40), *data["mapNodes"], boss]
+    rng = random.Random(4)
+    lake = (520, 160, 112, 50)
+
+    def free(x, y, gap):
+        px, py, prx, pry = lake
+        return (
+            distance_to_route(x, y, route) >= gap
+            and math.hypot(x - boss[0], y - boss[1]) >= 135 + gap / 3
+            and ((x - px) / (prx + 45)) ** 2 + ((y - py) / (pry + 45)) ** 2 >= 1
+        )
+
+    pieces = []
+
+    def plant(build, x, y, scale, spacing, gap):
+        if not free(x, y, gap) or any(math.hypot(x - px, y - py) < spacing for px, py, _ in pieces):
+            return False
+        flip = -scale if rng.random() < 0.5 else scale
+        pieces.append((x, y, f'<g transform="translate({x:.0f} {y:.0f}) scale({flip:.2f} {scale:.2f}) translate(-80 -80)">{build()}</g>'))
+        return True
+
+    # Ranges of peaks first, pine woods below them.
+    for x in range(20, 1281, 70):
+        plant(rng.choice((peak, peak_b)), x + rng.uniform(-14, 14), rng.uniform(18, 60), rng.uniform(0.85, 1.15), 48, 90)
+    centres = []
+    for _ in range(2000):
+        x, y = rng.uniform(0, 1280), rng.uniform(100, 720)
+        if len(centres) < 11 and free(x, y, 105) and all(math.hypot(x - cx, y - cy) > 185 for cx, cy in centres):
+            centres.append((x, y))
+    for i, (cx, cy) in enumerate(centres):
+        builds = (peak, peak_b, boulder_snow) if i % 2 else (pine_snow, pine_snow_b)
+        count = 4 if i % 2 else 11
+        planted = 0
+        for _ in range(120):
+            angle, reach = rng.uniform(0, 2 * math.pi), math.sqrt(rng.random()) * 80
+            scale = rng.uniform(0.6, 0.9) if i % 2 else rng.uniform(0.5, 0.7)
+            planted += plant(rng.choice(builds), cx + math.cos(angle) * reach, cy + math.sin(angle) * reach * 0.7, scale, 44 if i % 2 else 30, 82)
+            if planted == count:
+                break
+    for x in range(0, 1281, 46):
+        plant(rng.choice((pine_snow, pine_snow_b)), x + rng.uniform(-12, 12), 710 + rng.uniform(-12, 8), rng.uniform(0.55, 0.75), 30, 78)
+    for build in (crystal, rocks_snow, snowdrift, dead_tree, boulder_snow, snowdrift, rocks_snow):
+        for _ in range(6):
+            plant(build, rng.uniform(40, 1240), rng.uniform(120, 670), rng.uniform(0.3, 0.45), 62, 64)
+    plant(cabin, 300, 560, 0.75, 60, 80) or plant(cabin, 760, 590, 0.75, 60, 80)
+    pieces.sort(key=lambda piece: piece[1])
+
+    patches = "".join(
+        f'<ellipse cx="{rng.uniform(0, 1280):.0f}" cy="{rng.uniform(0, 720):.0f}" rx="{rng.uniform(40, 120):.0f}" ry="{rng.uniform(20, 55):.0f}" fill="{rng.choice(["#ffffff", "#e8f1f8", "#97a0ad"])}" opacity="0.75"/>'
+        for _ in range(55)
+    )
+    px, py, prx, pry = lake
+    water = (
+        ellipse(px, py, prx + 9, pry + 9, "#ffffff", stroke="none") + ellipse(px, py, prx, pry, "#a9ddf2")
+        + path(f"M{px - 70} {py - 8} L{px - 30} {py + 6} L{px - 6} {py - 6} M{px + 24} {py + 14} L{px + 60} {py - 4}", stroke="#ffffff", width=4)
+    )
+    lair = ellipse(boss[0], boss[1] + 18, 128, 100, "#777d8e", stroke="none", extra='opacity="0.8"') + ellipse(
+        boss[0], boss[1] + 26, 96, 72, "#565b6c", stroke="none", extra='opacity="0.75"'
+    )
+    return f'<rect width="1280" height="720" fill="#c2cbd4"/>{patches}{lair}{water}' + "".join(p[2] for p in pieces)
+
+
 SPRITES = {
     "towers": (128, [tower_lvl0, tower_lvl1, tower_lvl2, tower_ice, tower_fire, tower_electric]),
     "enemies": (128, [enemy_a, enemy_b, enemy_c, enemy_fast, enemy_armored, enemy_swarm, enemy_boss, enemy_final]),
@@ -567,19 +832,47 @@ def document(width, body, height=None):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">{body}</svg>\n'
 
 
+MOUNTAIN_ENEMIES = [
+    mountain_a, mountain_b, mountain_c, mountain_fast, mountain_armored,
+    mountain_swarm, mountain_eagle, mountain_boss, mountain_final,
+]
+MOUNTAIN_DECOR = [pine_snow, pine_snow_b, peak, peak_b, boulder_snow, rocks_snow, crystal, dead_tree, snowdrift, cabin]
+
+
+def write(folder, name, size, build):
+    """Writes one sprite, or its two pieces for a tower."""
+    folder.mkdir(parents=True, exist_ok=True)
+    drawing = build()
+    pieces = zip(("_base", "_top"), drawing) if isinstance(drawing, tuple) else [("", drawing)]
+    for suffix, body in pieces:
+        (folder / f"{name}{suffix}.svg").write_text(document(size, body))
+
+
+def write_map(folder, name, landscape):
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{name}.svg").write_text(document(1280, landscape, 720))
+
+
 def main():
+    global ACCENT
+    ACCENT = moss
     for family, (size, builders) in SPRITES.items():
-        folder = OUT / family
-        folder.mkdir(parents=True, exist_ok=True)
         for build in builders:
-            drawing = build()
-            pieces = zip(("_base", "_top"), drawing) if isinstance(drawing, tuple) else [("", drawing)]
-            for suffix, body in pieces:
-                (folder / f"{build.__name__}{suffix}.svg").write_text(document(size, body))
+            write(OUT / family, build.__name__, size, build)
         print(f"{family}: {len(builders)} sprites")
-    (OUT / "maps").mkdir(parents=True, exist_ok=True)
-    (OUT / "maps" / "map_forest.svg").write_text(document(1280, map_forest(), 720))
-    print("maps: 1 landscape")
+    write_map(OUT / "maps", "map_forest", map_forest())
+
+    mountain = OUT / "mountain"
+    ACCENT = snow
+    for build in SPRITES["towers"][1]:
+        write(mountain / "towers", build.__name__, 128, build)
+    for build in MOUNTAIN_ENEMIES:
+        write(mountain / "enemies", build.__name__.replace("mountain_", "enemy_"), 128, build)
+    for build in MOUNTAIN_DECOR:
+        write(mountain / "decor", build.__name__, 160, build)
+    write_map(mountain / "maps", "map_mountain", map_mountain())
+    ACCENT = moss
+    print("maps: forest, mountain")
 
 
 if __name__ == "__main__":
