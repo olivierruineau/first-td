@@ -8,12 +8,13 @@ import { createWorld } from '../core/world.js';
  * `profile`, then `onProgress` is called to save it.
  */
 export function createSession(level, profile, onProgress = () => {}) {
-  const { difficulty, upgradeLevel, elementLevels } = profile;
+  const { difficulty, upgradeLevel, elementLevels, rangeLevel } = profile;
   const elements = unlockedElements(profile);
   const world = createWorld(level, {
     difficulty,
     upgradeLevel,
     elementLevels,
+    rangeLevel,
     unlockedElements: elements,
   });
   const clock = createClock(FIXED_DT);

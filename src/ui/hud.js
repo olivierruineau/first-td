@@ -2,6 +2,7 @@ import { canEvolve } from '../core/tower.js';
 import { ELEMENTS, TOWER } from '../data/rules.js';
 import { frameLevel } from '../view/layout.js';
 import {
+  BOSS_HINTS,
   button,
   diamonds,
   ELEMENT_LABELS,
@@ -145,10 +146,12 @@ export function createHud(root) {
     if (key === previewKey) return;
     previewKey = key;
     const type = wave.type ?? 'standard';
-    const { name, element, hint } = WAVE_KINDS[type];
+    const kind = WAVE_KINDS[level.world][type];
     const boss = wave.boss ? ` + ${wave.boss.final ? 'BOSS FINAL' : 'boss'}` : '';
-    const tip = unlockedElements.includes(element) ? `<small>${hint}</small>` : '';
-    nextWave.innerHTML = `<span class="kind ${type}"></span>${name} ×${wave.count}${boss}${ready ? ' ▶' : ''}${tip}`;
+    const usable = ({ element } = {}) => !element || unlockedElements.includes(element);
+    const advice = [kind, wave.boss && BOSS_HINTS[level.world]].find((a) => a?.hint && usable(a));
+    const tip = advice ? `<small>${advice.hint}</small>` : '';
+    nextWave.innerHTML = `<span class="kind ${level.world} ${type}"></span>${kind.name} ×${wave.count}${boss}${ready ? ' ▶' : ''}${tip}`;
   }
 
   return {
@@ -169,10 +172,11 @@ export function createHud(root) {
         field('reward').innerHTML = reward
           ? `${stars(reward.stars)}${reward.diamonds ? `<span class="stat">+${diamonds(reward.diamonds)}</span>` : ''}`
           : '';
+        const opened = session.opens ? ` ${session.opens.name} s’ouvre à toi !` : '';
         write(
           field('summary'),
           world.victory
-            ? `Vies restantes : ${world.lives}/${world.level.initialLives}.${news}`
+            ? `Vies restantes : ${world.lives}/${world.level.initialLives}.${opened}${news}`
             : 'Essaie une autre place pour tes tours !',
         );
         screen('end').hidden = false;

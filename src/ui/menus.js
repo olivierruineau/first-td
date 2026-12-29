@@ -1,20 +1,28 @@
-import finalBoss from '../../assets/sprites/enemies/enemy_final.svg';
-import forestMap from '../../assets/sprites/maps/map_forest.svg';
+import forestBoss from '../../assets/sprites/forest/enemies/enemy_final.svg';
+import forestMap from '../../assets/sprites/forest/maps/map_forest.svg';
+import mountainBoss from '../../assets/sprites/mountain/enemies/enemy_final.svg';
+import mountainMap from '../../assets/sprites/mountain/maps/map_mountain.svg';
 import {
   elementLevel,
   elementUpgradeCost,
   isLevelUnlocked,
+  rangeUnlocked,
+  rangeUpgradeCost,
   starsOf,
   totalStars,
   unlockedElements,
   upgradeCost,
 } from '../core/profile.js';
-import { ELEMENT_UPGRADE, ELEMENTS, PERMANENT_UPGRADE } from '../data/rules.js';
+import { ELEMENT_UPGRADE, ELEMENTS, PERMANENT_UPGRADE, RANGE_UPGRADE } from '../data/rules.js';
 import { trailLegs } from '../view/trail.js';
 import { button, diamonds, DIFFICULTY_LABELS, ELEMENT_LABELS, stars } from './dom.js';
 
 // The frame of the map drawings, in which levels.json places the levels and the final boss.
 const MAP = { width: 1280, height: 720 };
+const ART = {
+  forest: { land: forestMap, boss: forestBoss },
+  mountain: { land: mountainMap, boss: mountainBoss },
+};
 const PADLOCK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="currentColor"/></svg>`;
 
 const percent = ([x, y]) => `left:${(x / MAP.width) * 100}%;top:${(y / MAP.height) * 100}%`;
@@ -31,8 +39,8 @@ const difficultyButtons = (action, current) =>
 
 /** The full screens between two levels. */
 export function createMenus(root) {
-  const show = (name, html) => {
-    root.innerHTML = `<section class="menu" data-menu="${name}">${html}</section>`;
+  const show = (name, html, extra = '') => {
+    root.innerHTML = `<section class="menu ${extra}" data-menu="${name}">${html}</section>`;
     root.hidden = false;
   };
 
@@ -80,10 +88,17 @@ export function createMenus(root) {
       );
     },
 
-    map(profile, { nodes, boss }, musicLabel) {
+    /**
+     * `page` is the world shown: its data, the ids of its levels, the worlds before and after it,
+     * the side it slides in from and whether to announce it.
+     */
+    map(profile, page, musicLabel) {
+      const { world, ids, previous, next, entering, announce } = page;
+      const { mapNodes: nodes, mapBoss: boss } = world;
+      const art = ART[world.id];
       const completed = (id) => profile.completedLevels.includes(id);
       const levels = nodes.map((position, i) => {
-        const id = i + 1;
+        const id = ids[i];
         const unlocked = isLevelUnlocked(profile, id);
         const state = !unlocked ? 'locked' : completed(id) ? 'done' : 'open';
         const rating = completed(id) ? stars(starsOf(profile, id)) : '';
@@ -96,28 +111,39 @@ export function createMenus(root) {
       // The trail starts off screen; the leg leading to each open level is highlighted.
       const start = [nodes[0][0] - 190, nodes[0][1] + 70];
       const legs = trailLegs([start, ...nodes, boss]);
-      const reached = legs.filter((_, i) => i < nodes.length && isLevelUnlocked(profile, i + 1));
-      const beaten = completed(nodes.length);
+      const reached = legs.filter((_, i) => i < nodes.length && isLevelUnlocked(profile, ids[i]));
+      const beaten = completed(ids.at(-1));
+      const arrow = (side, other, mark) =>
+        other
+          ? button('world', `<b>${mark}</b><small>${other.short}</small>`, {
+              value: other.id,
+              extra: `class="arrow ${side}" aria-label="${other.name}"`,
+            })
+          : '';
       show(
         'map',
-        `<img class="land" src="${forestMap}" alt="" />
+        `<img class="land" src="${art.land}" alt="" />
          <svg class="trail" viewBox="0 0 ${MAP.width} ${MAP.height}">
            ${legs.map((d) => `<path class="edge" d="${d}" />`).join('')}
            ${legs.map((d) => `<path class="dirt" d="${d}" />`).join('')}
            ${reached.map((d) => `<path class="steps" d="${d}" />`).join('')}
          </svg>
          <div class="boss${beaten ? ' beaten' : ''}" style="${percent(boss)}">
-           <img src="${finalBoss}" alt="Boss de la forêt" />
+           <img src="${art.boss}" alt="Boss de fin" />
            <span>${beaten ? 'Vaincu !' : 'Boss'}</span>
          </div>
          ${levels.join('')}
-         <div class="corner title"><span class="stat">La forêt</span></div>
+         <div class="corner title"><span class="stat">${world.name}</span></div>
+         ${arrow('previous', previous, '‹')}
+         ${arrow('next', next, '›')}
+         ${announce ? `<div class="arrival">${world.name}</div>` : ''}
          <div class="corner top">${difficultyButtons('difficulty', profile.difficulty)}</div>
          <div class="corner left">${button('slots', 'Menu')}${button('music', musicLabel)}</div>
          <div class="corner right">
            <span class="stat">${diamonds(profile.diamonds)}</span>
            ${button('upgrades', 'Améliorations')}
          </div>`,
+        entering ? `from-${entering}` : '',
       );
     },
 
@@ -146,13 +172,25 @@ export function createMenus(root) {
             extra: profile.diamonds < cost ? 'disabled' : '',
           });
       const elements = Object.entries(ELEMENT_LABELS).map(elementCard);
+      let range = '';
+      if (rangeUnlocked(profile)) {
+        const price = rangeUpgradeCost(profile);
+        const action =
+          profile.rangeLevel >= RANGE_UPGRADE.maxLevel
+            ? '<em>Maximum</em>'
+            : button('range-upgrade', `Améliorer ${diamonds(price)}`, {
+                extra: profile.diamonds < price ? 'disabled' : '',
+              });
+        range = `<span>Portée ${profile.rangeLevel}/${RANGE_UPGRADE.maxLevel}</span>${action}`;
+      }
       show(
         'upgrades',
         `<h1>Améliorations</h1>
          <span class="stat">${diamonds(profile.diamonds)}</span>
          <div class="row">
-           <span>Toutes les tours — force ${profile.upgradeLevel}/${PERMANENT_UPGRADE.maxLevel}</span>
+           <span>Force ${profile.upgradeLevel}/${PERMANENT_UPGRADE.maxLevel}</span>
            ${upgrade}
+           ${range}
          </div>
          <div class="row">${elements.join('')}</div>
          ${button('map', 'Retour à la carte')}`,

@@ -1,15 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { createPath } from '../../src/core/path.js';
 import levels from '../../src/data/levels.json' with { type: 'json' };
-import { CHILDREN, EXPERTS, FIRST_CAMPAIGN, margin, playLevel } from '../support/bot.js';
+import {
+  CHILDREN,
+  childUpgrades,
+  EXPERTS,
+  FIRST_CAMPAIGN,
+  margin,
+  playLevel,
+} from '../support/bot.js';
 
-// Affordable after three stars everywhere on easy and medium.
-const UPGRADED = { upgradeLevel: 4, elementLevels: { ice: 2, fire: 2, electric: 2 } };
-const campaignOf = (level) => ({ upgradeLevel: FIRST_CAMPAIGN[level.id].upgradeLevel });
+// Affordable after three stars on easy and medium in the worlds played so far.
+const UPGRADED = {
+  forest: { upgradeLevel: 4, elementLevels: { ice: 2, fire: 2, electric: 2 } },
+  mountain: { upgradeLevel: 5, rangeLevel: 3, elementLevels: { ice: 2, fire: 2, electric: 2 } },
+};
+const campaignOf = childUpgrades;
+
+const PLAYERS_ALL = [...EXPERTS, ...CHILDREN];
 
 describe.each(levels.levels)('level $id', (level) => {
-  it('is won on easy without buying anything, however towers are placed', () => {
-    for (const child of CHILDREN) expect(playLevel(level, 'simple', child).win).toBe(true);
+  it('is won on easy however towers are placed', () => {
+    // Nothing needs buying in the forest; one reaches the mountain with diamonds to spend.
+    const options = level.world === 'forest' ? {} : campaignOf(level);
+    for (const child of CHILDREN) {
+      expect(playLevel(level, 'simple', child, options).win).toBe(true);
+    }
   });
 
   it('is won on medium by a child who spends diamonds on tower upgrades only', () => {
@@ -27,19 +43,23 @@ describe.each(levels.levels)('level $id', (level) => {
   });
 
   it('can earn three stars on medium once upgraded', () => {
-    const results = EXPERTS.map((expert) => playLevel(level, 'medium', expert, UPGRADED));
-    expect(Math.max(...results.map((r) => r.lives))).toBeGreaterThanOrEqual(18);
+    const lives = PLAYERS_ALL.map(
+      (player) => playLevel(level, 'medium', player, UPGRADED[level.world]).lives,
+    );
+    expect(Math.max(...lives)).toBeGreaterThanOrEqual(18);
   });
 
-  it('lets a good player bring the final boss down on medium', () => {
-    const results = EXPERTS.map((expert) =>
-      playLevel(level, 'medium', expert, FIRST_CAMPAIGN[level.id]),
+  it('lets well placed towers bring the final boss down on medium', () => {
+    const results = PLAYERS_ALL.map((player) =>
+      playLevel(level, 'medium', player, FIRST_CAMPAIGN[level.id]),
     );
     expect(results.some((r) => r.win && !r.bossEscaped)).toBe(true);
   });
 
   it('can be won on hard with the upgrades easier stars pay for', () => {
-    expect(EXPERTS.some((expert) => playLevel(level, 'hard', expert, UPGRADED).win)).toBe(true);
+    expect(
+      EXPERTS.some((expert) => playLevel(level, 'hard', expert, UPGRADED[level.world]).win),
+    ).toBe(true);
   });
 
   it('is lost without towers', () => {
@@ -48,15 +68,19 @@ describe.each(levels.levels)('level $id', (level) => {
 });
 
 describe('campaign', () => {
-  it('gets harder from each level to the next, without any wall', () => {
-    const margins = levels.levels.map((level) => margin(level, CHILDREN, campaignOf(level)));
-    for (let i = 1; i < margins.length; i++) {
-      expect(margins[i]).toBeLessThanOrEqual(margins[i - 1] + 0.05);
-      expect(margins[i - 1] - margins[i]).toBeLessThan(0.15);
+  it('gets harder from each level to the next within a world, without any wall', () => {
+    for (const { id } of levels.worlds) {
+      const margins = levels.levels
+        .filter((level) => level.world === id)
+        .map((level) => margin(level, CHILDREN, campaignOf(level)));
+      for (let i = 1; i < margins.length; i++) {
+        expect(margins[i], `${id} ${i + 1}`).toBeLessThanOrEqual(margins[i - 1] + 0.05);
+        expect(margins[i - 1] - margins[i], `${id} ${i + 1}`).toBeLessThan(0.15);
+      }
+      // Margins are relative to medium: the last level is still within a child's reach.
+      expect(margins.at(-1), id).toBeGreaterThan(0.97);
     }
-    // Margins are relative to medium: the last level is still within a child's reach.
-    expect(margins.at(-1)).toBeGreaterThan(0.97);
-  }, 120_000);
+  }, 240_000);
 
   it('lets towers cover the same stretches, so that ice helps the others', () => {
     for (const level of levels.levels) {

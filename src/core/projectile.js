@@ -39,7 +39,7 @@ function lightning({ target, damage, power }, enemies, { onDeath, onEffect }) {
 
 function impact(projectile, enemies, handlers) {
   const { target, damage, element, power } = projectile;
-  damageEnemy(target, damage, handlers.onDeath);
+  damageEnemy(target, damage, handlers.onDeath, { element });
   if (element === 'ice') {
     frost(projectile, enemies, handlers);
   } else if (element === 'fire') {

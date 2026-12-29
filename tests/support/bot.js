@@ -15,6 +15,18 @@ export const FIRST_CAMPAIGN = {
   4: { upgradeLevel: 1, elementLevels: {} },
   5: { upgradeLevel: 1, elementLevels: { ice: 1 } },
   6: { upgradeLevel: 2, elementLevels: { ice: 1 } },
+  7: { upgradeLevel: 3, rangeLevel: 0, elementLevels: { ice: 1 } },
+  8: { upgradeLevel: 3, rangeLevel: 1, elementLevels: { ice: 1 } },
+  9: { upgradeLevel: 3, rangeLevel: 1, elementLevels: { ice: 1, fire: 1 } },
+  10: { upgradeLevel: 3, rangeLevel: 2, elementLevels: { ice: 1, fire: 1 } },
+  11: { upgradeLevel: 4, rangeLevel: 2, elementLevels: { ice: 1, fire: 1, electric: 1 } },
+  12: { upgradeLevel: 4, rangeLevel: 2, elementLevels: { ice: 1, fire: 1, electric: 1 } },
+};
+
+/** The diamond upgrades a child is expected to have bought: not the elements. */
+export const childUpgrades = (level) => {
+  const { upgradeLevel, rangeLevel = 0 } = FIRST_CAMPAIGN[level.id];
+  return { upgradeLevel, rangeLevel };
 };
 
 const byCoverage = (level) => {
@@ -68,13 +80,20 @@ function act(world, spots, elements, towersBeforeUpgrading = 99, maxElements = I
 
 /** Plays a level to its end; `hpScale` makes every enemy tougher or weaker. */
 export function playLevel(level, difficulty, player, options = {}) {
-  const { hpScale = 1, upgradeLevel = 0, elementLevels = {}, idle = false } = options;
+  const {
+    hpScale = 1,
+    upgradeLevel = 0,
+    rangeLevel = 0,
+    elementLevels = {},
+    idle = false,
+  } = options;
   const offered = Object.keys(ELEMENTS).filter((id) => ELEMENTS[id].introLevel <= level.id);
   // `choice` restricts which of the offered elements the player picks.
   const elements = options.choice ? offered.filter((id) => options.choice.includes(id)) : offered;
   const world = createWorld(level, {
     difficulty,
     upgradeLevel,
+    rangeLevel,
     elementLevels,
     unlockedElements: offered,
     hpScale,
