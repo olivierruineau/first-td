@@ -5,6 +5,7 @@ A temporary page to approve the artwork before the game uses it.
 """
 import base64
 import json
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,15 +50,53 @@ def place(path, x, y, side, angle=0):
     return f'<image href="{data_uri(path)}" x="{x - side / 2:.1f}" y="{y - side / 2:.1f}" width="{side:.1f}" height="{side:.1f}"{turn}/>'
 
 
-# (new scenery, old scenery, x, y, scale), placed by hand away from the path and spots.
-SCENERY = [
-    ("tree_pine", "tree_b", 40, 20, 0.45), ("tree_oak", "tree_a", 95, 40, 0.42), ("tree_pine_b", "tree_b", 40, 340, 0.46),
-    ("bush", "fern_a", 100, 400, 0.34), ("tree_oak_b", "tree_a", 320, 240, 0.4), ("rock_a", "rock_a", 290, 320, 0.34),
-    ("mushroom_a", "mushroom_a", 300, 20, 0.34), ("log_a", "log_a", 560, 60, 0.4), ("tree_pine", "tree_b", 640, 40, 0.48),
-    ("tree_oak", "tree_a", 720, 80, 0.44), ("stump", "rock_b", 560, 220, 0.36), ("flowers", "fern_a", 620, 180, 0.3),
-    ("fern_a", "fern_a", 130, 230, 0.34), ("rock_b", "rock_b", 800, 330, 0.36), ("tree_pine_b", "tree_b", 860, 420, 0.46),
-    ("mushroom_a", "mushroom_a", 560, 460, 0.3), ("bush", "fern_a", 250, 450, 0.3), ("tree_oak_b", "tree_a", 800, 30, 0.42),
-]
+
+
+def scenery():
+    """Placement computed by the game's own code: src/view/forest.js (new), decor.js (current)."""
+    script = """
+import levels from './src/data/levels.json' with { type: 'json' };
+import { scatterDecor } from './src/view/decor.js';
+import { growForest } from './src/view/forest.js';
+import { frameLevel } from './src/view/layout.js';
+const level = levels.levels[2];
+const view = frameLevel(level);
+console.log(JSON.stringify({ forest: growForest(level, view), current: scatterDecor(level, view) }));
+"""
+    result = subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, capture_output=True, text=True, check=True)
+    return json.loads(result.stdout)
+
+
+SCENERY = scenery()
+
+
+def sprite_library():
+    """Each scenery sprite once; the forest reuses them by reference."""
+    images = "".join(
+        f'<image id="{f.stem}" href="{data_uri(f)}" x="-80" y="-80" width="160" height="160"/>'
+        for f in sorted((NEW / "decor").glob("*.svg"))
+    )
+    return f'<svg width="0" height="0" style="position:absolute"><defs>{images}</defs></svg>'
+
+
+def decor(new):
+    if not new:
+        parts = []
+        for piece in SCENERY["current"]:
+            sprite = place(OLD / "decor" / f"{piece['name']}.png", piece["x"], piece["y"], 160 * piece["scale"])
+            parts.append(sprite)
+        return "".join(parts)
+    floor = "".join(
+        f'<ellipse cx="{g["x"]:.1f}" cy="{g["y"]:.1f}" rx="{g["radius"] + 22:.1f}" ry="{g["radius"] * 0.75 + 20:.1f}" fill="#3f6b32" opacity="0.38"/>'
+        for g in SCENERY["forest"]["groves"]
+    )
+    pieces = "".join(
+        f'<use href="#{p["name"]}" transform="translate({p["x"]:.1f} {p["y"]:.1f}) scale({-p["scale"] if p["flip"] else p["scale"]:.3f} {p["scale"]:.3f})"/>'
+        for p in SCENERY["forest"]["pieces"]
+    )
+    return floor + pieces
+
+
 TOWERS = ["tower_lvl0", "tower_lvl1", "tower_lvl2", "tower_ice", "tower_fire", "tower_electric"]
 # (new enemy, old enemy, distance along the path, scale of the new one, scale of the old one)
 ENEMIES = [
@@ -84,12 +123,10 @@ def tint_filters():
 
 def scene(new):
     body = [f'<rect x="{X}" y="{Y}" width="{W}" height="{H}" fill="url(#ground-{int(new)})"/>']
+    body.append(decor(new))
     points = " ".join(f"{x},{y}" for x, y in level["path"])
     for width, color in ((38 * SIZE, "#5d432f"), (30 * SIZE, "#c9a26b")):
         body.append(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linejoin="round" stroke-linecap="round"/>')
-    for name, old, x, y, scale in SCENERY:
-        source = NEW / "decor" / f"{name}.svg" if new else OLD / "decor" / f"{old}.png"
-        body.append(place(source, x, y, 160 * scale))
     for i, (x, y) in enumerate(level["spots"]):
         body.append(f'<circle cx="{x}" cy="{y}" r="{24 * SIZE}" fill="#f3ead2" stroke="#4a3b2a" stroke-width="4"/>')
         name = TOWERS[i % len(TOWERS)]
@@ -148,6 +185,7 @@ PAGE = f"""<!doctype html>
 </style>
 <input type="checkbox" id="before">
 <label for="before">Voir avant / après</label>
+{sprite_library()}
 {scene(True)}
 {scene(False)}
 {gallery()}
