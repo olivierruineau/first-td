@@ -30,6 +30,7 @@ export function createWorld(level, options = {}) {
     unlockedElements = [],
     elementLevels = {},
     rangeLevel = 0,
+    rateLevel = 0,
     // Extra enemy health multiplier, for balance checks.
     hpScale = 1,
   } = options;
@@ -142,7 +143,11 @@ export function createWorld(level, options = {}) {
   world.build = (spot) => {
     if (world.ended || world.towers[spot] !== null || world.gold < level.towerCost) return false;
     world.gold -= level.towerCost;
-    world.towers[spot] = createTower(level.spots[spot], level, upgradeLevel, rangeLevel);
+    world.towers[spot] = createTower(level.spots[spot], level, {
+      upgradeLevel,
+      rangeLevel,
+      rateLevel,
+    });
     world.towers[spot].invested = level.towerCost;
     built.push(world.towers[spot]);
     return true;

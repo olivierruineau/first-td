@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { createMusic } from './audio/music.js';
 import {
   buyElementUpgrade,
-  buyRangeUpgrade,
+  buyDiamondUpgrade,
   buyUpgrade,
   createProfile,
   isLevelUnlocked,
@@ -174,7 +174,7 @@ app.ui = createUI(document.querySelector('#ui'), {
   upgrades: () => app.ui.menus.upgrades(app.profile),
   upgrade: () => buy(buyUpgrade),
   'element-upgrade': (id) => buy((profile) => buyElementUpgrade(profile, id)),
-  'range-upgrade': () => buy(buyRangeUpgrade),
+  'diamond-upgrade': (id) => buy((profile) => buyDiamondUpgrade(profile, id)),
 
   restart: () => openLevel(app.levelId),
   pause,

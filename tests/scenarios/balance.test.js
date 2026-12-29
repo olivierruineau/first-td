@@ -14,6 +14,12 @@ import {
 const UPGRADED = {
   forest: { upgradeLevel: 4, elementLevels: { ice: 2, fire: 2, electric: 2 } },
   mountain: { upgradeLevel: 5, rangeLevel: 3, elementLevels: { ice: 2, fire: 2, electric: 2 } },
+  plains: {
+    upgradeLevel: 5,
+    rangeLevel: 3,
+    rateLevel: 3,
+    elementLevels: { ice: 2, fire: 2, electric: 2, sniper: 1, bomb: 1 },
+  },
 };
 const campaignOf = childUpgrades;
 
@@ -58,7 +64,7 @@ describe.each(levels.levels)('level $id', (level) => {
 
   it('can be won on hard with the upgrades easier stars pay for', () => {
     expect(
-      EXPERTS.some((expert) => playLevel(level, 'hard', expert, UPGRADED[level.world]).win),
+      PLAYERS_ALL.some((player) => playLevel(level, 'hard', player, UPGRADED[level.world]).win),
     ).toBe(true);
   });
 

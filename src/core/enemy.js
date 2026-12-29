@@ -1,4 +1,4 @@
-import { ARMOR, ELEMENTS, ENEMY_RADIUS, ENEMY_SCALE } from '../data/rules.js';
+import { ARMOR, ELEMENTS, ENEMY_RADIUS, ENEMY_SCALE, MOLE } from '../data/rules.js';
 
 /** `route` is the path the enemy follows: the road, or a straight line for those that fly. */
 export function createEnemy(route, stats) {
@@ -23,6 +23,9 @@ export function createEnemy(route, stats) {
     dotTime: 0,
     // Set as soon as the enemy dies or escapes; it leaves the lists at the end of the tick.
     removed: false,
+    // Time spent since it appeared, and whether it is out of sight underground.
+    age: 0,
+    hidden: false,
   };
 }
 
@@ -31,7 +34,7 @@ const frostShare = (enemy) => 1 - (enemy.affinity?.resists?.ice ?? 0);
 
 /** `pierce` is for burns, which armour does not stop; `element` for what deals the damage. */
 export function damageEnemy(enemy, amount, onDeath, { pierce = false, element } = {}) {
-  if (enemy.removed) return;
+  if (enemy.removed || enemy.hidden) return;
   // A frozen enemy is brittle: everything hurts it more, whichever tower hits.
   const brittle = enemy.slowTime > 0 ? 1 + ELEMENTS.ice.vulnerability * frostShare(enemy) : 1;
   const armor = pierce ? 1 : (ARMOR[enemy.type] ?? 1);
@@ -55,6 +58,10 @@ export function burnEnemy(enemy, dps, duration) {
 }
 
 export function stepEnemy(enemy, dt, { onDeath, onEscape }) {
+  if (enemy.type === 'mole') {
+    enemy.age += dt;
+    enemy.hidden = enemy.age % (MOLE.above + MOLE.below) >= MOLE.above;
+  }
   if (enemy.slowTime > 0) {
     enemy.slowTime -= dt;
     if (enemy.slowTime <= 0) enemy.slow = 1;

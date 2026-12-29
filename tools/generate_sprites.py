@@ -832,6 +832,326 @@ def document(width, body, height=None):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">{body}</svg>\n'
 
 
+# --- specialised towers added with the plains (128) --------------------------
+
+
+def tower_sniper():
+    """A long gun on a watch deck."""
+    sight = circle(64, 64, 30, "none", width=9) + ellipse(64, 64, 30, 30, "none", stroke="#7d9b55", width=4)
+    gun = (
+        path("M59 70 L60 6 h8 L69 70 Z", "#4d5568", width=4) + path("M57 6 h14 v10 h-14 Z", "#2f3646", width=3.5)
+        + path("M52 62 h24 l4 30 h-32 Z", "#5d7a3f", width=4.5) + circle(64, 50, 9, "#9fdcff", width=4) + dot(61, 47, 3, "#ffffff")
+    )
+    return parapet(44, 8) + sight + ACCENT(44), gun
+
+
+def tower_bomb():
+    """A squat mortar with its stock of bombs."""
+    stock = "".join(
+        circle(x, y, 9, "#3a3f4d", width=4) + dot(x - 3, y - 3, 2.5, "#ffffff") for x, y in ((34, 74), (42, 90), (94, 74), (86, 90))
+    )
+    mortar = (
+        path("M46 72 L50 30 h28 L82 72 Z", "#5d6478", width=5) + ellipse(64, 30, 17, 9, "#2a2e3a", width=4.5)
+        + path("M48 54 h32", stroke="#e0ab2f", width=6) + circle(64, 70, 18, "#7a3a3a") + circle(64, 70, 7, "#e0ab2f", width=4)
+    )
+    return parapet(46, 9) + stock + ACCENT(46), mortar
+
+
+def shot_sniper():
+    tail = path("M2 64 h50", stroke="#ffffff", width=9, extra='opacity="0.7"')
+    return tail + path("M46 50 H92 Q122 56 124 64 Q122 72 92 78 H46 Z", "#e0ab2f", width=8) + path("M62 52 v24", stroke=INK, width=5)
+
+
+def shot_bomb():
+    fuse = path("M62 40 Q54 14 30 22", width=7) + star_spark(28, 22)
+    return circle(74, 70, 38, "#3a3f4d", width=10) + dot(60, 56, 11, "#8b93a8") + fuse
+
+
+def star_spark(x, y):
+    return dot(x, y, 13, "#ffb02e") + dot(x, y, 6, "#fff0a0")
+
+
+# --- plains: enemies (128) ---------------------------------------------------
+
+
+def straw_goblin(body, shade, light):
+    hat = (
+        path("M22 44 Q64 22 106 44 Q64 56 22 44 Z", "#f2c94c", width=4.5)
+        + path("M42 40 Q44 14 64 14 Q84 14 86 40 Q64 46 42 40 Z", "#f2c94c", width=4.5)
+        + path("M43 36 Q64 43 85 36", stroke="#c1452f", width=6)
+    )
+    return goblin(body, shade, light) + hat
+
+
+def plains_a():
+    return straw_goblin("#8fbf4f", "#668f32", "#c4e68a")
+
+
+def plains_b():
+    return straw_goblin("#e8953a", "#b5691c", "#ffc57d")
+
+
+def plains_c():
+    return straw_goblin("#b98a5a", "#8a6038", "#e0bd92")
+
+
+def plains_fast():
+    """A hare at full speed."""
+    legs = "M40 84 Q24 90 14 108 L28 108 M82 90 L94 106 L108 104"
+    ears = path("M76 46 C58 26 34 16 22 22 C34 38 56 46 70 54 Z", "#c9a27a", width=4.5) + path("M88 40 C80 14 62 2 50 8 C56 26 72 38 80 48 Z", "#c9a27a", width=4.5)
+    return (
+        shadow(64, 108, 44, 8) + path("M4 62 h18 M2 78 h16", stroke="#ffffff", width=5) + path(legs, width=13) + path(legs, stroke="#a47c55", width=6)
+        + circle(24, 72, 11, "#f7f1e4", width=4) + ears + ellipse(58, 76, 36, 25, "#c9a27a")
+        + flat("M30 86 Q58 106 90 86 Q80 98 58 99 Q40 98 30 86 Z", "#f0e2cc")
+        + circle(90, 62, 23, "#c9a27a") + eyes(84, 101, 58, r=7, look=2.5) + ellipse(111, 70, 5, 4, "#e07a8a", width=2.5)
+    )
+
+
+def plains_armored():
+    """A tortoise."""
+    legs = "".join(ellipse(x, y, 13, 10, "#8fae5a", width=4.5) for x, y in ((28, 98), (56, 106), (88, 104)))
+    head = circle(100, 70, 21, "#9fc46a") + eyes(94, 110, 66, r=7, look=2.5) + path("M94 80 Q102 84 110 79", width=4)
+    shell = "M12 88 C10 46 34 28 58 28 C84 28 100 52 100 88 Q56 104 12 88 Z"
+    plates = path("M36 46 L60 40 L76 56 L70 76 L46 78 L32 64 Z M36 46 L22 40 M76 56 L92 52 M70 76 L80 94 M46 78 L36 96 M32 64 L14 68", width=4)
+    return (
+        shadow(64, 110, 50, 10) + legs + flat(shell, "#7a5c3a") + flat("M68 30 C90 40 100 62 100 88 Q84 93 72 95 C90 70 86 48 68 30 Z", "#5c432a")
+        + path(shell) + plates + path("M26 56 Q34 40 48 35", stroke="#c9a875", width=6) + head
+    )
+
+
+def plains_swarm():
+    """A locust, one of a cloud."""
+    wings = ellipse(40, 50, 30, 11, "#eaf6c8", width=4, extra='transform="rotate(20 40 50)"') + ellipse(50, 40, 30, 11, "#eaf6c8", width=4, extra='transform="rotate(38 50 40)"')
+    legs = "M50 82 L30 62 L18 104 M66 86 L60 106 M80 84 L90 106"
+    return (
+        shadow(64, 112, 34, 6) + path(legs, width=10) + path(legs, stroke="#7f9e2e", width=4) + wings
+        + ellipse(58, 76, 34, 19, "#a8c93c") + path("M44 62 v28 M60 58 v36", width=4, extra='opacity="0.6"')
+        + circle(92, 68, 22, "#b9d94a") + path("M92 48 Q94 30 112 24 M102 52 Q112 40 122 40", width=4.5) + eyes(86, 103, 64, r=7.5, look=2.5)
+        + path("M88 82 Q96 85 103 80", width=4)
+    )
+
+
+def plains_mole():
+    mound = path("M10 108 Q22 76 46 82 Q64 70 84 82 Q108 76 118 108 Q64 122 10 108 Z", "#9a6b3c")
+    claws = "".join(path(f"M{x} 94 l{dx} 10 M{x + 7} 92 l{dx} 13 M{x + 14} 94 l{dx} 10", stroke="#f1e3c2", width=5) for x, dx in ((24, -4), (88, 4)))
+    body = path("M32 94 C28 46 44 28 64 28 C84 28 100 46 96 94 Q64 104 32 94 Z", "#6b5368")
+    return (
+        shadow(64, 112, 54, 9) + body + flat("M80 34 C96 48 100 70 96 94 Q84 98 74 99 C88 76 90 54 80 34 Z", "#523f50")
+        + ellipse(64, 72, 17, 12, "#f0a7b4") + dot(58, 71, 3.5, INK) + dot(70, 71, 3.5, INK) + eyes(50, 78, 52, r=7, look=1)
+        + path("M36 72 h-18 M38 80 l-17 6 M92 72 h18 M90 80 l17 6", width=3.5) + mound + claws
+    )
+
+
+def plains_mound():
+    """What shows of a mole that is digging."""
+    clods = "".join(circle(x, y, r, "#9a6b3c", width=4) for x, y, r in ((24, 100, 8), (106, 98, 9), (88, 76, 6), (38, 78, 5)))
+    heap = path("M18 108 Q30 66 52 74 Q66 56 82 74 Q104 68 110 108 Q64 122 18 108 Z", "#9a6b3c")
+    return shadow(64, 112, 50, 9) + clods + heap + flat("M82 74 Q104 68 110 108 Q92 116 74 116 Q96 100 82 74 Z", "#6f4a28") + path("M44 94 q10 -8 20 0 q10 8 20 0", width=4)
+
+
+def plains_boss():
+    """A bull."""
+    horns = path("M32 46 C10 46 6 26 14 12 C18 28 30 30 44 32 Z", "#f1e3c2", width=4.5) + path("M96 46 C118 46 122 26 114 12 C110 28 98 30 84 32 Z", "#f1e3c2", width=4.5)
+    legs = path("M32 96 v18 h20 v-14 M76 100 v14 h20 v-18", "#5a3a2a")
+    body = "M18 74 C14 40 36 26 64 26 C92 26 114 40 110 74 C108 100 90 108 64 108 C38 108 20 100 18 74 Z"
+    muzzle = ellipse(64, 86, 30, 19, "#e3b394") + ellipse(54, 84, 5, 6, INK) + ellipse(74, 84, 5, 6, INK)
+    ring = ellipse(64, 101, 11, 9, "none", stroke="#e0ab2f", width=5)
+    return (
+        shadow(64, 115, 52, 10) + legs + horns + flat(body, "#8a4f38") + flat("M90 32 C110 48 114 68 110 82 C104 102 90 106 74 108 C98 90 104 60 90 32 Z", "#6a3a28")
+        + path(body) + eyes(46, 82, 54, r=9) + muzzle + ring
+    )
+
+
+def plains_final():
+    """The giant scarecrow of the harvest."""
+    post = path("M58 100 h12 v22 h-12 Z", "#7d5330")
+    arms = path("M8 62 L120 62", width=17) + path("M8 62 L120 62", stroke="#8a5a33", width=8)
+    straw = "".join(path(f"M{x} 62 l{dx} 16 M{x} 62 l{dx * 2} 10 M{x} 62 l0 18", stroke="#f2c94c", width=4.5) for x, dx in ((10, -6), (118, 6)))
+    coat = path("M38 52 L90 52 L108 108 L86 100 L72 112 L58 100 L40 110 L20 106 Z", "#c1452f")
+    patches = path("M46 78 h16 v16 h-16 Z", "#4a7fd4", width=3.5) + path("M74 66 h14 v14 h-14 Z", "#f2c94c", width=3.5)
+    head = circle(64, 40, 27, "#f0d79a")
+    face = (
+        "".join(path(f"M{x - 8} {30} L{x + 8} {40}", width=1) for x in ()) + dot(52, 38, 9, "#ff8a1f", 0.45) + dot(76, 38, 9, "#ff8a1f", 0.45)
+        + circle(52, 38, 6, "#ffd23d", width=3.5) + circle(76, 38, 6, "#ffd23d", width=3.5) + path("M42 26 L58 33 M86 26 L70 33", width=5)
+        + path("M46 52 l6 -5 l6 6 l6 -6 l6 6 l6 -6 l6 5", width=4.5)
+    )
+    hat = path("M24 24 Q64 4 104 24 Q64 34 24 24 Z", "#6b4527", width=4.5) + path("M42 20 L50 0 L80 2 L86 20 Q64 26 42 20 Z", "#6b4527", width=4.5)
+    return shadow(64, 118, 50, 9) + post + straw + arms + coat + patches + head + face + hat
+
+
+# --- plains: scenery (160) ---------------------------------------------------
+
+
+def wheat_patch(color, dark):
+    stalks = "".join(
+        path(f"M{x} {y} q{dx} -22 {dx * 1.6} -40", stroke=dark, width=6)
+        + ellipse(x + dx * 1.6, y - 46, 7, 13, color, width=3.5, extra=f'transform="rotate({dx * 3} {x + dx * 1.6} {y - 46})"')
+        for x, y, dx in ((34, 108, -4), (58, 104, -2), (84, 102, 1), (108, 106, 3), (130, 112, 5), (46, 132, -3), (72, 134, 0), (98, 132, 2), (120, 136, 4))
+    )
+    return shadow(82, 136, 62, 11) + stalks
+
+
+def wheat():
+    return wheat_patch("#f2c94c", "#c79a2b")
+
+
+def wheat_b():
+    return wheat_patch("#e8b23c", "#b5812a")
+
+
+def haystack():
+    body = "M22 128 Q24 50 80 46 Q136 50 138 128 Q80 144 22 128 Z"
+    return (
+        shadow(84, 134, 64, 12) + flat(body, "#f2c94c") + flat("M104 54 Q138 74 138 128 Q122 134 104 137 Q124 96 104 54 Z", "#d3a62f") + path(body)
+        + path("M44 74 q8 20 4 46 M66 58 q6 30 0 74 M92 60 q-4 30 4 70 M38 100 q30 10 84 2", width=3, extra='opacity="0.5"')
+        + path("M80 46 l-8 -18 M80 46 l6 -20 M80 46 l18 -12", stroke="#c79a2b", width=6)
+    )
+
+
+def windmill():
+    tower = path("M56 142 L64 66 H98 L106 142 Z", "#e8dcc0") + path("M72 142 v-22 a9 9 0 0 1 18 0 v22 Z", "#6b4527", width=4)
+    roof = path("M58 68 L81 40 L104 68 Z", "#c1452f")
+    sails = "".join(
+        f'<g transform="rotate({a} 81 68)">' + path("M81 68 L81 16", width=8) + path("M84 20 h16 v36 h-16 Z", "#f7f1e4", width=4) + "</g>"
+        for a in (30, 120, 210, 300)
+    )
+    return shadow(84, 142, 46, 11) + tower + roof + sails + circle(81, 68, 8, "#e0ab2f", width=4)
+
+
+def apple_tree():
+    apples = "".join(circle(x, y, 8, "#e2483a", width=3.5) + dot(x - 2, y - 2, 2.5, "#ffffff") for x, y in ((54, 66), (96, 46), (108, 82), (72, 88), (78, 44)))
+    return canopy("#4f8a32", "#6fae3a", "#a8d868") + apples
+
+
+def fence():
+    posts = "".join(path(f"M{x} 128 V88 l7 -9 l7 9 V128 Z", "#b98a5a") for x in (22, 62, 102, 140 - 8))
+    rails = path("M26 98 H140 M26 116 H140", width=13) + path("M26 98 H140 M26 116 H140", stroke="#d3a875", width=6)
+    return shadow(82, 130, 64, 7) + rails + posts
+
+
+def sunflowers():
+    def flower(x, y, r):
+        petals = "".join(ellipse(x, y - r, r * 0.42, r * 0.62, "#ffcf33", width=3, extra=f'transform="rotate({a} {x} {y})"') for a in range(0, 360, 45))
+        return path(f"M{x} {y} q-4 28 2 {132 - y}", stroke="#4f8a32", width=8) + petals + circle(x, y, r * 0.55, "#7a4a22", width=3.5)
+
+    return shadow(80, 134, 50, 9) + flower(50, 78, 19) + flower(108, 68, 22) + flower(82, 108, 16)
+
+
+def bush_flower():
+    blooms = "".join(circle(x, y, 7, "#ffffff", width=3) + dot(x, y, 3, "#ffcf33") for x, y in ((56, 104), (92, 86), (110, 112), (76, 118), (66, 82)))
+    blobs = ((52, 108, 28), (108, 108, 28), (80, 92, 34))
+    outline = "".join(circle(x, y, r, "#7fae3a", width=10) for x, y, r in blobs)
+    fill = "".join(dot(x, y, r - 0.5, "#7fae3a") for x, y, r in blobs)
+    return shadow(80, 134, 56, 11) + outline + fill + ellipse(70, 76, 16, 8, "#b4de6a", stroke="none") + blooms
+
+
+def cart():
+    wheels = "".join(circle(x, 122, 20, "#8a5a33") + circle(x, 122, 6, "#e8dcc0", width=4) + path(f"M{x - 16} 122 h32 M{x} 106 v32", width=3.5) for x in (48, 112))
+    load = path("M34 86 Q50 52 80 66 Q106 48 130 86 Z", "#f2c94c")
+    bed = path("M24 84 H140 L130 114 H34 Z", "#b0723c") + path("M54 86 v26 M80 86 v26 M106 86 v26", width=3.5)
+    return shadow(82, 138, 66, 9) + load + bed + wheels
+
+
+def rock_p():
+    return rock_b()
+
+
+def flowers_p():
+    return flowers()
+
+
+def bloom(r):
+    """The plains touch: a few daisies on the rim."""
+
+    def daisy(angle, size):
+        x, y = (float(v) for v in polar(angle, r - 3).split())
+        petals = "".join(
+            circle(x + 6 * size * math.cos(math.radians(a)), y + 6 * size * math.sin(math.radians(a)), 4.5 * size, "#ffffff", width=3)
+            for a in range(0, 360, 72)
+        )
+        return petals + circle(x, y, 3.5 * size, "#ffcf33", width=2.5)
+
+    return daisy(305, 0.95) + daisy(140, 0.75)
+
+
+def map_plains():
+    data = json.loads((ROOT / "src/data/levels.json").read_text())["worlds"][2]
+    fields = "".join(
+        f'<g transform="rotate({a} {x} {y})"><rect x="{x - w / 2}" y="{y - h / 2}" width="{w}" height="{h}" rx="14" fill="{c}" stroke="#8a7a3a" stroke-width="5"/>'
+        + "".join(f'<path d="M{x - w / 2 + 12} {y - h / 2 + 18 + 22 * k} h{w - 24}" stroke="#000000" stroke-width="4" opacity="0.14"/>' for k in range(int(h // 24)))
+        + "</g>"
+        for x, y, w, h, c, a in (
+            (170, 180, 260, 140, "#e8c95a", -6), (520, 130, 230, 120, "#c9dd6a", 4), (840, 190, 200, 130, "#e8c95a", 8),
+            (330, 620, 250, 120, "#c9dd6a", 5), (690, 600, 240, 130, "#e8c95a", -7), (1100, 500, 210, 180, "#d9b84a", 3),
+        )
+    )
+    return landscape(
+        data, seed=7, ground="#aebd62", patches=("#c3cf76", "#98a84e"), lair="#8a7a3a", extra=fields,
+        big=(apple_tree, apple_tree, haystack), medium=(wheat, wheat_b), small=(sunflowers, fence, bush_flower, cart, flowers),
+        landmarks=((windmill, 620, 180), (windmill, 1100, 520)),
+    )
+
+
+def landscape(data, seed, ground, patches, lair, big, medium, small, extra="", water=None, landmarks=()):
+    """A world map: scattered groves of the world's scenery, clear of the trail and the lair."""
+    boss = data["mapBoss"]
+    route = [(data["mapNodes"][0][0] - 120, data["mapNodes"][0][1] + 40), *data["mapNodes"], boss]
+    rng = random.Random(seed)
+
+    def free(x, y, gap):
+        if water and ((x - water[0]) / (water[2] + 45)) ** 2 + ((y - water[1]) / (water[3] + 45)) ** 2 < 1:
+            return False
+        return distance_to_route(x, y, route) >= gap and math.hypot(x - boss[0], y - boss[1]) >= 135 + gap / 3
+
+    pieces = []
+
+    def plant(build, x, y, scale, spacing, gap):
+        if not free(x, y, gap) or any(math.hypot(x - px, y - py) < spacing for px, py, _ in pieces):
+            return False
+        flip = -scale if rng.random() < 0.5 and build not in (cart, windmill) else scale
+        pieces.append((x, y, f'<g transform="translate({x:.0f} {y:.0f}) scale({flip:.2f} {scale:.2f}) translate(-80 -80)">{build()}</g>'))
+        return True
+
+    for build, x, y in landmarks:
+        pieces.append((x, y, f'<g transform="translate({x} {y}) scale(0.95) translate(-80 -80)">{build()}</g>'))
+    centres = []
+    for _ in range(2500):
+        x, y = rng.uniform(0, 1280), rng.uniform(0, 720)
+        if len(centres) < 12 and free(x, y, 105) and all(math.hypot(x - cx, y - cy) > 180 for cx, cy in centres):
+            centres.append((x, y))
+    for i, (cx, cy) in enumerate(centres):
+        builds, count = (big, 4) if i % 2 else (medium, 9)
+        planted = 0
+        for _ in range(120):
+            angle, reach = rng.uniform(0, 2 * math.pi), math.sqrt(rng.random()) * 80
+            scale = rng.uniform(0.65, 0.95) if i % 2 else rng.uniform(0.5, 0.7)
+            planted += plant(rng.choice(builds), cx + math.cos(angle) * reach, cy + math.sin(angle) * reach * 0.7, scale, 48 if i % 2 else 32, 82)
+            if planted == count:
+                break
+    for x in range(0, 1281, 52):
+        for y in (20, 708):
+            plant(rng.choice(medium), x + rng.uniform(-12, 12), y + rng.uniform(-10, 8), rng.uniform(0.55, 0.75), 30, 78)
+    for build in small:
+        for _ in range(7):
+            plant(build, rng.uniform(40, 1240), rng.uniform(70, 670), rng.uniform(0.3, 0.46), 62, 64)
+    pieces.sort(key=lambda piece: piece[1])
+
+    spots = "".join(
+        f'<ellipse cx="{rng.uniform(0, 1280):.0f}" cy="{rng.uniform(0, 720):.0f}" rx="{rng.uniform(30, 100):.0f}" ry="{rng.uniform(18, 45):.0f}" fill="{rng.choice(patches)}" opacity="0.65"/>'
+        for _ in range(55)
+    )
+    pool = ""
+    if water:
+        px, py, prx, pry, fill, rim = water
+        pool = ellipse(px, py, prx + 9, pry + 9, rim, stroke="none") + ellipse(px, py, prx, pry, fill) + ellipse(px - prx * 0.3, py - pry * 0.3, prx * 0.3, pry * 0.18, "#ffffff", stroke="none", extra='opacity="0.45"')
+    den = ellipse(boss[0], boss[1] + 18, 128, 100, lair, stroke="none", extra='opacity="0.8"') + ellipse(boss[0], boss[1] + 26, 96, 72, "#000000", stroke="none", extra='opacity="0.22"')
+    return f'<rect width="1280" height="720" fill="{ground}"/>{spots}{extra}{den}{pool}' + "".join(p[2] for p in pieces)
+
+
+PLAINS_ENEMIES = [plains_a, plains_b, plains_c, plains_fast, plains_armored, plains_swarm, plains_mole, plains_mound, plains_boss, plains_final]
+PLAINS_DECOR = [wheat, wheat_b, haystack, windmill, apple_tree, fence, sunflowers, bush_flower, cart, rock_p, flowers_p]
+
+
 MOUNTAIN_ENEMIES = [
     mountain_a, mountain_b, mountain_c, mountain_fast, mountain_armored,
     mountain_swarm, mountain_eagle, mountain_boss, mountain_final,
@@ -858,19 +1178,20 @@ def main():
     worlds = {
         "forest": (moss, SPRITES["enemies"][1], SPRITES["decor"][1], map_forest),
         "mountain": (snow, MOUNTAIN_ENEMIES, MOUNTAIN_DECOR, map_mountain),
+        "plains": (bloom, PLAINS_ENEMIES, PLAINS_DECOR, map_plains),
     }
     for world, (accent, enemies, decor, landscape) in worlds.items():
         folder = OUT / world
         ACCENT = accent
-        for build in SPRITES["towers"][1]:
+        for build in SPRITES["towers"][1] + [tower_sniper, tower_bomb]:
             write(folder / "towers", build.__name__, 128, build)
         for build in enemies:
-            write(folder / "enemies", build.__name__.replace("mountain_", "enemy_"), 128, build)
+            write(folder / "enemies", "enemy_" + build.__name__.split("_", 1)[1], 128, build)
         for build in decor:
             write(folder / "decor", build.__name__, 160, build)
         write_map(folder / "maps", f"map_{world}", landscape())
         print(f"{world}: {len(enemies)} enemies, {len(decor)} pieces of scenery")
-    for build in SPRITES["shots"][1]:
+    for build in SPRITES["shots"][1] + [shot_sniper, shot_bomb]:
         write(OUT / "shots", build.__name__, 128, build)
 
 

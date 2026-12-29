@@ -8,15 +8,10 @@ import { createWorld } from '../core/world.js';
  * `profile`, then `onProgress` is called to save it.
  */
 export function createSession(level, profile, onProgress = () => {}) {
-  const { difficulty, upgradeLevel, elementLevels, rangeLevel } = profile;
+  const { difficulty } = profile;
   const elements = unlockedElements(profile);
-  const world = createWorld(level, {
-    difficulty,
-    upgradeLevel,
-    elementLevels,
-    rangeLevel,
-    unlockedElements: elements,
-  });
+  // The profile carries everything bought with diamonds, under the names the world expects.
+  const world = createWorld(level, { ...profile, unlockedElements: elements });
   const clock = createClock(FIXED_DT);
   const session = {
     level,

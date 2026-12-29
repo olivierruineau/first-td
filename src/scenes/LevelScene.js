@@ -27,10 +27,13 @@ const ENEMY_STYLE = {
   armored: { size: 60, texture: 'enemy_armored' },
   swarm: { size: 38, texture: 'enemy_swarm' },
   eagle: { size: 70, texture: 'enemy_eagle' },
+  mole: { size: 58, texture: 'enemy_mole' },
   boss: { size: 82, texture: 'enemy_boss' },
   final: { size: 112, texture: 'enemy_final' },
 };
 const TOWER_SIZE = 60;
+// Specialisations that still point a weapon at their target.
+const AIMED = [null, 'sniper', 'bomb'];
 const SHOT_SIZE = 30;
 // Radians per millisecond at which a weapon follows its target.
 const TURN_SPEED = 0.012;
@@ -204,7 +207,8 @@ export class LevelScene extends Phaser.Scene {
       this.app.ui.hud.toast('BOSS FINAL !');
       this.cameras.main.shake(350, 0.005);
     }
-    if (type === 'frost') this.frost(x, y, radius);
+    if (type === 'frost') this.burst(x, y, radius, 0x80d8ff);
+    if (type === 'blast') this.burst(x, y, radius, 0xff9a2e);
     if (type === 'chain') this.lightning(points);
     if (type === 'shot') {
       this.fire(tower, target);
@@ -221,10 +225,9 @@ export class LevelScene extends Phaser.Scene {
     }
   }
 
-  /** A short burst showing how far the slow reaches. */
-  frost(x, y, radius) {
-    const burst = this.add.circle(x, y, radius, 0x80d8ff, 0.28).setDepth(DEPTH.range);
-    this.fade(burst, 320);
+  /** A short flash showing how far a slow or an explosion reaches. */
+  burst(x, y, radius, color) {
+    this.fade(this.add.circle(x, y, radius, color, 0.3).setDepth(DEPTH.range), 320);
   }
 
   lightning(points) {
@@ -283,7 +286,7 @@ export class LevelScene extends Phaser.Scene {
         spot.body.setTexture(this.skin(`${look}_base`));
         spot.top.setTexture(this.skin(`${look}_top`));
         // Elements are round: only weapons point somewhere.
-        if (tower.element) spot.top.setRotation(0);
+        if (!AIMED.includes(tower.element)) spot.top.setRotation(0);
         this.drawPips(spot, tower);
       }
     });
@@ -302,7 +305,7 @@ export class LevelScene extends Phaser.Scene {
   /** Weapons follow the enemy they are about to shoot. */
   aim(delta) {
     for (const { tower, top } of this.spots) {
-      if (!tower || tower.element) continue;
+      if (!tower || !AIMED.includes(tower.element)) continue;
       const target = pickTarget(tower);
       if (!target) continue;
       top.rotation = Phaser.Math.Angle.RotateTo(
@@ -317,7 +320,7 @@ export class LevelScene extends Phaser.Scene {
   fire(tower, target) {
     const spot = this.spots.find((s) => s.tower === tower);
     if (!spot) return;
-    if (!tower.element) spot.top.setRotation(this.bearing(tower, target));
+    if (AIMED.includes(tower.element)) spot.top.setRotation(this.bearing(tower, target));
     const size = TOWER_SIZE * this.size;
     spot.top.setDisplaySize(size * 1.12, size * 1.12);
     this.time.delayedCall(70, () => spot.top.active && spot.top.setDisplaySize(size, size));
@@ -363,6 +366,13 @@ export class LevelScene extends Phaser.Scene {
       const dx = enemy.x - (sprite.lastX ?? enemy.x);
       if (dx) sprite.setFlipX(dx < 0);
       sprite.lastX = enemy.x;
+      // A digging mole shows as a heap of earth.
+      if (enemy.type === 'mole' && sprite.hidden !== enemy.hidden) {
+        sprite.hidden = enemy.hidden;
+        const size = ENEMY_STYLE.mole.size * this.size;
+        sprite.setTexture(this.skin(enemy.hidden ? 'enemy_mound' : 'enemy_mole'));
+        sprite.setDisplaySize(size, size);
+      }
     }
     this.overlay.clear();
     for (const enemy of enemies) this.drawStatus(enemy);
@@ -370,6 +380,7 @@ export class LevelScene extends Phaser.Scene {
 
   /** Rings for the effects in progress, and the health bar once hurt. */
   drawStatus(enemy) {
+    if (enemy.hidden) return;
     const k = this.size;
     const boss = enemy.type === 'boss';
     const size = ENEMY_STYLE[enemy.final ? 'final' : enemy.type].size;
