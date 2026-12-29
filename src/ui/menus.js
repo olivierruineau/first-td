@@ -19,6 +19,7 @@ import {
   stars,
   UPGRADE_LABELS,
 } from './dom.js';
+import { CARDS } from './tutorialCards.js';
 
 // The frame of the map drawings, in which levels.json places the levels and the final boss.
 const MAP = { width: 1280, height: 720 };
@@ -155,12 +156,27 @@ export function createMenus(root) {
          ${arrow('next', next, '›')}
          ${announce ? `<div class="arrival">${world.name}</div>` : ''}
          <div class="corner top">${difficultyButtons('difficulty', profile.difficulty)}</div>
-         <div class="corner left">${button('slots', 'Menu')}${button('music', musicLabel)}</div>
+         <div class="corner left">
+           ${button('slots', 'Menu')}${button('music', musicLabel)}${button('guide', 'Aide')}
+         </div>
          <div class="corner right">
            <span class="stat">${diamonds(profile.diamonds)}</span>
            ${button('upgrades', 'Améliorations')}
          </div>`,
         entering ? `from-${entering}` : '',
+      );
+    },
+
+    /** Every card read so far, to read again. */
+    guide(seen) {
+      const cards = Object.entries(CARDS)
+        .filter(([id]) => seen.includes(id))
+        .map(([id, { title }]) => button('card', title, { value: id }));
+      show(
+        'guide',
+        `<h1>Aide</h1>
+         <div class="topics">${cards.join('') || '<p>Joue un niveau pour découvrir le jeu !</p>'}</div>
+         ${button('map', 'Retour à la carte')}`,
       );
     },
 

@@ -729,3 +729,300 @@ button.arrow b {
 .kind.split {
   background: #f2601c;
 }
+
+/* Tutorial pop-ups. */
+.tutorial {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(10 13 24 / 72%);
+  pointer-events: auto;
+}
+
+/* The result of the level stays visible for a moment. */
+.tutorial.delayed {
+  animation: appear 0.3s ease-out 1.2s both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.card-popup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  width: min(92%, 34em);
+  max-height: 96%;
+  overflow-y: auto;
+  padding: 0.8em 1.2em;
+  border: 0.2em solid #ffd84a;
+  border-radius: 1em;
+  background: #262d45;
+  text-align: center;
+  touch-action: pan-y;
+}
+
+.card-popup h2 {
+  font-size: 1.35em;
+}
+
+.card-popup .count {
+  margin-left: 0.6em;
+  color: #aab1c6;
+  font-size: 0.65em;
+  font-weight: 400;
+}
+
+.card-popup p {
+  font-size: 0.95em;
+  line-height: 1.3;
+}
+
+.card-popup img {
+  margin: 0;
+  vertical-align: 0;
+}
+
+.scene,
+.monsters,
+.versus,
+.emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scene,
+.monsters,
+.emblem {
+  width: 100%;
+  border-radius: 0.6em;
+  background: #5d9b45;
+}
+
+.scene {
+  position: relative;
+  justify-content: space-between;
+  padding: 0.3em 1em;
+}
+
+.turret {
+  position: relative;
+  display: inline-block;
+  width: 4.6em;
+  height: 4.6em;
+}
+
+.turret img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.turret.aimed .top {
+  rotate: 90deg;
+}
+
+.targets {
+  display: flex;
+  align-items: center;
+}
+
+.target {
+  position: relative;
+  width: 3.6em;
+  height: 3.6em;
+}
+
+.target img {
+  width: 100%;
+  height: 100%;
+  scale: -1 1;
+}
+
+/* What the tower does to its targets, shown when the shot arrives. */
+.target::after {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  border: 0.2em solid transparent;
+  border-radius: 50%;
+  opacity: 0;
+  animation: struck 1.6s infinite;
+}
+
+.ice .target::after {
+  border-color: #80d8ff;
+  background: rgb(128 216 255 / 40%);
+}
+
+.fire .target::after {
+  border-color: #ff7319;
+  background: rgb(255 115 25 / 40%);
+}
+
+.electric .target::after {
+  border-color: #fff06a;
+  border-style: dashed;
+}
+
+.electric .target:nth-child(2)::after {
+  animation-delay: 0.15s;
+}
+
+.electric .target:nth-child(3)::after {
+  animation-delay: 0.3s;
+}
+
+.bomb .target::after {
+  inset: -8%;
+  background: rgb(255 154 46 / 60%);
+}
+
+.sniper .target::after,
+.plain .target::after {
+  border-color: #fff;
+}
+
+.teleport .target::after {
+  border-color: #d9a0ff;
+  background: rgb(217 160 255 / 40%);
+}
+
+.teleport .target img {
+  animation: sent-back 1.6s infinite;
+}
+
+.teleport .targets {
+  margin-right: 5em;
+}
+
+.magic .targets {
+  padding: 0.2em;
+  border: 0.15em dashed #8fffd8;
+  border-radius: 3em;
+  background: rgb(143 255 216 / 25%);
+}
+
+.magic > .turret {
+  filter: drop-shadow(0 0 0.5em #8fffd8);
+}
+
+.flying-shot {
+  position: absolute;
+  top: calc(50% - 1em);
+  width: 2em;
+  height: 2em;
+  animation: fly 1.6s linear infinite;
+}
+
+@keyframes fly {
+  0% {
+    left: 5em;
+    opacity: 1;
+  }
+
+  45% {
+    left: calc(100% - 5.5em);
+    opacity: 1;
+  }
+
+  46%,
+  100% {
+    left: calc(100% - 5.5em);
+    opacity: 0;
+  }
+}
+
+@keyframes struck {
+  0%,
+  44% {
+    opacity: 0;
+  }
+
+  50%,
+  75% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sent-back {
+  0%,
+  46% {
+    translate: 0 0;
+  }
+
+  60%,
+  90% {
+    translate: 5em 0;
+  }
+}
+
+.monsters {
+  gap: 1em;
+  padding: 0.2em;
+}
+
+.monsters img {
+  width: 5em;
+  height: 5em;
+}
+
+.versus {
+  gap: 2em;
+}
+
+.versus figure {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.2em 0.7em;
+  border-radius: 0.6em;
+  font-weight: 700;
+}
+
+.versus .turret {
+  width: 3em;
+  height: 3em;
+}
+
+.versus .good {
+  background: #2f8f4e;
+}
+
+.versus .bad {
+  background: #8a3f3f;
+}
+
+.emblem {
+  gap: 1.5em;
+  padding: 0.4em;
+}
+
+.emblem > img {
+  width: 3.5em;
+  height: 3.5em;
+}
+
+/* The help screen: one button per card read. */
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8cqw;
+  max-width: 92%;
+}
+
+.topics button {
+  font-size: 0.85em;
+}

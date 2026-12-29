@@ -7,6 +7,7 @@ import {
   createProfile,
   isLevelUnlocked,
 } from './core/profile.js';
+import { levelCards, markSeen, unlockedCards, unseen } from './core/tutorial.js';
 import levels from './data/levels.json';
 import { createSaves, SLOT_COUNT } from './game/saves.js';
 import { createSession } from './game/session.js';
@@ -69,7 +70,22 @@ function redraw() {
   if (scene?.sys.isActive()) scene.scene.restart();
 }
 
+/** Shows the cards not read yet among `ids`, and remembers each one once read. */
+function teach(ids, options = {}) {
+  const due = unseen(app.profile, ids);
+  if (!due.length) return false;
+  app.ui.tutorial.show(due, {
+    ...options,
+    onRead(id) {
+      markSeen(app.profile, id);
+      persist();
+    },
+  });
+  return true;
+}
+
 function leaveLevel() {
+  app.ui.tutorial.hide();
   if (!app.session) return;
   app.session = null;
   app.ui.hud.hide();
@@ -99,13 +115,24 @@ function showMap({ entering = null, announce = false } = {}) {
 
 function openLevel(id) {
   app.levelId = id;
+  const level = levels.levels[id - 1];
   const opens = openedBy(id);
-  app.session = createSession(levels.levels[id - 1], app.profile, persist);
-  app.session.opens = opens;
-  app.session.last = id === levels.levels.length;
+  const session = createSession(level, app.profile, () => {
+    persist();
+    // What the victory opens is shown over the result, once it has been read.
+    teach(unlockedCards(app.profile), { delayed: true });
+  });
+  session.opens = opens;
+  session.last = id === levels.levels.length;
+  app.session = session;
   app.ui.menus.hide();
   app.ui.hud.show(null);
+  app.ui.tutorial.hide();
   redraw();
+  // The game waits while the cards are read.
+  session.paused = teach([...unlockedCards(app.profile), ...levelCards(level)], {
+    onClose: () => (session.paused = false),
+  });
 }
 
 function pause() {
@@ -173,6 +200,9 @@ app.ui = createUI(document.querySelector('#ui'), {
     if (isLevelUnlocked(app.profile, id)) openLevel(id);
   },
   upgrades: () => app.ui.menus.upgrades(app.profile),
+  guide: () => app.ui.menus.guide(app.profile.seen),
+  card: (id) => app.ui.tutorial.show([id]),
+  'next-card': () => app.ui.tutorial.next(),
   upgrade: () => buy(buyUpgrade),
   'element-upgrade': (id) => buy((profile) => buyElementUpgrade(profile, id)),
   'diamond-upgrade': (id) => buy((profile) => buyDiamondUpgrade(profile, id)),

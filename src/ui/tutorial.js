@@ -1,0 +1,103 @@
+import { button } from './dom.js';
+import { CARDS } from './tutorialCards.js';
+
+const SPRITES = Object.fromEntries(
+  Object.entries(
+    import.meta.glob(
+      ['../../assets/sprites/*/{towers,enemies}/*.svg', '../../assets/sprites/shots/*.svg'],
+      { eager: true, query: '?url', import: 'default' },
+    ),
+  ).map(([path, url]) => {
+    const [, folder, name] = path.match(/sprites\/(\w+)\/(?:\w+\/)?(\w+)\.svg$/);
+    return [folder === 'shots' ? name : `${folder}/${name}`, url];
+  }),
+);
+
+const image = (name, extra = '') => `<img src="${SPRITES[name]}" alt="" ${extra} />`;
+/** A tower is its base and, over it, the part that turns; weapons point to the right. */
+const tower = (name, extra = '') =>
+  `<span class="turret ${extra}">${image(`${name}_base`)}${image(`${name}_top`, 'class="top"')}</span>`;
+
+/** A tower at work: its shot flies to the monsters, where the effect shows. */
+function scene({ tower: name, shot, targets, effect = 'plain', aimed, friend }) {
+  const ally = friend ? tower(friend, 'aimed friend') : '';
+  const monsters = targets.map((target) => `<span class="target">${image(target)}</span>`);
+  return `<div class="scene ${effect}">
+    ${tower(name, aimed ? 'aimed' : '')}
+    ${friend ? '' : image(shot, 'class="flying-shot"')}
+    <div class="targets">${ally}${monsters.join('')}</div>
+  </div>`;
+}
+
+const monsters = (names) =>
+  `<div class="monsters">${names.map((name) => image(name)).join('')}</div>`;
+
+const versus = ({ good, bad }) => `<div class="versus">
+  <figure class="good">${tower(good)}<figcaption>✔ Fait très mal</figcaption></figure>
+  <figure class="bad">${tower(bad)}<figcaption>✘ Peu d’effet</figcaption></figure>
+</div>`;
+
+/** Icons, or towers for the upgrades that concern them. */
+const emblem = (items) =>
+  `<div class="emblem">${items
+    .map((item) => (SPRITES[`${item}_base`] ? tower(item) : `<img src="${item}" alt="" />`))
+    .join('')}</div>`;
+
+function picture(card) {
+  if (card.scene) return scene(card.scene);
+  if (card.emblem) return emblem(card.emblem);
+  return monsters(card.monsters) + (card.versus ? versus(card.versus) : '');
+}
+
+/** The pop-up cards, shown over everything else. */
+export function createTutorial(root) {
+  let queue = [];
+  let index = 0;
+  let options = {};
+
+  function hide() {
+    root.hidden = true;
+    root.innerHTML = '';
+    queue = [];
+  }
+
+  function draw() {
+    const card = CARDS[queue[index]];
+    const last = index === queue.length - 1;
+    const count = queue.length > 1 ? `<span class="count">${index + 1}/${queue.length}</span>` : '';
+    root.innerHTML = `<div class="tutorial${options.delayed && index === 0 ? ' delayed' : ''}">
+      <section class="card-popup" role="dialog" aria-label="${card.title}">
+        <h2>${card.title}${count}</h2>
+        ${picture(card)}
+        ${card.lines.map((line) => `<p>${line}</p>`).join('')}
+        ${button('next-card', last ? 'Compris !' : 'Suivant ▶')}
+      </section>
+    </div>`;
+    root.hidden = false;
+  }
+
+  return {
+    hide,
+
+    /**
+     * Shows the cards of `ids` one after the other. `onRead` is told each card left, `onClose` runs
+     * after the last; `delayed` lets the screen below be seen first.
+     */
+    show(ids, config = {}) {
+      queue = ids;
+      index = 0;
+      options = config;
+      draw();
+    },
+
+    next() {
+      if (!queue.length) return;
+      options.onRead?.(queue[index]);
+      index += 1;
+      if (index < queue.length) return draw();
+      const { onClose } = options;
+      hide();
+      onClose?.();
+    },
+  };
+}
