@@ -12,6 +12,7 @@ import {
   stars,
   WAVE_KINDS,
 } from './dom.js';
+import { medalName } from './achievements.js';
 
 const TEMPLATE = `
   <div class="hurt"></div>
@@ -38,6 +39,7 @@ const TEMPLATE = `
     <h1 data-field="result"></h1>
     <div data-field="reward"></div>
     <p data-field="summary"></p>
+    <p data-field="medals"></p>
     ${button('restart', 'Rejouer')}
     ${button('map', 'Carte')}
   </section>
@@ -55,6 +57,7 @@ export function createHud(root) {
   let popoverKey = '';
   let previewKey = '';
   let toastTimer;
+  let medalsTold = 0;
 
   // Rewriting unchanged text every frame would cost layout work on phones.
   const write = (element, text) => {
@@ -165,6 +168,11 @@ export function createHud(root) {
       write(field('speed'), `×${speed}`);
       syncPreview(session);
       syncPopover(session);
+      const { newMedals } = session;
+      if (newMedals.length > medalsTold) {
+        this.toast(`Succès : ${medalName(newMedals.at(-1))} !`);
+        medalsTold = newMedals.length;
+      }
       if (world.ended && screen('end').hidden) {
         write(field('result'), world.victory ? 'Victoire !' : 'Défaite…');
         const news = session.newElements
@@ -185,6 +193,8 @@ export function createHud(root) {
             ? `Vies restantes : ${world.lives}/${world.maxLives}.${opened}${news}`
             : 'Essaie une autre place pour tes tours !',
         );
+        const won = newMedals.map(medalName).join(', ');
+        write(field('medals'), won ? `🏅 ${won}` : '');
         screen('end').hidden = false;
       }
     },
@@ -198,6 +208,7 @@ export function createHud(root) {
       popover.hidden = true;
       popoverKey = '';
       previewKey = '';
+      medalsTold = 0;
       toast.hidden = true;
     },
 

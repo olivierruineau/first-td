@@ -30,6 +30,13 @@ Une fiche illustrée présente chaque nouveauté, une fois par partie : tours, a
 à la victoire qui les débloque, monstres à l'ouverture du niveau où ils arrivent. Le bouton « Aide » de
 la carte permet de les relire. Textes dans `src/ui/tutorialCards.js`, moments dans `src/core/tutorial.js`.
 
+## Succès
+
+Douze succès à trois médailles (bronze, argent, or), comptés par partie, ouverts par le bouton « Succès »
+de la carte. Ce qui se déduit de la sauvegarde (niveaux, étoiles, diamants dépensés) compte pour le
+passé ; monstres, tours, or et vagues en avance sont comptés depuis leur arrivée. Règles dans
+`src/core/achievements.js`, textes dans `src/ui/achievements.js`.
+
 ## Installer sur un téléphone
 
 - Android (Chrome) : menu ⋮ puis « Installer l'application ».

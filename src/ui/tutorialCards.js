@@ -60,6 +60,15 @@ export const CARDS = {
     emblem: [diamondIcon],
   },
 
+  medals: {
+    title: 'Les succès',
+    lines: [
+      'Vaincre des monstres, poser des tours, gagner sans perdre de vie… tout compte !',
+      'Sur la carte, touche « Succès » pour voir tes médailles : bronze, argent et or.',
+    ],
+    emblem: [lifeIcon, goldIcon, diamondIcon],
+  },
+
   ice: tower(
     'ice',
     'Glace',

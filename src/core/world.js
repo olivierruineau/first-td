@@ -185,6 +185,7 @@ export function createWorld(level, options = {}) {
     });
     world.towers[spot].invested = level.towerCost;
     built.push(world.towers[spot]);
+    emit('build', { cost: level.towerCost });
     return true;
   };
 
@@ -195,6 +196,7 @@ export function createWorld(level, options = {}) {
     if (world.gold < cost) return false;
     world.gold -= cost;
     tower.invested += cost;
+    emit('evolve', { cost });
     return evolveTower(tower);
   };
 
@@ -218,6 +220,7 @@ export function createWorld(level, options = {}) {
     if (!specializeTower(tower, element, power)) return false;
     world.gold -= cost;
     tower.invested += cost;
+    emit('specialize', { element, cost });
     return true;
   };
 
