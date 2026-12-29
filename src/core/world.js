@@ -11,7 +11,6 @@ import {
   specializeTower,
   updateInRange,
 } from './tower.js';
-import { levelWaves } from './waves.js';
 
 /**
  * State and rules of one level attempt. Call step() once per FIXED_DT; read `events` to react
@@ -27,7 +26,7 @@ export function createWorld(level, options = {}) {
     hpScale = 1,
   } = options;
   const path = createPath(level.path);
-  const waves = levelWaves(level);
+  const { waves } = level;
   const world = {
     level,
     path,
@@ -109,6 +108,9 @@ export function createWorld(level, options = {}) {
     pending = script.next().value ?? null;
   };
   resume();
+
+  /** The wave about to start, during the pause before it. */
+  world.upcomingWave = () => (!world.ended && pending?.gap ? waves[world.waveIndex] : null);
 
   world.canCallNextWave = () => !world.ended && !!pending?.gap && world.enemiesAlive <= 0;
 

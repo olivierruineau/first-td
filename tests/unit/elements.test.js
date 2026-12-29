@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createEnemy } from '../../src/core/enemy.js';
+import { createEnemy, damageEnemy } from '../../src/core/enemy.js';
 import { createPath } from '../../src/core/path.js';
 import { createProjectile, stepProjectile } from '../../src/core/projectile.js';
 import { createTower, evolveTower, specializeTower } from '../../src/core/tower.js';
@@ -56,5 +56,14 @@ describe('elements', () => {
   it('gets stronger with its upgrades', () => {
     expect(strike('fire', [500], 1.5).enemies[0].dps).toBeCloseTo(27);
     expect(strike('ice', [500], 1.5).enemies[0].slowTime).toBeCloseTo(3.75);
+  });
+
+  it('armour halves blows but not burns', () => {
+    const tower = createTower([0, 0], { towerDamage: 10, towerRange: 100, towerFireRate: 1 });
+    const armored = { ...enemyAt(500), type: 'armored' };
+    damageEnemy(armored, tower.damage, () => {});
+    expect(armored.hp).toBe(95);
+    damageEnemy(armored, tower.damage, () => {}, { pierce: true });
+    expect(armored.hp).toBe(85);
   });
 });
