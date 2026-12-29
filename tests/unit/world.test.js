@@ -160,6 +160,20 @@ describe('world', () => {
     expect(world.callNextWave()).toBe(false);
   });
 
+  it('pays for a wave called early, except the first one', () => {
+    const wave = { count: 1, interval: 1, delay: 10, hp: 5, speed: 1000, gold: 7, livesCost: 1 };
+    const world = createWorld(level({ waves: [wave, wave, wave] }));
+    expect(world.earlyBonus()).toBe(0);
+    world.callNextWave();
+    expect(world.gold).toBe(100);
+    // The enemy escapes, then 7.5 s of the pause are left.
+    run(world, 3.5);
+    expect(world.earlyBonus()).toBe(4);
+    world.callNextWave();
+    expect(world.gold).toBe(104);
+    expect(world.takeEvents()).toContainEqual({ type: 'bonus', gold: 4 });
+  });
+
   it('keeps the range of each tower separate', () => {
     // At 130 px from the path, only an evolved tower (144 px) can reach it.
     const world = createWorld(

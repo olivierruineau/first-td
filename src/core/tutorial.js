@@ -20,6 +20,7 @@ export function levelCards(level) {
   const marks = [...types].map((type) => affinities[type]?.mark).filter(Boolean);
   return [
     ...(level.id === 1 ? ['welcome', 'gold'] : []),
+    ...(level.id >= 2 ? ['early'] : []),
     ...ENEMY_CARDS.filter((type) => types.has(type)),
     ...new Set(marks),
   ];
@@ -34,5 +35,8 @@ export function markSeen(profile, id) {
 /** What a game started before the tutorial has already been through. */
 export function passedCards(profile, levels) {
   const done = levels.filter((level) => profile.completedLevels.includes(level.id));
-  return [...new Set([...done.flatMap(levelCards), ...unlockedCards(profile)])];
+  const passed = new Set([...done.flatMap(levelCards), ...unlockedCards(profile)]);
+  // The bonus for early waves is newer than those games: they are told about it too.
+  passed.delete('early');
+  return [...passed];
 }

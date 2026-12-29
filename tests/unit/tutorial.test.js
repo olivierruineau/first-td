@@ -55,7 +55,8 @@ describe('tutorial', () => {
     delete profile.seen;
     const seen = loaded(profile).seen;
     expect(seen).toEqual(expect.arrayContaining(['welcome', 'ice', 'electric', 'range', 'snow']));
-    expect(unseen(loaded(profile), levelCards(levels.levels[9]))).toEqual(['eagle']);
+    // The early wave bonus came after those games, so they still hear about it.
+    expect(unseen(loaded(profile), levelCards(levels.levels[9]))).toEqual(['early', 'eagle']);
     expect(loaded(after(8)).seen).toEqual([]);
   });
 });
