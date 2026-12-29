@@ -1,7 +1,9 @@
 // Keys are `name` for what every world shares, `world/name` for the rest.
 const keyed = (modules) =>
   Object.entries(modules).map(([path, url]) => {
-    const [, world, name] = path.match(/sprites\/(?:(forest|mountain)\/)?\w+\/(\w+)\.\w+$/);
+    const [, world, name] = path.match(
+      /sprites\/(?:(\w+)\/)?(?:towers|enemies|decor|shots|backgrounds)\/(\w+)\.\w+$/,
+    );
     return [world ? `${world}/${name}` : name, url];
   });
 

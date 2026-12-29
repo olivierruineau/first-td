@@ -164,6 +164,26 @@ button.next-wave:disabled {
   background: #7a5232;
 }
 
+.kind.plains.standard {
+  background: #8fbf4f;
+}
+
+.kind.plains.fast {
+  background: #c9a27a;
+}
+
+.kind.plains.armored {
+  background: #7a5c3a;
+}
+
+.kind.plains.swarm {
+  background: #a8c93c;
+}
+
+.kind.mole {
+  background: #6b5368;
+}
+
 .popover {
   position: absolute;
   display: flex;
@@ -575,4 +595,58 @@ button.arrow b {
   100% {
     opacity: 0;
   }
+}
+
+.ice,
+.fire,
+.electric,
+.sniper,
+.bomb {
+  color: #fff;
+}
+
+.sniper {
+  --element: #4d6b3a;
+}
+
+.bomb {
+  --element: #8a3f3f;
+}
+
+/* Many specialisations wrap on several lines. */
+.popover .elements {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 25em;
+}
+
+.popover .elements button {
+  padding-block: 0.15em;
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1cqw;
+  max-width: 96%;
+}
+
+.cards.many .card {
+  min-width: 7.4em;
+  gap: 0.15em;
+  padding: 0.3em 0.5em;
+}
+
+.cards.many small {
+  display: none;
+}
+
+/* The market has to fit on a phone held sideways. */
+[data-menu='upgrades'] {
+  gap: 1.1cqw;
+}
+
+[data-menu='upgrades'] h1 {
+  font-size: 1.4em;
 }

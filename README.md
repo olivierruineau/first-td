@@ -9,6 +9,7 @@ Jouer : https://olivierruineau.github.io/first-td/
 |---|---|---|
 | La forêt | 1 à 6 | Découverte des tours et des éléments |
 | La montagne | 7 à 12 | Aigles qui volent tout droit ; yéti, golems et Colosse de givre ; amélioration Portée |
+| Les plaines | 13 à 18 | Taupes qui creusent ; spécialisations Sniper et Bombes ; amélioration Cadence |
 
 Un monde s'ouvre en battant le dernier niveau du précédent ; des flèches sur la carte permettent
 d'y revenir. Résistances et faiblesses aux éléments se règlent monstre par monstre
@@ -33,6 +34,7 @@ npm run dev               # serveur de développement
 npm run dev -- --host     # pour tester depuis un téléphone sur le même réseau
 npm run check             # lint, format, tests, build (dans dist/web)
 npm run balance           # difficulté de chaque niveau, mesurée par des joueurs automatiques
+npm run world -- plains   # reconstruit et équilibre un monde depuis tools/worlds/plains.json
 ```
 
 ## Structure

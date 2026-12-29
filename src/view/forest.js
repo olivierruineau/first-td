@@ -31,6 +31,13 @@ export const MOUNTAIN = {
   groves: 8,
   perGrove: 11,
 };
+export const PLAINS = {
+  trees: ['wheat', 'wheat_b', 'wheat', 'apple_tree', 'haystack'],
+  undergrowth: ['fence', 'sunflowers', 'bush_flower'],
+  small: ['flowers_p', 'rock_p', 'sunflowers'],
+  groves: 8,
+  perGrove: 12,
+};
 // Distance kept from the middle of the road and from the tower spots.
 const CLEAR = { tree: { path: 58, spot: 66 }, small: { path: 44, spot: 52 } };
 

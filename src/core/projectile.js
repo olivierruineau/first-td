@@ -37,6 +37,18 @@ function lightning({ target, damage, power }, enemies, { onDeath, onEffect }) {
   if (points.length > 1) onEffect('chain', { points });
 }
 
+/** Everything close to the target takes part of the blow. */
+function blast({ target, damage, power }, enemies, { onDeath, onEffect }) {
+  const { radius, damageRatio } = ELEMENTS.bomb;
+  const reach = radius * power;
+  for (const enemy of enemies) {
+    if (enemy !== target && distance(enemy, target) <= reach) {
+      damageEnemy(enemy, damage * damageRatio, onDeath);
+    }
+  }
+  onEffect('blast', { x: target.x, y: target.y, radius: reach });
+}
+
 function impact(projectile, enemies, handlers) {
   const { target, damage, element, power } = projectile;
   damageEnemy(target, damage, handlers.onDeath, { element });
@@ -47,6 +59,8 @@ function impact(projectile, enemies, handlers) {
     burnEnemy(target, damage * burnRatio * power, duration);
   } else if (element === 'electric') {
     lightning(projectile, enemies, handlers);
+  } else if (element === 'bomb') {
+    blast(projectile, enemies, handlers);
   }
 }
 

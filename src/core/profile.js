@@ -1,8 +1,8 @@
 import {
+  DIAMOND_UPGRADES,
   ELEMENT_UPGRADE,
   ELEMENTS,
   PERMANENT_UPGRADE,
-  RANGE_UPGRADE,
   STAR_DIAMONDS,
   STAR_THRESHOLDS,
 } from '../data/rules.js';
@@ -16,7 +16,7 @@ export function createProfile(difficulty = 'medium') {
     completedLevels: [],
     stars: {},
     upgradeLevel: 0,
-    rangeLevel: 0,
+    ...Object.fromEntries(Object.values(DIAMOND_UPGRADES).map((u) => [u.field, 0])),
     elementLevels: {},
   };
 }
@@ -86,15 +86,20 @@ export function buyElementUpgrade(profile, id) {
   return true;
 }
 
-export const rangeUnlocked = (profile) => isLevelUnlocked(profile, RANGE_UPGRADE.fromLevel);
+export const upgradeUnlocked = (profile, id) =>
+  isLevelUnlocked(profile, DIAMOND_UPGRADES[id].fromLevel);
 
-export const rangeUpgradeCost = (profile) => RANGE_UPGRADE.baseCost * (profile.rangeLevel + 1);
+export const diamondUpgradeCost = (profile, id) => {
+  const { field, baseCost } = DIAMOND_UPGRADES[id];
+  return baseCost * (profile[field] + 1);
+};
 
-export function buyRangeUpgrade(profile) {
-  const cost = rangeUpgradeCost(profile);
-  if (!rangeUnlocked(profile) || profile.rangeLevel >= RANGE_UPGRADE.maxLevel) return false;
+export function buyDiamondUpgrade(profile, id) {
+  const { field, maxLevel } = DIAMOND_UPGRADES[id];
+  const cost = diamondUpgradeCost(profile, id);
+  if (!upgradeUnlocked(profile, id) || profile[field] >= maxLevel) return false;
   if (profile.diamonds < cost) return false;
   profile.diamonds -= cost;
-  profile.rangeLevel += 1;
+  profile[field] += 1;
   return true;
 }

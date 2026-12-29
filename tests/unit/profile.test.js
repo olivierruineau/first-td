@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buyElementUpgrade,
-  buyRangeUpgrade,
+  buyDiamondUpgrade,
   buyUpgrade,
   completeLevel,
   createProfile,
@@ -70,9 +70,10 @@ describe('profile', () => {
 
   it('sells the range upgrade once the mountain is reached', () => {
     const profile = { ...createProfile(), diamonds: 500, completedLevels: [1, 2, 3, 4, 5] };
-    expect(buyRangeUpgrade(profile)).toBe(false);
+    expect(buyDiamondUpgrade(profile, 'range')).toBe(false);
     completeLevel(profile, 6);
-    expect([1, 2, 3, 4].map(() => buyRangeUpgrade(profile))).toEqual([true, true, true, false]);
+    const buys = [1, 2, 3, 4].map(() => buyDiamondUpgrade(profile, 'range'));
+    expect(buys).toEqual([true, true, true, false]);
     expect(profile).toMatchObject({ diamonds: 320, rangeLevel: 3 });
   });
 });

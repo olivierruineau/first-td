@@ -9,6 +9,7 @@ export const ENEMY_SCALE = {
   armored: 1.15,
   swarm: 0.6,
   eagle: 1,
+  mole: 0.9,
   boss: 1.8,
 };
 // Share of a blow that gets through armour. Burns ignore it.
@@ -28,22 +29,37 @@ export const AFFINITIES = {
   mountain: { armored: FROST, boss: FROST },
 };
 
-// Diamonds: a range upgrade sold once the second world is reached.
-export const RANGE_UPGRADE = { bonus: 0.08, maxLevel: 3, baseCost: 30, fromLevel: 7 };
+// Diamonds: each world reached adds an upgrade to the market. `field` is where the profile keeps it.
+export const DIAMOND_UPGRADES = {
+  range: { field: 'rangeLevel', fromLevel: 7, bonus: 0.08, maxLevel: 3, baseCost: 30 },
+  rate: { field: 'rateLevel', fromLevel: 13, bonus: 0.06, maxLevel: 3, baseCost: 30 },
+};
 
 // Share of the gold spent on a tower given back when selling it.
 export const SELL_REFUND = 0.7;
 
 /**
- * An element is offered once its `introLevel` is reached; giving it to a tower costs `cost` gold. Ice slows everything around the
- * target, fire burns the target for a share of the tower's damage each second, electricity jumps
- * from enemy to enemy.
+ * A specialisation is offered once its `introLevel` is reached; giving it to a tower costs `cost`
+ * gold. Ice slows everything around the target, fire burns it for a share of the tower's damage each
+ * second, electricity jumps from enemy to enemy, the sniper reaches far and hits hard but slowly at
+ * the toughest enemy, bombs hurt everything near the target.
  */
 export const ELEMENTS = {
   ice: { introLevel: 3, cost: 40, radius: 90, multiplier: 0.5, duration: 2.5, vulnerability: 0.4 },
   fire: { introLevel: 4, cost: 55, burnRatio: 0.8, duration: 3 },
   electric: { introLevel: 5, cost: 60, jumps: 2, range: 130, damageRatio: 0.55 },
+  sniper: {
+    introLevel: 13,
+    cost: 70,
+    rangeMultiplier: 1.6,
+    damageMultiplier: 3,
+    fireRateMultiplier: 0.4,
+  },
+  bomb: { introLevel: 15, cost: 75, radius: 65, damageRatio: 0.7 },
 };
+
+// A mole walks above ground, then digs: hidden, it cannot be hit.
+export const MOLE = { above: 3, below: 1.4 };
 
 // A victory is rated by the share of lives left. Stars are kept per level and difficulty.
 export const STAR_THRESHOLDS = [0.9, 0.5];

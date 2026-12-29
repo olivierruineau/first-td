@@ -1,16 +1,18 @@
-import { PERMANENT_UPGRADE, RANGE_UPGRADE, TOWER } from '../data/rules.js';
+import { DIAMOND_UPGRADES, ELEMENTS, PERMANENT_UPGRADE, TOWER } from '../data/rules.js';
 import { distance } from './math.js';
 
 export const baseRange = (level, rangeLevel = 0) =>
-  level.towerRange * (1 + RANGE_UPGRADE.bonus * rangeLevel);
+  level.towerRange * (1 + DIAMOND_UPGRADES.range.bonus * rangeLevel);
 
-export function createTower([x, y], level, upgradeLevel = 0, rangeLevel = 0) {
+/** `upgrades` are the levels bought with diamonds. */
+export function createTower([x, y], level, upgrades = {}) {
+  const { upgradeLevel = 0, rangeLevel = 0, rateLevel = 0 } = upgrades;
   return {
     x,
     y,
     damage: level.towerDamage * (1 + PERMANENT_UPGRADE.damageBonus * upgradeLevel),
     range: baseRange(level, rangeLevel),
-    fireRate: level.towerFireRate,
+    fireRate: level.towerFireRate * (1 + DIAMOND_UPGRADES.rate.bonus * rateLevel),
     level: 0,
     element: null,
     power: 1,
@@ -32,14 +34,19 @@ export function evolveTower(tower) {
 
 export function specializeTower(tower, element, power = 1) {
   if (canEvolve(tower) || tower.element) return false;
+  const { rangeMultiplier = 1, damageMultiplier, fireRateMultiplier = 1 } = ELEMENTS[element];
   tower.element = element;
   tower.power = power;
+  tower.range *= rangeMultiplier;
+  tower.fireRate *= fireRateMultiplier;
+  // Specialisations that hit harder also gain from their upgrades this way.
+  if (damageMultiplier) tower.damage *= damageMultiplier * power;
   return true;
 }
 
 /** Keeps enemies in the order they entered range, which decides ties between targets. */
 export function updateInRange(tower, enemies) {
-  const reaches = (enemy) => distance(tower, enemy) <= tower.range + enemy.radius;
+  const reaches = (enemy) => !enemy.hidden && distance(tower, enemy) <= tower.range + enemy.radius;
   tower.inRange = tower.inRange.filter((enemy) => !enemy.removed && reaches(enemy));
   for (const enemy of enemies) {
     if (reaches(enemy) && !tower.inRange.includes(enemy)) tower.inRange.push(enemy);
@@ -48,11 +55,13 @@ export function updateInRange(tower, enemies) {
 
 const remaining = (enemy) => enemy.route.length - enemy.progress;
 
-/** The enemy closest to getting out. */
+/** The enemy closest to getting out; a sniper goes for the toughest one first. */
 export function pickTarget(tower) {
+  const toughness = tower.element === 'sniper' ? (enemy) => enemy.hp : () => 0;
   let best = null;
   for (const enemy of tower.inRange) {
-    if (!best || remaining(enemy) < remaining(best)) best = enemy;
+    const harder = best && toughness(enemy) - toughness(best);
+    if (!best || harder > 0 || (harder === 0 && remaining(enemy) < remaining(best))) best = enemy;
   }
   return best;
 }

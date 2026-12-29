@@ -9,7 +9,11 @@ export const ELEMENT_LABELS = {
   ice: { name: 'Glace', effect: 'gèle et fragilise' },
   fire: { name: 'Feu', effect: 'brûle' },
   electric: { name: 'Électricité', effect: 'rebondit' },
+  sniper: { name: 'Sniper', effect: 'loin et fort' },
+  bomb: { name: 'Bombes', effect: 'explose' },
 };
+
+export const UPGRADE_LABELS = { range: 'Portée', rate: 'Cadence' };
 
 // `hint` is shown once the element that counters the enemy is available, or always without one.
 export const WAVE_KINDS = {
@@ -25,6 +29,13 @@ export const WAVE_KINDS = {
     armored: { name: 'Golems', element: 'fire', hint: 'de givre : le feu, pas la glace' },
     swarm: { name: 'Chauves-souris', element: 'electric', hint: 'l’éclair rebondit' },
     eagle: { name: 'Aigles', hint: 'ils volent tout droit !' },
+  },
+  plains: {
+    standard: { name: 'Lutins' },
+    fast: { name: 'Lièvres' },
+    armored: { name: 'Tortues', element: 'fire', hint: 'le feu perce leur carapace' },
+    swarm: { name: 'Criquets', element: 'bomb', hint: 'une bombe en touche plein' },
+    mole: { name: 'Taupes', hint: 'sous terre, on ne peut pas les toucher' },
   },
 };
 // Said when a boss made of the world's element comes.
