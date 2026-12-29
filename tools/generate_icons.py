@@ -25,6 +25,19 @@ def sprite(body, x, y, size, turn=0):
     return f'<svg x="{x}" y="{y}" width="{size}" height="{size}" viewBox="0 0 128 128" overflow="visible">{body}</svg>'
 
 
+def mascot():
+    """The little red devil of the icon."""
+    horns = art.path("M40 42 L30 20 L54 34 Z", "#f1e3c2", width=4) + art.path("M88 42 L98 20 L74 34 Z", "#f1e3c2", width=4)
+    shape = "M28 74 C26 44 44 30 64 30 C84 30 102 44 100 74 C99 94 84 102 64 102 C44 102 29 94 28 74 Z"
+    mouth = art.path("M50 84 Q64 92 78 84", width=4) + art.path("M55 86 l4 8 l5 -6 Z", "#ffffff", width=2.5)
+    return (
+        art.shadow(64, 104, 36, 9) + art.feet(46, 82, 101, "#a92a22") + horns + art.flat(shape, "#d9402f")
+        + art.flat("M84 40 C98 52 100 66 98 78 C94 94 82 99 70 101 C86 88 92 70 84 40 Z", "#a92a22")
+        + art.ellipse(48, 46, 11, 7, "#ff8a6a", stroke="none", extra='opacity="0.8"')
+        + art.path(shape) + art.eyes(50, 78, 64) + mouth
+    )
+
+
 def tower(build, x, y, size, turn):
     base, top = build()
     return sprite(base, x, y, size) + sprite(top, x, y, size, turn)
@@ -44,14 +57,14 @@ def road(d):
 
 def monster():
     """One big grumpy face."""
-    return rays("#4a9a4e", "#63b35a") + sprite(art.enemy_a(), 36, 24, 440)
+    return rays("#4a9a4e", "#63b35a") + sprite(mascot(), 36, 24, 440)
 
 
 def duel():
     """A tower shooting at a monster."""
     return (
         rays("#4a9a4e", "#5cab55") + road("M-80 250 C140 250 150 120 330 150 S520 300 600 280")
-        + sprite(art.enemy_a(), 222, 30, 260) + tower(art.tower_lvl2, 18, 226, 280, 48)
+        + sprite(mascot(), 222, 30, 260) + tower(art.tower_lvl2, 18, 226, 280, 48)
         + sprite(art.shot_ball(), 232, 186, 104, -45)
     )
 
@@ -59,7 +72,7 @@ def duel():
 def defence():
     """A tower surrounded."""
     return (
-        rays("#3f7fb5", "#5596c9") + sprite(art.enemy_a(), 22, 34, 200) + sprite(art.enemy_swarm(), 292, 34, 196)
+        rays("#3f7fb5", "#5596c9") + sprite(mascot(), 22, 34, 200) + sprite(art.enemy_swarm(), 292, 34, 196)
         + tower(art.tower_lvl2, 106, 176, 300, 0)
     )
 

@@ -1161,3 +1161,7 @@ button.arrow b {
 [data-field='medals']:empty {
   display: none;
 }
+
+.kind.forest.fast {
+  background: #f28c28;
+}

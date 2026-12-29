@@ -290,16 +290,76 @@ def goblin(body, shade, light):
     )
 
 
+def thick(d, color, width=13, inner=6):
+    """A limb: a coloured line with the dark outline."""
+    return path(d, width=width) + path(d, stroke=color, width=inner)
+
+
+def shrink(svg, k):
+    """Keeps a big creature inside its cell."""
+    return group(svg, f"translate(64 115) scale({k}) translate(-64 -115)")
+
+
 def enemy_a():
-    return goblin("#d9402f", "#a92a22", "#ff8a6a")
+    """A green goblin with its club."""
+    skin, shade = "#a6cf45", "#7ba02c"
+    ears = (
+        path("M42 38 L4 24 Q14 50 42 56 Z", skin, width=4.5) + path("M86 38 L124 24 Q114 50 86 56 Z", skin, width=4.5)
+        + flat("M36 41 L12 31 Q20 45 36 49 Z", "#e88f9a") + flat("M92 41 L116 31 Q108 45 92 49 Z", "#e88f9a")
+    )
+    legs = "".join(
+        limb(thick(f"M{x} 92 L{x + dx} 108", skin) + ellipse(x + dx * 2, 111, 11, 6, "#6b4527", width=4), side)
+        for x, dx, side in ((54, -4, -1), (74, 4, 1))
+    )
+    club = path("M96 92 L112 46 Q122 36 126 46 Q126 56 118 60 L104 96 Z", "#a8743f", width=4.5) + dot(116, 49, 3, INK)
+    arm_left = limb(thick("M48 72 Q32 76 30 92", skin) + circle(30, 93, 7, skin, width=4), 1, reach=5, lift=5)
+    arm_right = limb(thick("M80 72 Q94 78 98 88", skin) + circle(99, 89, 7, skin, width=4) + club, -1, reach=5, lift=5)
+    tunic = "M48 62 L80 62 L92 98 L80 93 L72 100 L64 93 L54 100 L48 93 L36 98 Z"
+    head = "M38 36 C40 18 52 12 64 12 C76 12 88 18 90 36 C92 52 76 68 64 68 C52 68 36 52 38 36 Z"
+    tuft = path("M56 14 Q60 0 70 4 Q66 8 70 14", "#6b4527", width=4)
+    nose = path("M60 46 L64 56 L70 48", shade, width=3.5)
+    mouth = path("M50 57 Q64 66 78 57", width=4) + path("M54 59 l3 7 l5 -5 Z M70 61 l4 5 l3 -8 Z", "#ffffff", width=2.5)
+    body = (
+        legs + arm_left + path(tunic, "#d9402f") + path("M45 80 L83 80", stroke="#5d3a1f", width=6) + circle(64, 80, 4, "#ffd84a", width=2.5)
+        + tuft + ears + path(head, skin) + face(eyes(52, 76, 36, r=8, look=1.5) + nose + mouth, size=0.7) + arm_right
+    )
+    return shadow(64, 115, 34, 7) + shrink(body, 0.9)
 
 
 def enemy_b():
-    return goblin("#e8722d", "#b8531c", "#ffb06a")
+    """A grumpy mushroom."""
+    cap = "M8 56 C10 24 36 6 64 6 C92 6 118 24 120 56 Q112 66 96 60 Q80 68 64 62 Q48 68 32 60 Q16 66 8 56 Z"
+    spots = "".join(
+        ellipse(x, y, rx, ry, "#fff6e0", width=3)
+        for x, y, rx, ry in ((38, 30, 10, 8), (74, 20, 9, 7), (96, 40, 9, 8), (22, 48, 5, 5), (62, 44, 6, 5))
+    )
+    stem = "M46 60 L82 60 Q80 80 90 98 Q64 110 38 98 Q48 80 46 60 Z"
+    arms = limb(thick("M46 82 Q28 82 26 68", "#f0dcb4"), 1, reach=3, lift=7) + limb(thick("M82 82 Q100 82 102 68", "#f0dcb4"), -1, reach=3, lift=7)
+    feet_ = limb(ellipse(48, 108, 13, 8, "#c9a877", width=4), -1) + limb(ellipse(80, 108, 13, 8, "#c9a877", width=4), 1)
+    mouth = path("M52 93 Q64 86 76 93", width=4.5)
+    body = (
+        feet_ + arms + path(stem, "#f7e8c6") + flat("M76 62 Q76 82 90 98 Q82 102 74 103 Q78 80 70 62 Z", "#d9c296") + path(stem)
+        + face(eyes(55, 73, 78, r=7.5, look=1) + mouth, size=0.55) + path(cap, "#e8622a")
+        + flat("M94 18 C112 30 118 44 120 56 Q112 66 96 60 C104 44 102 30 94 18 Z", "#b8431a") + path(cap) + spots
+    )
+    return shadow(64, 115, 36, 7) + shrink(body, 0.96)
 
 
 def enemy_c():
-    return goblin("#b93663", "#8a2348", "#ee7ea4")
+    """A little hooded sorcerer."""
+    cloth, shade = "#b93663", "#8a2348"
+    robe = "M72 4 Q66 20 82 36 C96 52 100 80 108 104 L94 100 L84 110 L72 102 L60 110 L48 102 L34 110 L24 102 C34 78 32 52 46 36 C56 24 62 12 72 4 Z"
+    opening = "M46 56 C46 42 54 36 66 36 C78 36 84 44 84 56 C84 70 76 76 65 76 C54 76 46 70 46 56 Z"
+    stick = thick("M104 112 L110 34", "#a8743f", width=10, inner=4) + circle(110, 30, 9, "#7fe07a", width=4) + dot(107, 27, 3, "#e8ffe0")
+    staff = limb(thick("M78 86 L100 78", cloth, width=12, inner=5) + stick + circle(104, 78, 8, "#e8b98a", width=4), 1, reach=5, lift=6)
+    boots = limb(ellipse(48, 111, 11, 6, "#5d3a1f", width=4), -1) + limb(ellipse(80, 111, 11, 6, "#5d3a1f", width=4), 1)
+    visage = (
+        path(opening, "#e8b98a", width=4.5) + flat("M46 56 C46 42 54 36 66 36 C78 36 84 44 84 56 C72 46 58 46 46 56 Z", "#3d1526")
+        + eyes(57, 74, 57, r=6.5, look=1.5) + path("M57 68 Q66 72 75 66", width=3.5)
+    )
+    gown = path(robe, cloth) + flat("M82 36 C96 52 100 80 108 104 L94 100 L88 106 C86 76 84 56 70 34 Z", shade) + path(robe)
+    body = boots + swing(gown, 64, 36, angle=3) + face(visage, size=0.5) + staff
+    return shadow(66, 115, 40, 7) + shrink(body, 0.96)
 
 
 def fast_front():
@@ -313,70 +373,116 @@ def fast_front():
     )
 
 
-@profile(fast_front)
-def enemy_fast():
-    """A lean yellow runner, leaning forward, ears swept back."""
-    lines = path("M6 58 h18 M2 74 h22 M10 90 h16", stroke="#ffffff", width=5, extra='opacity="0.8"')
-    legs = "".join(
-        limb(path(d, width=12) + path(d, stroke="#d98e1f", width=5), side)
-        for d, side in (("M54 88 L40 106 L30 104", 1), ("M82 90 L90 106 L104 104", -1))
+def fox_front():
+    fur, white = "#f28c28", "#fdf1dc"
+    tail = "M70 92 C104 98 122 74 108 44 C100 60 86 66 72 76 Z"
+    brush = path(tail, fur, width=4.5) + flat("M108 44 C112 56 110 64 102 68 C96 62 100 52 108 44 Z", white)
+    legs = "".join(limb(thick(f"M{x} 90 L{x} 108", "#7a3b14", width=12, inner=5), side) for x, side in ((52, -1), (76, 1)))
+    body = "M42 98 C38 66 50 56 64 56 C78 56 90 66 86 98 Q64 108 42 98 Z"
+    ears = path("M36 42 L28 4 L58 26 Z", fur, width=4.5) + path("M92 42 L100 4 L70 26 Z", fur, width=4.5) + flat("M39 34 L34 14 L50 27 Z", INK) + flat("M89 34 L94 14 L78 27 Z", INK)
+    head = "M30 44 C36 24 50 20 64 20 C78 20 92 24 98 44 L84 56 Q74 74 64 74 Q54 74 44 56 Z"
+    muzzle = (
+        flat("M42 52 Q52 50 64 58 Q76 50 86 52 Q74 74 64 74 Q54 74 42 52 Z", white) + eyes(52, 76, 42, r=6.5, look=0)
+        + circle(64, 66, 4.5, INK, width=2)
     )
-    ears = path("M58 44 L22 26 L52 62 Z", "#f2b32b", width=4.5) + path("M76 40 L48 12 L66 46 Z", "#f2b32b", width=4.5)
-    shape = "M44 66 C46 44 66 36 84 40 C104 46 110 66 100 80 C90 96 66 98 54 90 C46 84 43 76 44 66 Z"
+    drawing = ears + path(head, fur) + face(muzzle, size=0.75)
+    if VIEW == "back":
+        # Walking away: the brush is in front of everything.
+        return shadow(64, 110, 34, 8) + legs + path(body, fur) + drawing + group(brush, "translate(-30 6)")
+    return shadow(64, 110, 34, 8) + swing(brush, 72, 84, angle=8) + legs + path(body, fur) + flat("M52 68 Q64 60 76 68 Q76 96 64 100 Q52 96 52 68 Z", white) + drawing
+
+
+@profile(fox_front)
+def enemy_fast():
+    """A fox at full speed."""
+    fur, white = "#f28c28", "#fdf1dc"
+    lines = path("M4 60 h16 M2 78 h14", stroke="#ffffff", width=5, extra='opacity="0.8"')
+    tail = path("M42 72 C20 76 4 60 8 34 C22 44 40 46 50 62 Z", fur, width=4.5) + flat("M8 34 C10 46 14 52 22 54 C24 46 18 40 8 34 Z", white)
+    legs = "".join(
+        limb(thick(d, "#7a3b14", width=11, inner=4), side)
+        for d, side in (("M48 82 L34 100 L22 100", 1), ("M62 86 L58 106 L48 108", -1), ("M82 84 L94 104 L106 104", 1), ("M92 78 L108 92 L120 88", -1))
+    )
+    body = "M38 72 C42 56 68 58 86 56 C100 58 102 78 90 86 C70 92 46 92 38 72 Z"
+    ears = path("M78 40 L76 8 L96 32 Z", fur, width=4.5) + path("M94 34 L112 10 L112 44 Z", fur, width=4.5) + flat("M82 32 L81 18 L90 30 Z", INK)
+    head = "M72 50 C74 32 90 28 102 36 L126 58 Q122 68 108 66 C100 74 80 72 72 50 Z"
     return (
-        shadow(66, 107, 36, 8) + lines + legs + ears + flat(shape, "#ffd438")
-        + flat("M100 78 C90 95 66 97 55 90 C76 90 90 80 96 62 C104 66 104 72 100 78 Z", "#e6a21c")
-        + path(shape) + eyes(72, 93, 62, r=7.5, look=3) + path("M76 80 Q86 84 95 77", width=4)
+        shadow(66, 110, 48, 7) + lines + legs + swing(tail, 46, 68, angle=9) + path(body, fur)
+        + flat("M46 80 C60 92 80 90 92 82 C80 82 60 82 46 80 Z", white)
+        + ears + path(head, fur) + flat("M84 62 C94 72 110 66 124 60 Q118 68 108 66 C100 74 90 72 84 62 Z", white) + path(head)
+        + eyes(88, 102, 47, r=6, look=2) + circle(124, 59, 4.5, INK, width=2) + path("M106 64 l3 6 l4 -5 Z", "#ffffff", width=2)
     )
 
 
 def enemy_armored():
-    """A beetle under a steel shell."""
-
-    def legs(d, side):
-        return limb(path(d, width=9) + path(d, stroke="#4d5568", width=3), side, reach=6, lift=6)
-
-    under = ellipse(64, 84, 30, 22, "#4d5568")
-    shell = "M22 74 C20 36 42 20 64 20 C86 20 108 36 106 74 C92 66 78 64 64 68 C50 64 36 66 22 74 Z"
-    horn = path("M56 26 C52 12 60 4 70 2 C66 10 72 14 72 24 Z", "#e8edf3", width=4)
-    back = path("M26 72 C26 100 50 108 64 108 C78 108 102 100 102 72 Q64 62 26 72 Z", "#9aa7b8") + path("M64 68 v38", width=4) if VIEW == "back" else ""
-    return (
-        shadow(64, 107, 42, 10) + legs("M34 86 L18 98", 1) + legs("M42 96 L34 110", -1) + legs("M94 86 L110 98", -1)
-        + legs("M86 96 L94 110", 1) + under + flat(shell, "#b7c3d1")
-        + flat("M78 23 C100 34 108 52 106 74 C98 68 90 66 82 66 C94 50 90 34 78 23 Z", "#8290a3")
-        + path("M38 38 Q46 28 56 26", stroke="#ffffff", width=6)
-        + path(shell) + path("M64 24 L64 66", width=4)
-        + "".join(dot(x, y, 4, "#5c677a") for x, y in ((34, 58), (48, 46), (80, 46), (94, 58)))
-        + horn + back + face(eyes(52, 76, 84, r=8))
+    """A stag beetle under a faceted shell."""
+    steel, shade, dark = "#b7c3d1", "#8290a3", "#4d5568"
+    legs = "".join(
+        limb(thick(d, dark, width=9, inner=3), side, reach=5, lift=5)
+        for d, side in (
+            ("M34 46 L14 36 L6 46", 1), ("M30 66 L10 66 L4 80", -1), ("M38 82 L22 96 L22 108", 1),
+            ("M94 46 L114 36 L122 46", -1), ("M98 66 L118 66 L124 80", 1), ("M90 82 L106 96 L106 108", -1),
+        )
     )
+    pincers = (
+        path("M46 90 C24 94 16 108 30 124 L36 114 L44 118 L40 108 C40 102 46 102 54 100 Z", "#e8edf3", width=4.5)
+        + path("M82 90 C104 94 112 108 98 124 L92 114 L84 118 L88 108 C88 102 82 102 74 100 Z", "#e8edf3", width=4.5)
+    )
+    shell = "M64 6 L94 18 L104 50 L94 76 L64 84 L34 76 L24 50 L34 18 Z"
+    plate = (
+        path(shell, steel) + flat("M94 18 L104 50 L94 76 L64 84 L64 74 L84 66 L92 48 L84 16 Z", shade) + path(shell)
+        + path("M64 8 L64 82 M36 30 L64 40 L92 30 M28 54 L64 62 L100 54", width=3.5) + path("M40 22 L58 14", stroke="#ffffff", width=6)
+        + "".join(dot(x, y, 4, "#5c677a") for x, y in ((40, 40), (88, 40), (40, 66), (88, 66)))
+    )
+    head = path("M42 76 L64 68 L86 76 L84 98 L64 108 L44 98 Z", dark) + pincers + eyes(54, 74, 88, r=7.5, look=1)
+    # Seen from above, the whole beetle turns its head where it goes.
+    angle = {"frontside": -45, "side": -90, "backside": -135, "back": 180}.get(VIEW, 0)
+    beetle = group(legs + plate + head, f"rotate({angle} 64 62)" if angle else "")
+    return shadow(64, 112, 46, 9) + shrink(beetle, 0.92)
+
+
+enemy_armored.profile = True
 
 
 def enemy_swarm():
-    """A wasp: small, striped, in numbers."""
+    """A wasp: thin waist, pointed tail, four wings."""
+
+    def wing(d, side):
+        return swing(path(d, "#e9f7ff", width=4, extra='opacity="0.92"'), 64, 50, side, 13)
+
     wings = (
-        swing(ellipse(36, 36, 27, 15, "#e9f7ff", width=4, extra='transform="rotate(32 36 36)" opacity="0.92"'), 56, 52, 1)
-        + swing(ellipse(92, 36, 27, 15, "#e9f7ff", width=4, extra='transform="rotate(-32 92 36)" opacity="0.92"'), 72, 52, -1)
+        wing("M54 46 C30 40 4 22 6 8 C24 4 50 22 58 40 Z", 1) + wing("M74 46 C98 40 124 22 122 8 C104 4 78 22 70 40 Z", -1)
+        + wing("M52 54 C34 58 14 58 8 48 C22 38 44 42 54 50 Z", 1) + wing("M76 54 C94 58 114 58 120 48 C106 38 84 42 74 50 Z", -1)
     )
-    sting = path("M54 100 L64 118 L74 100 Z", "#3a3340", width=4)
-    body = ellipse(64, 72, 34, 32, "#ffcc2e")
-    stripes = flat("M32 80 Q64 94 96 80 L93 90 Q64 104 35 90 Z", INK) + flat("M44 98 Q64 106 84 98 Q64 110 44 98 Z", INK)
-    antennae = path("M52 44 Q46 26 34 24 M76 44 Q82 26 94 24", width=4.5) + circle(34, 24, 4, INK) + circle(94, 24, 4, INK)
-    return shadow(64, 112, 26, 7) + wings + sting + body + stripes + ellipse(64, 72, 34, 32, "none") + antennae + face(eyes(52, 76, 66, r=9))
+    abdomen = "M64 64 C86 64 90 82 82 96 Q74 108 64 124 Q54 108 46 96 C38 82 42 64 64 64 Z"
+    stripes = flat("M44 80 Q64 90 84 80 L84 90 Q64 100 44 90 Z", INK) + flat("M52 102 Q64 108 76 102 L70 112 Q64 114 58 112 Z", INK)
+    legs = path("M54 62 L36 72 L34 86 M74 62 L92 72 L94 86", width=5)
+    head = "M40 34 C40 20 50 16 64 16 C78 16 88 20 88 34 C88 48 74 58 64 58 C54 58 40 48 40 34 Z"
+    antennae = path("M52 20 Q46 4 32 8 M76 20 Q82 4 96 8", width=4.5) + circle(32, 8, 4, INK) + circle(96, 8, 4, INK)
+    body = (
+        wings + legs + ellipse(64, 60, 13, 10, "#e0a800") + path(abdomen, "#ffcc2e") + stripes + path(abdomen)
+        + antennae + path(head, "#ffcc2e") + face(eyes(53, 75, 36, r=8.5, look=1) + path("M56 50 Q64 45 72 50", width=4), size=0.65)
+    )
+    return shadow(64, 124, 22, 4) + shrink(body, 0.94)
 
 
 def enemy_boss():
-    """A purple ogre."""
-    shape = "M16 80 C12 46 36 24 64 24 C92 24 116 46 112 80 C110 104 90 110 64 110 C38 110 18 104 16 80 Z"
-    horns = path("M32 42 C14 36 12 18 18 6 C22 20 34 24 46 30 Z", "#f1e3c2", width=4.5) + path("M96 42 C114 36 116 18 110 6 C106 20 94 24 82 30 Z", "#f1e3c2", width=4.5)
-    arms = limb(ellipse(16, 82, 13, 18, "#7d3fae"), -1, lift=10) + limb(ellipse(112, 82, 13, 18, "#7d3fae"), 1, lift=10)
-    jaw = path("M40 82 Q64 76 88 82 Q84 102 64 102 Q44 102 40 82 Z", "#3d1a52", width=4)
-    tusks = path("M44 83 L49 68 L57 80 Z", "#fff6dc", width=3) + path("M84 83 L79 68 L71 80 Z", "#fff6dc", width=3)
-    return (
-        shadow(64, 112, 50, 11) + feet(42, 86, 108, "#5e2b86") + horns + arms + flat(shape, "#9a54cc")
-        + flat("M90 32 C110 50 114 70 110 84 C106 102 90 108 72 109 C98 92 106 66 90 32 Z", "#72389f")
-        + ellipse(44, 42, 14, 8, "#c58ae8", stroke="none")
-        + path(shape) + face(eyes(48, 80, 58, r=10) + jaw + tusks)
+    """A purple ogre and its log."""
+    skin, shade = "#9a54cc", "#72389f"
+    log = path("M92 52 L104 4 Q116 -2 124 8 L116 58 Z", "#8a5c35", width=4.5) + ellipse(114, 6, 10, 6, "#c9a26b", width=3.5) + path("M106 24 l-10 -6 M112 40 l10 -6", width=5)
+    legs = limb(path("M40 94 h20 v20 h-24 Z", "#5e2b86"), 1, reach=6) + limb(path("M68 94 h20 l4 20 h-24 Z", "#5e2b86"), -1, reach=6)
+    torso = "M20 46 Q34 28 64 28 Q94 28 108 46 C108 68 92 84 90 100 Q64 108 38 100 C36 84 20 68 20 46 Z"
+    arm_left = limb(thick("M26 52 Q6 68 12 94", skin, width=23, inner=14) + circle(13, 98, 13, skin), -1, reach=6, lift=7)
+    arm_right = limb(log + thick("M102 52 Q116 62 104 72", skin, width=23, inner=14) + circle(101, 66, 12, skin), 1, reach=4, lift=5)
+    loin = path("M36 92 L92 92 L96 106 L80 100 L72 110 L64 100 L54 110 L46 100 L32 106 Z", "#8a5c35", width=4.5)
+    head = "M42 30 C42 14 52 8 64 8 C76 8 86 14 86 30 C86 46 76 54 64 54 C52 54 42 46 42 30 Z"
+    horns = path("M46 18 C34 16 28 8 30 0 C36 8 46 8 52 12 Z", "#f1e3c2", width=4) + path("M82 18 C94 16 100 8 98 0 C92 8 82 8 76 12 Z", "#f1e3c2", width=4)
+    jaw = path("M48 40 Q64 36 80 40 Q76 52 64 52 Q52 52 48 40 Z", "#3d1a52", width=4) + path("M50 41 L54 30 L59 40 Z M78 41 L74 30 L69 40 Z", "#fff6dc", width=2.5)
+    lines = "M64 40 V92" if VIEW == "back" else "M64 62 v26 M46 66 Q54 72 62 66 M66 66 Q74 72 82 66"
+    body = (
+        legs + arm_left + path(torso, skin) + flat("M94 34 Q108 46 108 46 C108 68 92 84 90 100 Q80 103 72 104 C90 82 98 62 94 34 Z", shade) + path(torso)
+        + path(lines, width=3.5, extra='opacity="0.55"') + loin + horns + path(head, skin) + face(eyes(54, 74, 26, r=7, look=1) + jaw, size=0.6) + arm_right
     )
+    return shadow(64, 115, 52, 10) + shrink(body, 0.93)
 
 
 def enemy_final():
