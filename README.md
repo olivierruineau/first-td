@@ -19,6 +19,12 @@ d'y revenir. Résistances et faiblesses aux éléments se règlent monstre par m
 
 La version Godot d'origine est au tag `godot-final`.
 
+## Tutoriel
+
+Une fiche illustrée présente chaque nouveauté, une fois par partie : tours, améliorations et diamants
+à la victoire qui les débloque, monstres à l'ouverture du niveau où ils arrivent. Le bouton « Aide » de
+la carte permet de les relire. Textes dans `src/ui/tutorialCards.js`, moments dans `src/core/tutorial.js`.
+
 ## Installer sur un téléphone
 
 - Android (Chrome) : menu ⋮ puis « Installer l'application ».

@@ -18,6 +18,8 @@ export function createProfile(difficulty = 'medium') {
     upgradeLevel: 0,
     ...Object.fromEntries(Object.values(DIAMOND_UPGRADES).map((u) => [u.field, 0])),
     elementLevels: {},
+    // Tutorial cards already read.
+    seen: [],
   };
 }
 
