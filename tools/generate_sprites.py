@@ -275,21 +275,6 @@ def feet(x1, x2, y, color):
     return limb(ellipse(x1, y, 14, 8, color, width=4), 1) + limb(ellipse(x2, y, 14, 8, color, width=4), -1)
 
 
-def goblin(body, shade, light):
-    """The standard critter: a horned blob with a grumpy face."""
-    horns = path("M40 42 L30 20 L54 34 Z", "#f1e3c2", width=4) + path("M88 42 L98 20 L74 34 Z", "#f1e3c2", width=4)
-    shape = "M28 74 C26 44 44 30 64 30 C84 30 102 44 100 74 C99 94 84 102 64 102 C44 102 29 94 28 74 Z"
-    mouth = path("M50 84 Q64 92 78 84", width=4) + path("M55 86 l4 8 l5 -6 Z", "#ffffff", width=2.5)
-    tail = {"back": path("M64 94 q14 8 4 20", width=9) + path("M64 94 q14 8 4 20", stroke=shade, width=3),
-            "backside": path("M36 88 q-18 4 -18 22", width=9) + path("M36 88 q-18 4 -18 22", stroke=shade, width=3)}.get(VIEW, "")
-    return (
-        shadow(64, 104, 36, 9) + feet(46, 82, 101, shade) + horns + flat(shape, body)
-        + flat("M84 40 C98 52 100 66 98 78 C94 94 82 99 70 101 C86 88 92 70 84 40 Z", shade)
-        + ellipse(48, 46, 11, 7, light, stroke="none", extra='opacity="0.8"')
-        + path(shape) + face(eyes(50, 78, 64) + mouth) + tail
-    )
-
-
 def thick(d, color, width=13, inner=6):
     """A limb: a coloured line with the dark outline."""
     return path(d, width=width) + path(d, stroke=color, width=inner)
@@ -687,25 +672,63 @@ def flowers():
 # --- mountain: enemies (128) -----------------------------------------------
 
 
-def snow_goblin(body, shade, light):
-    """The standard critter in its winter coat: a snow imp with a woolly cap."""
-    cap = (
-        path("M36 40 Q40 14 64 16 Q88 14 92 40 Q64 30 36 40 Z", "#d94a4a", width=4.5)
-        + path("M34 42 Q64 28 94 42", stroke="#ffffff", width=11) + circle(64, 13, 9, "#ffffff", width=4)
-    )
-    return goblin(body, shade, light) + cap
-
-
 def mountain_a():
-    return snow_goblin("#7fb8e8", "#4f86bd", "#c6e4ff")
+    """A gnome: tall pointed hat and a long white beard."""
+    coat, shade = "#4f86bd", "#38648f"
+    boots = limb(ellipse(48, 111, 12, 7, "#5d3a1f", width=4), -1) + limb(ellipse(80, 111, 12, 7, "#5d3a1f", width=4), 1)
+    body = "M42 62 L86 62 L96 104 Q64 112 32 104 Z"
+    arm_left = limb(thick("M46 72 Q30 80 28 94", coat) + circle(28, 95, 7, "#e8b98a", width=4), 1, reach=5, lift=5)
+    pick = thick("M102 100 L106 52", "#a8743f", width=10, inner=4) + path("M88 56 Q106 40 124 58 Q106 52 88 56 Z", "#b7c3d1", width=4.5)
+    arm_right = limb(thick("M82 72 Q98 76 102 80", coat) + pick + circle(103, 81, 7, "#e8b98a", width=4), -1, reach=5, lift=5)
+    head = circle(64, 50, 21, "#e8b98a")
+    beard = path("M42 54 Q52 62 64 56 Q76 62 86 54 C88 74 76 82 64 98 C52 82 40 74 42 54 Z", "#ffffff", width=4.5)
+    visage = eyes(55, 73, 47, r=6.5, look=1) + beard + ellipse(64, 58, 8, 6, "#e07a62", width=3.5)
+    # From behind, the white hair shows under the hat.
+    hair = circle(64, 52, 21, "#ffffff") + path("M52 58 q2 8 8 12 M76 58 q-2 8 -8 12", width=3, extra='opacity="0.45"') if VIEW == "back" else ""
+    hat = path("M38 42 Q56 30 58 4 Q74 8 90 42 Q64 32 38 42 Z", "#d94a4a", width=4.5) + path("M38 42 Q64 30 90 42", stroke="#ffffff", width=8) + circle(58, 6, 6, "#ffffff", width=3.5)
+    return (
+        shadow(64, 115, 36, 7) + boots + arm_left + path(body, coat) + flat("M74 62 L86 62 L96 104 Q86 108 78 108 Z", shade) + path(body)
+        + head + hair + face(visage, size=0.55) + hat + arm_right
+    )
 
 
 def mountain_b():
-    return snow_goblin("#a9c4d8", "#7690a8", "#e2f0fb")
+    """A snowman come to life."""
+    snow_, shade = "#f4f8fc", "#c6d6e8"
+    twig = "#7a5230"
+    arm_left = limb(thick("M42 72 L14 56 M24 62 L14 68", twig, width=9, inner=3), 1, reach=3, lift=8)
+    arm_right = limb(thick("M86 72 L114 56 M104 62 L114 68", twig, width=9, inner=3), -1, reach=3, lift=8)
+    feet_ = limb(ellipse(48, 110, 14, 8, shade, width=4), -1) + limb(ellipse(80, 110, 14, 8, shade, width=4), 1)
+    belly = circle(64, 82, 29, snow_) + flat("M80 58 C96 70 96 96 78 106 C86 90 88 72 80 58 Z", shade)
+    head = circle(64, 40, 22, snow_)
+    visage = eyes(55, 73, 36, r=6, look=1) + path("M62 44 L92 50 L62 53 Z", "#f28c28", width=3.5) + "".join(dot(x, y, 2.6, INK) for x, y in ((52, 52), (58, 56), (66, 57), (74, 54)))
+    scarf = path("M42 56 Q64 66 86 56 L86 64 Q64 76 42 64 Z", "#d94a4a", width=4) + limb(path("M76 66 L84 88 L72 88 L70 68 Z", "#d94a4a", width=4), 1, reach=3, lift=3)
+    buttons = "" if VIEW == "back" else face(dot(64, 80, 4, INK) + dot(64, 92, 4, INK), size=0.7)
+    hat = path("M46 24 h36 v7 h-36 Z", "#2f3448", width=4) + path("M52 4 h24 v20 h-24 Z", "#2f3448", width=4) + path("M52 18 h24", stroke="#d94a4a", width=5)
+    return (
+        shadow(64, 115, 36, 7) + feet_ + arm_left + arm_right + belly + buttons + head + scarf + face(visage, size=0.6) + hat
+    )
 
 
 def mountain_c():
-    return snow_goblin("#8fd0c8", "#569c95", "#cdf3ee")
+    """A penguin with a woolly scarf."""
+    coat, shade = "#34456b", "#24324f"
+    feet_ = limb(ellipse(48, 110, 14, 8, "#f2a22b", width=4), -1) + limb(ellipse(80, 110, 14, 8, "#f2a22b", width=4), 1)
+    flippers = (
+        swing(path("M34 56 Q10 72 16 96 Q28 90 40 76 Z", coat, width=4.5), 36, 60, angle=14)
+        + swing(path("M94 56 Q118 72 112 96 Q100 90 88 76 Z", coat, width=4.5), 92, 60, angle=14)
+    )
+    body = "M64 8 C88 8 96 30 96 58 C98 90 86 110 64 110 C42 110 30 90 32 58 C32 30 40 8 64 8 Z"
+    front_ = (
+        path("M64 34 C76 22 90 34 84 56 C92 76 86 100 64 102 C42 100 36 76 44 56 C38 34 52 22 64 34 Z", "#f4f8fc", width=3.5)
+        + eyes(54, 74, 40, r=6.5, look=1) + path("M54 50 L74 50 L64 64 Z", "#f2a22b", width=3.5)
+    )
+    scarf = path("M34 66 Q64 78 94 66 L94 76 Q64 90 34 76 Z", "#4fb8a8", width=4) + limb(path("M76 78 L86 100 L74 102 L68 82 Z", "#4fb8a8", width=4), 1, reach=3, lift=3)
+    tail = path("M52 102 L64 118 L76 102 Z", coat, width=4) if VIEW == "back" else ""
+    return (
+        shadow(64, 115, 36, 7) + feet_ + flippers + path(body, coat) + flat("M84 18 C96 30 96 44 96 58 C98 90 86 110 72 109 C88 88 90 44 84 18 Z", shade)
+        + path(body) + face(front_, size=0.75) + tail + scarf
+    )
 
 
 def ibex_front():
@@ -755,13 +778,15 @@ def mountain_armored():
 
 def mountain_swarm():
     """A bat, one of many."""
-    wing_left = "M46 62 C30 30 12 30 2 44 Q16 46 14 60 Q26 54 30 72 Q38 66 46 78 Z"
-    wing_right = "M82 62 C98 30 116 30 126 44 Q112 46 114 60 Q102 54 98 72 Q90 66 82 78 Z"
-    ears = path("M46 46 L40 18 L60 38 Z", "#5b4a7a", width=4.5) + path("M82 46 L88 18 L68 38 Z", "#5b4a7a", width=4.5)
-    fangs = path("M56 82 l4 9 l4 -8 Z M68 83 l4 8 l4 -9 Z", "#ffffff", width=2.5)
+    wing_left = "M50 60 L2 18 Q10 38 4 52 Q16 46 22 66 Q30 58 38 76 Q42 68 52 76 Z"
+    wing_right = "M78 60 L126 18 Q118 38 124 52 Q112 46 106 66 Q98 58 90 76 Q86 68 76 76 Z"
+    body = "M64 40 L88 62 L76 90 L64 100 L52 90 L40 62 Z"
+    ears = path("M46 52 L32 8 L62 42 Z", "#5b4a7a", width=4.5) + path("M82 52 L96 8 L66 42 Z", "#5b4a7a", width=4.5) + flat("M46 42 L40 22 L54 40 Z", "#c58ae8") + flat("M82 42 L88 22 L74 40 Z", "#c58ae8")
+    fangs = path("M55 78 l4 10 l5 -9 Z M66 79 l5 9 l4 -10 Z", "#ffffff", width=2.5)
+    feet_ = path("M56 96 l-4 12 M72 96 l4 12", width=5)
     return (
-        shadow(64, 114, 24, 6) + swing(path(wing_left, "#6c5690"), 48, 68, 1, 24) + swing(path(wing_right, "#6c5690"), 80, 68, -1, 24)
-        + ears + ellipse(64, 64, 26, 28, "#5b4a7a") + face(eyes(53, 75, 60, r=9) + path("M52 80 Q64 88 76 80", width=4) + fangs)
+        shadow(64, 118, 24, 5) + swing(path(wing_left, "#6c5690"), 52, 68, 1, 22) + swing(path(wing_right, "#6c5690"), 76, 68, -1, 22)
+        + feet_ + ears + path(body, "#5b4a7a") + face(eyes(54, 74, 61, r=8, look=1) + path("M52 76 Q64 84 76 76", width=4) + fangs, size=0.6)
     )
 
 
@@ -778,17 +803,20 @@ def mountain_eagle():
 
 
 def mountain_boss():
-    """A yeti."""
-    fur = "M20 76 Q10 66 20 58 Q14 42 30 38 Q34 20 52 24 Q64 10 76 24 Q94 20 98 38 Q114 42 108 58 Q118 66 108 76 Q116 96 96 98 Q90 112 72 104 Q64 114 56 104 Q38 112 32 98 Q12 96 20 76 Z"
-    skin = ellipse(64, 64, 28, 27, "#8fbfe0")
-    horns = path("M36 34 C20 30 16 16 22 4 C28 16 38 20 46 24 Z", "#d9cdb4", width=4.5) + path("M92 34 C108 30 112 16 106 4 C100 16 90 20 82 24 Z", "#d9cdb4", width=4.5)
-    fists = limb(ellipse(16, 92, 14, 16, "#eef4fa"), -1) + limb(ellipse(112, 92, 14, 16, "#eef4fa"), 1)
-    mouth = path("M46 76 Q64 70 82 76 Q78 90 64 90 Q50 90 46 76 Z", "#22384f", width=4) + path("M50 76 l5 8 l5 -9 Z M68 75 l5 9 l5 -8 Z", "#ffffff", width=2.5)
-    return (
-        shadow(64, 114, 52, 10) + feet(42, 86, 108, "#cfdbe8") + horns + flat(fur, "#eef4fa")
-        + flat("M92 36 Q114 56 106 80 Q108 96 86 100 Q100 76 92 36 Z", "#c3d3e4") + path(fur)
-        + face(skin + eyes(52, 76, 58, r=8) + mouth) + fists
+    """A yeti: huge shoulders, small head, arms to the ground."""
+    fur, shade, skin = "#eef4fa", "#c3d3e4", "#8fbfe0"
+    legs = limb(path("M38 92 h22 v22 h-28 Z", fur), 1, reach=6) + limb(path("M68 92 h22 l6 22 h-28 Z", fur), -1, reach=6)
+    torso = "M16 48 L26 38 L36 40 L44 28 L64 32 L84 28 L92 40 L102 38 L112 48 L104 62 L108 72 L94 76 L92 96 L80 92 L72 104 L64 94 L56 104 L48 92 L36 96 L34 76 L20 72 L24 62 Z"
+    arm_left = limb(thick("M26 52 Q8 68 14 90", fur, width=25, inner=16) + circle(16, 98, 14, skin), -1, reach=6, lift=7)
+    arm_right = limb(thick("M102 52 Q120 68 114 90", fur, width=25, inner=16) + circle(112, 98, 14, skin), 1, reach=6, lift=7)
+    head = circle(64, 34, 23, fur)
+    mug = ellipse(64, 38, 18, 17, skin, width=4) + eyes(56, 72, 33, r=6, look=1) + path("M52 44 Q64 40 76 44 Q72 54 64 54 Q56 54 52 44 Z", "#22384f", width=3.5) + path("M55 44 l3 6 l4 -7 Z M67 43 l4 7 l3 -6 Z", "#ffffff", width=2)
+    horns = path("M46 20 C32 18 26 8 30 0 C36 8 46 8 54 12 Z", "#d9cdb4", width=4) + path("M82 20 C96 18 102 8 98 0 C92 8 82 8 74 12 Z", "#d9cdb4", width=4)
+    body = (
+        legs + path(torso, fur) + flat("M92 40 L112 48 L104 62 L108 72 L94 76 L92 96 L80 92 L74 100 C90 82 98 60 92 40 Z", shade) + path(torso)
+        + path("M50 64 l6 8 l8 -6 l8 6 l6 -8", width=3.5, extra='opacity="0.55"') + arm_left + arm_right + horns + head + face(mug, size=0.6)
     )
+    return shadow(64, 115, 54, 10) + shrink(body, 0.93)
 
 
 def mountain_final():
@@ -1111,25 +1139,66 @@ def star_spark(x, y):
 # --- plains: enemies (128) ---------------------------------------------------
 
 
-def straw_goblin(body, shade, light):
-    hat = (
-        path("M22 44 Q64 22 106 44 Q64 56 22 44 Z", "#f2c94c", width=4.5)
-        + path("M42 40 Q44 14 64 14 Q84 14 86 40 Q64 46 42 40 Z", "#f2c94c", width=4.5)
-        + path("M43 36 Q64 43 85 36", stroke="#c1452f", width=6)
-    )
-    return goblin(body, shade, light) + hat
-
-
 def plains_a():
-    return straw_goblin("#8fbf4f", "#668f32", "#c4e68a")
+    """A rooster, always ready for a fight."""
+    white, shade, red = "#f7f1e4", "#d9ccb0", "#e0402f"
+    legs = "".join(
+        limb(thick(f"M{x} 90 L{x} 108 L{x - 8} 114 M{x} 108 L{x + 8} 114", "#f2a22b", width=9, inner=3), side)
+        for x, side in ((54, -1), (74, 1))
+    )
+    plume = "".join(
+        path(d, color, width=4)
+        for d, color in (
+            ("M50 74 C20 76 6 52 14 28 C24 48 42 52 58 60 Z", "#2f8a78"),
+            ("M78 74 C108 76 122 52 114 28 C104 48 86 52 70 60 Z", "#2f8a78"),
+            ("M58 66 C36 52 30 32 40 16 C46 36 60 44 68 56 Z", "#3fae96"),
+        )
+    )
+    body = "M64 34 C84 34 96 56 92 76 C90 94 78 100 64 100 C50 100 38 94 36 76 C32 56 44 34 64 34 Z"
+    wings = (
+        swing(path("M42 62 Q22 70 26 92 Q42 88 50 76 Z", shade, width=4), 44, 64, angle=14)
+        + swing(path("M86 62 Q106 70 102 92 Q86 88 78 76 Z", shade, width=4), 84, 64, angle=14)
+    )
+    comb = path("M50 22 Q46 6 58 10 Q62 -2 70 8 Q82 4 78 22 Z", red, width=4)
+    head = circle(64, 34, 21, white)
+    visage = eyes(56, 72, 30, r=6.5, look=1) + path("M54 40 L74 40 L64 56 Z", "#f2a22b", width=3.5) + path("M58 50 Q54 66 62 64 Q66 70 70 62 Q72 52 66 50 Z", red, width=3)
+    drawing = legs + path(body, white) + flat("M84 44 C96 56 96 70 92 76 C90 94 78 100 68 100 C84 84 90 64 84 44 Z", shade) + path(body) + wings + comb + head + face(visage, size=0.6)
+    # The tail shows behind it when it comes, in front when it leaves.
+    return shadow(64, 116, 32, 6) + shrink(drawing + plume if VIEW == "back" else plume + drawing, 0.94)
 
 
 def plains_b():
-    return straw_goblin("#e8953a", "#b5691c", "#ffc57d")
+    """An ear of corn in its husk."""
+    cob, grain, leaf = "#ffd23d", "#d99a16", "#7fb53a"
+    feet_ = limb(ellipse(50, 112, 12, 7, "#8a5a33", width=4), -1) + limb(ellipse(78, 112, 12, 7, "#8a5a33", width=4), 1)
+    body = "M64 6 C84 8 90 36 88 66 C88 96 78 108 64 108 C50 108 40 96 40 66 C38 36 44 8 64 6 Z"
+    kernels = path("M52 16 Q48 60 52 104 M76 16 Q80 60 76 104 M64 8 V30 M44 40 H84 M41 56 H87 M41 84 H87", stroke=grain, width=3)
+    husk = (
+        swing(path("M46 108 C16 102 8 70 16 46 C24 70 38 76 52 90 Z", leaf, width=4.5), 48, 100, angle=12)
+        + swing(path("M82 108 C112 102 120 70 112 46 C104 70 90 76 76 90 Z", leaf, width=4.5), 80, 100, angle=12)
+        + path("M40 84 Q52 100 64 100 Q76 100 88 84 Q92 108 64 114 Q36 108 40 84 Z", "#6a9a2e", width=4.5)
+    )
+    silk = path("M64 8 Q56 -2 48 6 M64 8 Q66 -4 76 2", stroke="#b0723c", width=5)
+    visage = eyes(54, 74, 48, r=7.5, look=1) + path("M52 72 Q64 62 76 72", width=4.5)
+    return shadow(64, 116, 34, 7) + shrink(feet_ + silk + path(body, cob) + kernels + path(body) + face(visage, size=0.55) + husk, 0.96)
 
 
 def plains_c():
-    return straw_goblin("#b98a5a", "#8a6038", "#e0bd92")
+    """A little farmer with a wide straw hat and a fork."""
+    skin, denim, shirt = "#e8b98a", "#4a6fb5", "#c1452f"
+    legs = "".join(limb(thick(f"M{x} 90 L{x} 106", denim, width=15, inner=8) + ellipse(x + dx, 111, 12, 7, "#6b4527", width=4), side) for x, dx, side in ((52, -3, -1), (74, 3, 1)))
+    torso = "M46 60 L82 60 L88 94 L40 94 Z"
+    bib = path("M52 74 H76 L80 94 H48 Z", denim, width=3.5) + path("M52 74 L48 60 M76 74 L80 60", stroke=denim, width=6)
+    prongs = "M98 40 Q100 52 112 48 Q124 46 120 28 M110 48 L108 24 M98 40 L96 26"
+    fork = thick("M102 108 L110 44", "#a8743f", width=10, inner=4) + path(prongs, width=9) + path(prongs, stroke="#d7dce5", width=4)
+    arm_left = limb(thick("M48 68 Q32 74 30 88", shirt) + circle(30, 90, 7, skin, width=4), 1, reach=5, lift=5)
+    arm_right = limb(thick("M80 68 Q96 74 102 78", shirt) + fork + circle(105, 79, 7, skin, width=4), -1, reach=5, lift=5)
+    head = circle(64, 44, 20, skin)
+    visage = eyes(56, 72, 49, r=6, look=1) + ellipse(64, 56, 6, 5, "#e07a62", width=3) + path("M54 63 Q64 60 74 63", width=4)
+    if VIEW == "back":
+        head += path("M44 40 Q42 66 64 66 Q86 66 84 40 Z", "#8a5a33", width=4)
+    hat = path("M16 34 Q64 14 112 34 Q64 46 16 34 Z", "#f2c94c", width=4.5) + path("M46 30 Q48 6 64 6 Q80 6 82 30 Q64 36 46 30 Z", "#f2c94c", width=4.5) + path("M47 26 Q64 32 81 26", stroke=shirt, width=6)
+    return shadow(64, 115, 36, 7) + shrink(legs + arm_left + path(torso, shirt) + bib + head + face(visage, size=0.55) + hat + arm_right, 0.95)
 
 
 def hare_front():
@@ -1236,17 +1305,25 @@ def plains_mound():
 
 
 def plains_boss():
-    """A bull."""
-    horns = path("M32 46 C10 46 6 26 14 12 C18 28 30 30 44 32 Z", "#f1e3c2", width=4.5) + path("M96 46 C118 46 122 26 114 12 C110 28 98 30 84 32 Z", "#f1e3c2", width=4.5)
-    legs = limb(path("M32 96 v18 h20 v-14", "#5a3a2a"), 1) + limb(path("M76 100 v14 h20 v-18", "#5a3a2a"), -1)
-    body = "M18 74 C14 40 36 26 64 26 C92 26 114 40 110 74 C108 100 90 108 64 108 C38 108 20 100 18 74 Z"
-    muzzle = ellipse(64, 86, 30, 19, "#e3b394") + ellipse(54, 84, 5, 6, INK) + ellipse(74, 84, 5, 6, INK)
-    ring = ellipse(64, 101, 11, 9, "none", stroke="#e0ab2f", width=5)
-    tail = path("M64 84 q12 14 2 30", width=9) + path("M64 84 q12 14 2 30", stroke="#6a3a28", width=3) if VIEW == "back" else ""
-    return (
-        shadow(64, 115, 52, 10) + legs + horns + flat(body, "#8a4f38") + flat("M90 32 C110 48 114 68 110 82 C104 102 90 106 74 108 C98 90 104 60 90 32 Z", "#6a3a28")
-        + path(body) + face(eyes(46, 82, 54, r=9) + muzzle + ring) + tail
+    """A bull standing up, all shoulders."""
+    hide, shade = "#8a4f38", "#6a3a28"
+    legs = "".join(
+        limb(path(f"M{x} 90 h20 l{dx} 20 h-22 Z", shade) + path(f"M{x + dx - 2} 108 h22 v8 h-22 Z", "#3a3340", width=4), side, reach=6)
+        for x, dx, side in ((40, -2, 1), (68, 2, -1))
     )
+    torso = "M14 50 Q30 30 64 34 Q98 30 114 50 C110 70 94 80 88 98 Q64 106 40 98 C34 80 18 70 14 50 Z"
+    arm_left = limb(thick("M24 54 Q8 70 16 86", hide, width=24, inner=15) + circle(18, 92, 13, "#5a3a2a"), -1, reach=6, lift=7)
+    arm_right = limb(thick("M104 54 Q120 70 112 86", hide, width=24, inner=15) + circle(110, 92, 13, "#5a3a2a"), 1, reach=6, lift=7)
+    belt = path("M40 90 Q64 98 88 90 L86 100 Q64 108 42 100 Z", "#e0ab2f", width=4)
+    horns = path("M48 24 C24 30 4 22 4 4 C14 16 30 14 50 12 Z", "#f1e3c2", width=4) + path("M80 24 C104 30 124 22 124 4 C114 16 98 14 78 12 Z", "#f1e3c2", width=4)
+    head = "M44 16 C50 8 78 8 84 16 L88 40 Q80 58 64 58 Q48 58 40 40 Z"
+    mug = eyes(53, 75, 25, r=6.5, look=1) + ellipse(64, 45, 18, 12, "#e3b394", width=4) + dot(57, 43, 3.5, INK) + dot(71, 43, 3.5, INK) + ellipse(64, 57, 8, 7, "none", stroke="#e0ab2f", width=4)
+    back_ = path("M64 40 V88", width=3.5, extra='opacity="0.55"') + path("M64 92 q10 10 2 24", width=8) + path("M64 92 q10 10 2 24", stroke=shade, width=3) if VIEW == "back" else ""
+    body = (
+        legs + arm_left + arm_right + path(torso, hide) + flat("M98 40 L114 50 C110 70 94 80 88 98 Q80 102 72 103 C90 84 102 62 98 40 Z", shade) + path(torso)
+        + belt + back_ + horns + path(head, hide) + face(mug, size=0.55)
+    )
+    return shadow(64, 116, 52, 9) + shrink(body, 0.88)
 
 
 def plains_final():
@@ -1470,31 +1547,57 @@ def shot_magic():
     return path("M4 64 h34 M14 44 l22 8 M14 84 l22 -8", stroke="#8fffd8", width=8) + path(star, "#3fd9b0", width=8) + dot(80, 66, 10, "#e6fff6")
 
 
-def frog_imp(body, shade, light):
-    """The standard critter of the swamp: a frog with a horned grin."""
-    legs = limb(ellipse(30, 96, 17, 11, shade, width=4.5), 1) + limb(ellipse(98, 96, 17, 11, shade, width=4.5), -1)
-    body_path = "M24 80 C22 52 42 44 64 44 C86 44 106 52 104 80 C102 100 86 106 64 106 C42 106 26 100 24 80 Z"
-    pops = "".join(circle(x, 42, 17, body) for x in (43, 85))
-    lids = "".join(flat(f"M{x - 13} 48 Q{x} 62 {x + 13} 48 Z", body) for x in (43, 85))
-    mouth = path("M38 80 Q64 100 90 80", width=5)
-    # The eye bumps turn with the eyes; from behind only the bumps show.
-    top = pops + lids if VIEW == "back" else face(pops + lids + eyes(43, 85, 40, r=11, look=1))
-    return (
-        shadow(64, 108, 44, 9) + legs + flat(body_path, body) + path(body_path) + top
-        + face(ellipse(64, 92, 22, 10, light, stroke="none") + mouth) + dot(34, 72, 4, shade) + dot(96, 70, 3, shade)
-    )
-
-
 def swamp_a():
-    return frog_imp("#5fae4a", "#3f8033", "#cdeb9a")
+    """A frog up on its long legs."""
+    green, shade, belly = "#5fae4a", "#3f8033", "#cdeb9a"
+    legs = "".join(
+        limb(thick(d, green, width=14, inner=7) + path(web, shade, width=3.5), side, reach=7, lift=9)
+        for d, web, side in (
+            ("M54 82 L22 78 L40 108", "M40 104 L24 116 L52 116 Z", -1),
+            ("M74 82 L106 78 L88 108", "M88 104 L76 116 L104 116 Z", 1),
+        )
+    )
+    arms = limb(thick("M50 68 Q34 76 34 92", green, width=11, inner=5), 1, reach=4, lift=5) + limb(thick("M78 68 Q94 76 94 92", green, width=11, inner=5), -1, reach=4, lift=5)
+    body = "M50 50 L78 50 Q92 70 82 88 Q64 98 46 88 Q36 70 50 50 Z"
+    pops = circle(46, 22, 14, green) + circle(82, 22, 14, green)
+    head = "M30 40 Q32 24 46 24 Q64 30 82 24 Q96 24 98 40 Q96 60 64 62 Q32 60 30 40 Z"
+    mouth = path("M40 46 Q64 62 88 46", width=4.5)
+    belly_ = "" if VIEW == "back" else face(ellipse(64, 76, 13, 14, belly, stroke="none"), size=0.6)
+    top = face(eyes(46, 82, 21, r=9, look=1) + mouth, size=0.75)
+    return shadow(64, 116, 40, 7) + shrink(legs + arms + path(body, green) + belly_ + pops + path(head, green) + top, 0.95)
 
 
 def swamp_b():
-    return frog_imp("#3fa08a", "#2b7263", "#bdeade")
+    """A young crocodile walking upright."""
+    skin, shade, belly = "#3fa08a", "#2b7263", "#e3d98a"
+    legs = "".join(limb(thick(f"M{x} 88 L{x + dx} 108", skin, width=15, inner=8) + ellipse(x + dx * 2, 111, 12, 7, shade, width=4), side) for x, dx, side in ((52, -4, -1), (76, 4, 1)))
+    arms = limb(thick("M46 70 Q28 76 30 90", skin, width=12, inner=6), 1, reach=4, lift=5) + limb(thick("M82 70 Q100 76 98 90", skin, width=12, inner=6), -1, reach=4, lift=5)
+    tail = path("M78 90 Q112 108 124 80 Q112 92 90 74 Z", skin, width=4.5)
+    body = "M46 52 L82 52 Q94 76 86 94 Q64 106 42 94 Q34 76 46 52 Z"
+    spikes = "".join(path(f"M{x - 8} {y} L{x} {y - 14} L{x + 8} {y} Z", "#e0803a", width=3.5) for x, y in ((46, 24), (64, 18), (82, 24)))
+    skull = "M38 36 Q40 16 64 16 Q88 16 90 36 Q92 52 64 54 Q36 52 38 36 Z"
+    snout = path("M48 42 Q64 36 80 42 L76 70 Q64 80 52 70 Z", skin, width=4.5) + dot(58, 68, 3, INK) + dot(70, 68, 3, INK) + path("M52 70 l3 9 l6 -5 l3 8 l3 -8 l6 5 l3 -9", "#ffffff", width=2.5)
+    visage = eyes(50, 78, 33, r=7, look=1) + snout
+    if VIEW == "back":
+        spikes += "".join(path(f"M56 {y} L64 {y - 12} L72 {y} Z", "#e0803a", width=3.5) for y in (66, 82, 98))
+    drawing = legs + arms + path(body, skin) + ("" if VIEW == "back" else face(ellipse(64, 80, 14, 18, belly, stroke="none"), size=0.6)) + path(skull, skin) + face(visage, size=0.65) + spikes
+    wag = swing(tail, 80, 86, angle=10)
+    return shadow(64, 116, 40, 7) + shrink(drawing + wag if VIEW == "back" else wag + drawing, 0.95)
 
 
 def swamp_c():
-    return frog_imp("#9aa83a", "#6d7826", "#e3ea9a")
+    """A snake rearing up from its coil."""
+    skin, shade, belly = "#9aa83a", "#6d7826", "#e3ea9a"
+    coil = ellipse(64, 100, 44, 15, skin) + ellipse(64, 90, 30, 11, skin) + path("M34 102 Q64 112 94 102", stroke=shade, width=5)
+    tip = path("M102 102 Q124 98 120 78", width=13) + path("M102 102 Q124 98 120 78", stroke=skin, width=6)
+    neck = "M60 90 C34 76 92 66 66 46"
+    hood = "M28 30 Q34 6 64 8 Q94 6 100 30 Q96 50 76 56 L64 62 L52 56 Q32 50 28 30 Z"
+    marks = "".join(dot(x, y, 4.5, shade) for x, y in ((40, 24), (88, 24), (46, 40), (82, 40)))
+    head = circle(64, 32, 20, skin)
+    tongue = path("M64 46 v12 m0 0 l-6 8 m6 -8 l6 8", stroke="#e0402f", width=4)
+    visage = eyes(55, 73, 28, r=7, look=1) + path("M52 42 Q64 50 76 42", width=4) + tongue
+    upper = path(neck, width=25) + path(neck, stroke=skin, width=15) + path(hood, skin) + (marks if VIEW == "back" else path("M52 30 Q64 66 76 30", belly, width=0)) + head + face(visage, size=0.55)
+    return shadow(64, 114, 48, 8) + swing(tip, 102, 102, angle=12) + coil + swing(upper, 62, 92, angle=8)
 
 
 def dragonfly_front():
@@ -1575,35 +1678,46 @@ def swamp_swarm():
 
 
 def swamp_regen():
-    """A swamp troll that heals."""
+    """A lanky swamp troll that heals."""
+    skin, shade = "#8ab86a", "#6a9452"
+    legs = "".join(limb(thick(f"M{x} 82 L{x + dx} 106", skin, width=13, inner=6) + ellipse(x + dx * 2, 111, 13, 7, "#4f7a40", width=4), side) for x, dx, side in ((54, -4, -1), (74, 4, 1)))
 
-    def arm(d, side):
-        return limb(path(d, width=19) + path(d, stroke="#6f9a5a", width=10), side, reach=6)
+    def arm(d, hand, side):
+        return limb(thick(d, skin, width=14, inner=7) + circle(*hand, 10, skin, width=4), side, reach=6, lift=7)
 
-    body = "M28 76 C24 44 44 26 64 26 C84 26 104 44 100 76 C98 102 84 110 64 110 C44 110 30 102 28 76 Z"
-    moss_hair = "".join(circle(x, y, r, "#3f7a3a", width=4) for x, y, r in ((46, 30, 11), (64, 23, 13), (82, 30, 11)))
-    heart = path("M64 98 C50 88 52 78 58 78 C62 78 64 82 64 84 C64 82 66 78 70 78 C76 78 78 88 64 98 Z", "#ff6b7a", width=3.5)
-    return (
-        shadow(64, 114, 46, 10) + feet(46, 82, 108, "#4f7a40") + arm("M30 66 Q8 76 14 102", -1) + arm("M98 66 Q120 76 114 102", 1)
-        + flat(body, "#8ab86a") + flat("M86 36 C100 50 104 68 100 82 C94 100 82 108 70 109 C90 90 96 66 86 36 Z", "#6a9452")
-        + path(body) + moss_hair + face(eyes(50, 78, 56, r=9) + circle(64, 68, 7, "#6a9452", width=4) + path("M48 80 Q64 72 80 80", width=4.5) + heart)
-    )
+    arms = arm("M48 54 Q14 60 16 94", (17, 98), 1) + arm("M80 54 Q114 60 112 94", (111, 98), -1)
+    body = "M44 46 Q64 38 84 46 L76 88 Q64 94 52 88 Z"
+    head = "M42 26 C42 12 52 8 64 8 C76 8 86 12 86 26 C88 44 76 52 64 52 C52 52 40 44 42 26 Z"
+    ears = path("M44 24 L22 16 L42 40 Z", skin, width=4) + path("M84 24 L106 16 L86 40 Z", skin, width=4)
+    hair = "".join(circle(x, y, r, "#3f7a3a", width=4) for x, y, r in ((50, 11, 8), (64, 7, 9), (78, 11, 8)))
+    heart = path("M64 80 C52 72 53 62 58 62 C62 62 64 66 64 68 C64 66 66 62 70 62 C75 62 76 72 64 80 Z", "#ff6b7a", width=3.5)
+    visage = eyes(54, 74, 24, r=7, look=1) + path("M58 30 Q56 48 64 48 Q72 48 70 30", shade, width=3.5) + path("M50 44 Q55 40 57 44 M71 44 Q73 40 78 44", width=3.5)
+    chest = "" if VIEW == "back" else face(heart, size=0.6)
+    spine = path("M64 50 V86", width=3.5, extra='opacity="0.55"') if VIEW == "back" else ""
+    drawing = legs + arms + path(body, skin) + chest + spine + ears + path(head, skin) + face(visage, size=0.6) + hair
+    return shadow(64, 116, 44, 8) + shrink(drawing, 0.93)
 
 
 def swamp_boss():
-    """A giant toad."""
-    legs = limb(ellipse(22, 94, 21, 16, "#7a7a2e"), 1) + limb(ellipse(106, 94, 21, 16, "#7a7a2e"), -1)
-    body = "M14 78 C12 46 36 36 64 36 C92 36 116 46 114 78 C112 106 92 112 64 112 C36 112 16 106 14 78 Z"
-    pops = "".join(circle(x, 34, 19, "#9a9a3a") for x in (38, 90))
-    lids = "".join(flat(f"M{x - 15} 42 Q{x} 58 {x + 15} 42 Z", "#9a9a3a") for x in (38, 90))
-    warts = "".join(circle(x, y, r, "#6a6a26", width=3) for x, y, r in ((28, 62, 5), (98, 58, 6), (40, 100, 4), (90, 98, 5)))
-    mouth = path("M28 74 Q64 102 100 74", width=6) + ellipse(64, 96, 24, 9, "#e3d98a", stroke="none")
-    crown = path("M46 22 L48 4 L58 14 L64 2 L70 14 L80 4 L82 22 Z", "#e0ab2f", width=4.5)
-    top = pops + lids if VIEW == "back" else face(pops + lids + eyes(38, 90, 32, r=12, look=1))
-    return (
-        shadow(64, 114, 56, 10) + legs + flat(body, "#9a9a3a") + flat("M92 42 C112 54 118 72 112 86 C106 104 90 110 74 111 C100 94 106 66 92 42 Z", "#76762a")
-        + path(body) + top + warts + face(mouth) + crown
+    """A giant toad, knees up, crowned."""
+    skin, shade, throat = "#9a9a3a", "#76762a", "#e3d98a"
+    legs = "".join(
+        limb(path(d, shade) + path(foot, shade, width=4), side, reach=6, lift=7)
+        for d, foot, side in (
+            ("M34 84 L2 50 L10 100 L30 108 Z", "M14 98 L2 116 L40 116 Z", 1),
+            ("M94 84 L126 50 L118 100 L98 108 Z", "M114 98 L126 116 L88 116 Z", -1),
+        )
     )
+    arms = limb(thick("M40 82 L34 106", skin, width=15, inner=8), -1, reach=4, lift=5) + limb(thick("M88 82 L94 106", skin, width=15, inner=8), 1, reach=4, lift=5)
+    body = "M22 66 L34 44 L56 38 L72 38 L94 44 L106 66 Q104 96 64 100 Q24 96 22 66 Z"
+    pops = circle(40, 34, 18, skin) + circle(88, 34, 18, skin)
+    warts = "".join(circle(x, y, r, "#6a6a26", width=3) for x, y, r in ((32, 70, 5), (98, 68, 6), (44, 88, 4), (84, 90, 5)))
+    crown = path("M46 26 L46 4 L56 16 L64 2 L72 16 L82 4 L82 26 Z", "#e0ab2f", width=4.5)
+    mouth = path("M28 62 L44 72 L64 66 L84 72 L100 62", width=6)
+    lower = "" if VIEW == "back" else face(ellipse(64, 84, 26, 12, throat, width=4) + mouth, size=0.7)
+    eyes_ = "" if VIEW == "back" else face(eyes(40, 88, 33, r=11, look=1), size=0.75)
+    drawing = legs + arms + path(body, skin) + flat("M94 44 L106 66 Q104 96 72 100 C94 88 100 68 94 44 Z", shade) + path(body) + warts + pops + eyes_ + lower + crown
+    return shadow(64, 116, 56, 9) + shrink(drawing, 0.93)
 
 
 def swamp_final():
@@ -1723,23 +1837,73 @@ SWAMP_DECOR = [willow, cattails, lilypads, bog_tree, toadstool, bubbles, stilt_h
 # --- volcano: enemies, scenery ------------------------------------------------
 
 
-def horned_imp(body, shade, light):
-    """The standard critter of the volcano: a little devil with a flame on its head."""
-    tail = path("M96 84 Q122 92 116 64", width=10) + path("M96 84 Q122 92 116 64", stroke=body, width=4) + path("M116 66 l-9 2 l9 -18 l9 18 Z", body, width=4)
-    fire = path("M50 32 C42 18 56 16 56 4 C66 12 66 18 68 20 C72 16 70 10 76 6 C78 18 90 20 78 34 Q64 38 50 32 Z", "#ff7a1f", width=4) + flat("M58 30 C56 22 64 22 63 15 C70 22 72 26 70 31 Z", "#ffd23d")
-    return tail + goblin(body, shade, light) + fire
-
-
 def volcano_a():
-    return horned_imp("#d4452f", "#9c2a1c", "#ff8f6e")
+    """A lanky imp with bat wings and a trident."""
+    red, shade = "#d4452f", "#9c2a1c"
+    wings = (
+        swing(path("M48 62 L4 36 Q14 52 8 66 Q22 60 26 76 Q38 68 48 80 Z", shade, width=4.5), 48, 70, angle=16)
+        + swing(path("M80 62 L124 36 Q114 52 120 66 Q106 60 102 76 Q90 68 80 80 Z", shade, width=4.5), 80, 70, angle=-16)
+    )
+    legs = "".join(limb(thick(f"M{x} 86 L{x + dx} 108", red, width=11, inner=5) + ellipse(x + dx * 2, 111, 9, 6, "#3a2226", width=4), side) for x, dx, side in ((56, -4, -1), (72, 4, 1)))
+    tail = path("M70 88 Q108 116 112 84", width=9) + path("M70 88 Q108 116 112 84", stroke=red, width=4) + path("M112 90 l-8 -2 l10 -18 l8 20 Z", red, width=4)
+    body = "M52 58 L76 58 L80 90 Q64 98 48 90 Z"
+    prongs = "M96 30 Q98 46 108 44 Q118 46 120 30 M108 44 V20"
+    trident = thick("M102 108 L108 44", "#3d3548", width=10, inner=4) + path(prongs, width=9) + path(prongs, stroke="#ffb02e", width=4)
+    arm_left = limb(thick("M54 66 Q38 72 34 86", red, width=11, inner=5), 1, reach=4, lift=5)
+    arm_right = limb(thick("M74 66 Q90 74 100 76", red, width=11, inner=5) + trident + circle(104, 77, 7, red, width=4), -1, reach=4, lift=5)
+    horns = path("M48 28 C26 30 16 18 20 2 C26 16 40 14 52 18 Z", "#f1e3c2", width=4) + path("M80 28 C102 30 112 18 108 2 C102 16 88 14 76 18 Z", "#f1e3c2", width=4)
+    head = "M42 30 C42 16 52 12 64 12 C76 12 86 16 86 30 C86 46 74 62 64 62 C54 62 42 46 42 30 Z"
+    visage = eyes(54, 74, 32, r=7, look=1) + path("M52 46 Q64 56 76 46", width=4) + path("M55 48 l3 7 l4 -5 Z M70 50 l3 5 l3 -7 Z", "#ffffff", width=2)
+    drawing = legs + arm_left + path(body, red) + horns + path(head, red) + face(visage, size=0.6) + arm_right
+    wag = swing(tail, 72, 90, angle=8)
+    return shadow(64, 115, 34, 7) + shrink(wings + drawing + wag if VIEW == "back" else wings + wag + drawing, 0.94)
 
 
 def volcano_b():
-    return horned_imp("#8a3b45", "#5f222c", "#c4707c")
+    """A fire scorpion, its sting raised over its head."""
+    shell, shade = "#d9742a", "#a34f12"
+    legs = "".join(
+        limb(thick(d, shade, width=9, inner=3), side, reach=5, lift=5)
+        for d, side in (
+            ("M44 82 L20 74 L10 96", 1), ("M46 92 L26 94 L24 112", -1), ("M84 82 L108 74 L118 96", -1), ("M82 92 L102 94 L104 112", 1),
+        )
+    )
+
+    def pincer(x, side):
+        claw = f"M{x} 70 C{x - 18} 62 {x - 16} 40 {x - 2} 36 L{x} 52 L{x + 8} 38 C{x + 20} 48 {x + 16} 68 {x} 70 Z"
+        return limb(thick(f"M{x} 68 L{64 + (x - 64) * 0.5:.0f} 84", shade, width=12, inner=5) + path(claw, shell, width=4.5), side, reach=4, lift=6)
+
+    claws = pincer(22, -1) + pincer(106, 1)
+    tail = "".join(circle(x, y, r, shell, width=4.5) for x, y, r in ((80, 70, 13), (90, 52, 12), (90, 34, 11), (80, 20, 10))) + path("M74 24 Q52 16 54 40 Q58 26 74 30 Z", "#ffd23d", width=4)
+    body = ellipse(64, 88, 27, 22, shell)
+    visage = eyes(54, 74, 86, r=7.5, look=1) + path("M54 100 Q64 94 74 100", width=4)
+    drawing = legs + claws + body + face(visage, size=0.7)
+    stinger = swing(tail, 76, 84, angle=7)
+    # Walking away, the tail is nearest to us.
+    return shadow(64, 115, 46, 8) + shrink(drawing + stinger if VIEW == "back" else stinger + drawing, 0.95)
 
 
 def volcano_c():
-    return horned_imp("#d9742a", "#a34f12", "#ffb26b")
+    """A young firebird on long legs."""
+    gold, orange, red = "#ffc23d", "#ff7a1f", "#e0402f"
+    legs = "".join(limb(thick(f"M{x} 82 L{x} 108 L{x - 9} 114 M{x} 108 L{x + 9} 114", "#8a3b45", width=9, inner=3), side) for x, side in ((54, -1), (74, 1)))
+    plume = "".join(
+        path(d, color, width=4)
+        for d, color in (
+            ("M56 76 C28 90 8 78 4 54 C18 66 26 56 24 44 C36 60 50 58 60 64 Z", orange),
+            ("M72 76 C100 90 120 78 124 54 C110 66 102 56 104 44 C92 60 78 58 68 64 Z", orange),
+        )
+    )
+    crest = path("M50 28 C40 14 54 12 52 2 C66 8 66 14 66 18 C72 14 70 8 78 2 C80 16 92 18 78 32 Z", red, width=4)
+    body = "M64 46 C82 46 92 62 88 76 C84 90 74 94 64 94 C54 94 44 90 40 76 C36 62 46 46 64 46 Z"
+    wings = (
+        swing(path("M46 62 Q16 56 10 34 Q26 46 34 40 Q36 52 52 56 Z", gold, width=4), 48, 62, angle=18)
+        + swing(path("M82 62 Q112 56 118 34 Q102 46 94 40 Q92 52 76 56 Z", gold, width=4), 80, 62, angle=-18)
+    )
+    head = circle(64, 40, 21, orange)
+    visage = eyes(55, 73, 37, r=7, look=1) + path("M55 48 L73 48 L64 62 Z", gold, width=3.5)
+    drawing = legs + wings + path(body, orange) + ("" if VIEW == "back" else face(ellipse(64, 74, 15, 14, gold, stroke="none"), size=0.6)) + crest + head + face(visage, size=0.6)
+    return shadow(64, 116, 32, 6) + shrink(drawing + plume if VIEW == "back" else plume + drawing, 0.94)
 
 
 def salamander_front():
@@ -1816,17 +1980,21 @@ def volcano_splitlet():
 
 
 def volcano_boss():
-    """A lava ogre."""
-    horns = path("M32 42 C12 38 8 20 14 6 C20 22 32 24 46 28 Z", "#3d3548", width=4.5) + path("M96 42 C116 38 120 20 114 6 C108 22 96 24 82 28 Z", "#3d3548", width=4.5)
-    arms = limb(ellipse(16, 82, 14, 19, "#9c3420"), -1, lift=10) + limb(ellipse(112, 82, 14, 19, "#9c3420"), 1, lift=10)
-    shape = "M16 80 C12 46 36 24 64 24 C92 24 116 46 112 80 C110 104 90 110 64 110 C38 110 18 104 16 80 Z"
-    cracks = path("M30 60 L44 68 L38 84 M98 54 L84 66 L94 80 M56 30 L64 40 L74 32", stroke="#ffc23d", width=5)
-    mouth = path("M40 82 Q64 74 88 82 Q84 104 64 104 Q44 104 40 82 Z", "#ffb02e", width=4) + path("M46 83 l6 9 l6 -10 l6 10 l6 -10 l6 10 l6 -9", width=3.5)
-    return (
-        shadow(64, 114, 52, 10) + feet(42, 86, 108, "#7a2416") + horns + arms + flat(shape, "#c4452a")
-        + flat("M90 32 C110 50 114 70 110 84 C106 102 90 108 72 109 C98 92 106 66 90 32 Z", "#9c3420") + path(shape) + cracks
-        + face(eyes(48, 80, 56, r=10) + mouth)
-    )
+    """A lava ogre: boulders for fists."""
+    rock, shade, lava = "#c4452a", "#9c3420", "#ffc23d"
+    legs = limb(path("M38 92 h22 v22 h-28 Z", shade), 1, reach=6) + limb(path("M68 92 h22 l6 22 h-28 Z", shade), -1, reach=6)
+    torso = "M14 44 L40 28 L64 34 L88 28 L114 44 L100 66 L90 98 L64 106 L38 98 L28 66 Z"
+
+    def arm(d, stone, side):
+        return limb(thick(d, rock, width=23, inner=14) + path(stone, "#5a3a3a"), side, reach=6, lift=7)
+
+    arms = arm("M24 48 Q6 64 14 84", "M2 84 L20 76 L34 90 L26 108 L6 104 Z", -1) + arm("M104 48 Q122 64 114 84", "M126 84 L108 76 L94 90 L102 108 L122 104 Z", 1)
+    cracks = path("M42 50 L54 62 L46 82 M86 50 L74 66 L84 86 M62 60 L68 76 L62 96", stroke=lava, width=5)
+    horns = path("M48 22 C30 22 20 12 24 0 C30 10 42 10 54 12 Z", "#3d3548", width=4) + path("M80 22 C98 22 108 12 104 0 C98 10 86 10 74 12 Z", "#3d3548", width=4)
+    head = "M44 16 L54 8 L74 8 L84 16 L86 40 L72 52 L56 52 L42 40 Z"
+    visage = eyes(54, 74, 24, r=7, look=1) + path("M50 38 Q64 34 78 38 Q74 50 64 50 Q54 50 50 38 Z", lava, width=3.5) + path("M53 39 l4 6 l4 -6 l3 6 l4 -6 l4 6 l3 -6", width=2.5)
+    drawing = legs + arms + path(torso, rock) + flat("M88 28 L114 44 L100 66 L90 98 L76 102 C92 80 96 52 88 28 Z", shade) + path(torso) + cracks + horns + path(head, rock) + face(visage, size=0.6)
+    return shadow(64, 115, 54, 10) + shrink(drawing, 0.9)
 
 
 def volcano_final():
