@@ -117,6 +117,17 @@ def preview(index):
     )
 
 
+def arrow(side, label):
+    """Button on the edge of the screen leading to the neighbouring world, once unlocked."""
+    x, tip = (1188, 1212) if side == "right" else (92, 68)
+    back = 2 * x - tip
+    return (
+        f'<circle cx="{x}" cy="360" r="58" fill="#3d63a8" stroke="#14192a" stroke-width="8"/>'
+        f'<path d="M{back} 328 L{tip} 360 L{back} 392" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>'
+        f'<text x="{x}" y="452" text-anchor="middle" font-size="30" font-weight="700" fill="#fff" stroke="#14192a" stroke-width="7" paint-order="stroke">{label}</text>'
+    )
+
+
 def world_map(land, layout, first_id, state):
     """A map as the game would draw it: `state` is 'done' (all beaten) or 'start'."""
     body = [f'<image href="{data_uri(land)}" width="1280" height="720"/>']
@@ -130,6 +141,7 @@ def world_map(land, layout, first_id, state):
         color = "#e0a512" if state == "done" else ("#2f9e4f" if i == 0 else "#7b8191")
         body.append(f'<circle cx="{x}" cy="{y}" r="48" fill="{color}" stroke="#1d1b26" stroke-width="7"/>')
         body.append(f'<text x="{x}" y="{y + 19}" text-anchor="middle" font-size="52" font-weight="700" fill="#fff">{first_id + i}</text>')
+    body.append(arrow("right", "Montagne") if state == "done" else arrow("left", "Forêt"))
     return f'<svg viewBox="0 0 1280 720">{"".join(body)}</svg>'
 
 
@@ -166,7 +178,8 @@ CHOICES = """
 <h2>Passer d'un monde à l'autre</h2>
 <ul>
   <li>Battre le Gardien de la forêt (niveau 6) affiche « La forêt est sauvée ! » et ouvre la montagne.</li>
-  <li>Sur la carte, deux flèches permettent ensuite de revenir en forêt chercher des étoiles.</li>
+  <li>Une fois la montagne débloquée, une flèche sur le côté de chaque carte mène à l'autre monde : on peut
+  revenir en forêt à tout moment chercher des étoiles.</li>
   <li>Diamants, étoiles et améliorations suivent d'un monde à l'autre.</li>
 </ul>
 <h2>Nouveauté au marché à diamants</h2>
