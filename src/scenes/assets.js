@@ -1,20 +1,23 @@
-const files = (modules) =>
-  Object.entries(modules).map(([path, url]) => [path.match(/(\w+)\.\w+$/)[1], url]);
+// Keys are `name` for what every world shares, `world/name` for the rest.
+const keyed = (modules) =>
+  Object.entries(modules).map(([path, url]) => {
+    const [, world, name] = path.match(/sprites\/(?:(forest|mountain)\/)?\w+\/(\w+)\.\w+$/);
+    return [world ? `${world}/${name}` : name, url];
+  });
 
 // Vector sprites, rasterised at twice their canvas so they stay sharp when zoomed.
-const sprites = (modules, canvas) => files(modules).map(([name, url]) => [name, url, canvas * 2]);
+const sprites = (modules, canvas) => keyed(modules).map(([key, url]) => [key, url, canvas * 2]);
 // Vite needs the options of each glob written out.
 const vectors = [
   ...sprites(
-    import.meta.glob('../../assets/sprites/{towers,enemies,shots}/*.svg', {
-      eager: true,
-      query: '?url',
-      import: 'default',
-    }),
+    import.meta.glob(
+      ['../../assets/sprites/*/{towers,enemies}/*.svg', '../../assets/sprites/shots/*.svg'],
+      { eager: true, query: '?url', import: 'default' },
+    ),
     128,
   ),
   ...sprites(
-    import.meta.glob('../../assets/sprites/decor/*.svg', {
+    import.meta.glob('../../assets/sprites/*/decor/*.svg', {
       eager: true,
       query: '?url',
       import: 'default',
@@ -23,7 +26,7 @@ const vectors = [
   ),
 ];
 
-const images = files(
+const images = keyed(
   import.meta.glob('../../assets/sprites/backgrounds/ground_tile_forest.png', {
     eager: true,
     query: '?url',
@@ -31,14 +34,14 @@ const images = files(
   }),
 );
 
-const sounds = files(
+const sounds = Object.entries(
   import.meta.glob('../../assets/audio/*.wav', { eager: true, query: '?url', import: 'default' }),
-);
+).map(([path, url]) => [path.match(/(\w+)\.wav$/)[1], url]);
 
 export function preloadAssets(scene) {
-  for (const [name, url] of images) scene.load.image(name, url);
-  for (const [name, url, size] of vectors) {
-    scene.load.svg(name, url, { width: size, height: size });
+  for (const [key, url] of images) scene.load.image(key, url);
+  for (const [key, url, size] of vectors) {
+    scene.load.svg(key, url, { width: size, height: size });
   }
-  for (const [name, url] of sounds) scene.load.audio(name, url);
+  for (const [key, url] of sounds) scene.load.audio(key, url);
 }

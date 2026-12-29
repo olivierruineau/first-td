@@ -115,6 +115,25 @@ describe('world', () => {
     expect(world.gold).toBe(39);
   });
 
+  it('sends eagles straight to the exit instead of along the road', () => {
+    const eagle = { count: 1, interval: 1, delay: 1, hp: 5, speed: 100, gold: 1, livesCost: 1 };
+    const world = createWorld(
+      level({
+        path: [
+          [0, 0],
+          [0, 300],
+          [400, 300],
+          [400, 0],
+        ],
+        waves: [{ ...eagle, type: 'eagle' }],
+      }),
+    );
+    run(world, 2);
+    expect(world.enemies[0].y).toBe(0);
+    run(world, 3.5);
+    expect(world.lives).toBe(2);
+  });
+
   it('lets the next wave be called only during the pause with an empty board', () => {
     const world = createWorld(level());
     expect(world.callNextWave()).toBe(true);

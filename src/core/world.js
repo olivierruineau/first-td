@@ -1,9 +1,16 @@
 import { FIXED_DT } from '../config.js';
-import { DIFFICULTY_HP, ELEMENT_UPGRADE, ELEMENTS, SELL_REFUND } from '../data/rules.js';
+import {
+  AFFINITIES,
+  DIFFICULTY_HP,
+  ELEMENT_UPGRADE,
+  ELEMENTS,
+  SELL_REFUND,
+} from '../data/rules.js';
 import { createEnemy, stepEnemy } from './enemy.js';
 import { createPath } from './path.js';
 import { createProjectile, stepProjectile } from './projectile.js';
 import {
+  baseRange,
   canEvolve,
   createTower,
   evolveTower,
@@ -22,14 +29,20 @@ export function createWorld(level, options = {}) {
     upgradeLevel = 0,
     unlockedElements = [],
     elementLevels = {},
+    rangeLevel = 0,
     // Extra enemy health multiplier, for balance checks.
     hpScale = 1,
   } = options;
   const path = createPath(level.path);
+  // Fliers cut straight across.
+  const flight = createPath(level.flight ?? [level.path[0], level.path.at(-1)]);
+  const affinities = AFFINITIES[level.world] ?? {};
   const { waves } = level;
   const world = {
     level,
     path,
+    flight,
+    baseRange: baseRange(level, rangeLevel),
     waves,
     gold: level.initialGold,
     lives: level.initialLives,
@@ -76,9 +89,11 @@ export function createWorld(level, options = {}) {
   }
 
   function spawn(stats) {
-    const enemy = createEnemy(path, {
+    const type = stats.type ?? 'standard';
+    const enemy = createEnemy(type === 'eagle' ? flight : path, {
       ...stats,
       hp: stats.hp * DIFFICULTY_HP[difficulty] * hpScale,
+      affinity: affinities[type],
     });
     world.enemies.push(enemy);
     world.enemiesAlive += 1;
@@ -127,7 +142,7 @@ export function createWorld(level, options = {}) {
   world.build = (spot) => {
     if (world.ended || world.towers[spot] !== null || world.gold < level.towerCost) return false;
     world.gold -= level.towerCost;
-    world.towers[spot] = createTower(level.spots[spot], level, upgradeLevel);
+    world.towers[spot] = createTower(level.spots[spot], level, upgradeLevel, rangeLevel);
     world.towers[spot].invested = level.towerCost;
     built.push(world.towers[spot]);
     return true;
@@ -183,7 +198,7 @@ export function createWorld(level, options = {}) {
     }
 
     for (const enemy of world.enemies) {
-      stepEnemy(enemy, path, FIXED_DT, { onDeath, onEscape });
+      stepEnemy(enemy, FIXED_DT, { onDeath, onEscape });
     }
 
     const spent = new Set();

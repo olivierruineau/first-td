@@ -2,6 +2,7 @@ import {
   ELEMENT_UPGRADE,
   ELEMENTS,
   PERMANENT_UPGRADE,
+  RANGE_UPGRADE,
   STAR_DIAMONDS,
   STAR_THRESHOLDS,
 } from '../data/rules.js';
@@ -15,6 +16,7 @@ export function createProfile(difficulty = 'medium') {
     completedLevels: [],
     stars: {},
     upgradeLevel: 0,
+    rangeLevel: 0,
     elementLevels: {},
   };
 }
@@ -81,5 +83,18 @@ export function buyElementUpgrade(profile, id) {
   if (level >= ELEMENT_UPGRADE.maxLevel || profile.diamonds < cost) return false;
   profile.diamonds -= cost;
   profile.elementLevels = { ...profile.elementLevels, [id]: level + 1 };
+  return true;
+}
+
+export const rangeUnlocked = (profile) => isLevelUnlocked(profile, RANGE_UPGRADE.fromLevel);
+
+export const rangeUpgradeCost = (profile) => RANGE_UPGRADE.baseCost * (profile.rangeLevel + 1);
+
+export function buyRangeUpgrade(profile) {
+  const cost = rangeUpgradeCost(profile);
+  if (!rangeUnlocked(profile) || profile.rangeLevel >= RANGE_UPGRADE.maxLevel) return false;
+  if (profile.diamonds < cost) return false;
+  profile.diamonds -= cost;
+  profile.rangeLevel += 1;
   return true;
 }

@@ -13,13 +13,15 @@ describe('world map', () => {
     ).toEqual(['M0 0 C10 0 40 0 60 0', 'M60 0 C80 0 110 0 120 0']);
   });
 
-  it('places every level and the boss on screen, clear of the bottom buttons', () => {
-    expect(levels.mapNodes).toHaveLength(levels.levels.length);
-    for (const [x, y] of [...levels.mapNodes, levels.mapBoss]) {
-      expect(x).toBeGreaterThan(60);
-      expect(x).toBeLessThan(1220);
-      expect(y).toBeGreaterThan(130);
-      expect(y).toBeLessThan(520);
+  it('gives every level a stop on its world map, on screen and clear of the buttons', () => {
+    for (const world of levels.worlds) {
+      expect(world.mapNodes).toHaveLength(levels.levels.filter((l) => l.world === world.id).length);
+      for (const [x, y] of [...world.mapNodes, world.mapBoss]) {
+        expect(x).toBeGreaterThan(60);
+        expect(x).toBeLessThan(1220);
+        expect(y).toBeGreaterThan(130);
+        expect(y).toBeLessThan(520);
+      }
     }
   });
 });

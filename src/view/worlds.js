@@ -1,0 +1,17 @@
+import { FOREST, MOUNTAIN } from './forest.js';
+
+/** What each world looks like on the board. */
+export const WORLD_LOOK = {
+  forest: {
+    scenery: FOREST,
+    ground: { texture: 'ground_tile_forest' },
+    floor: { color: 0x3f6b32, alpha: 0.38 },
+    path: [0x5d432f, 0xc9a26b],
+  },
+  mountain: {
+    scenery: MOUNTAIN,
+    ground: { color: 0xc2cbd4 },
+    floor: { color: 0xffffff, alpha: 0.55 },
+    path: [0x5f6375, 0xb7ab97],
+  },
+};

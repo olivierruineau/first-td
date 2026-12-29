@@ -11,7 +11,7 @@ export default defineConfig({
     outDir: 'dist/web',
     // Phaser's loader is given real files, not data URIs.
     assetsInlineLimit: 0,
-    chunkSizeWarningLimit: 1600,
+    chunkSizeWarningLimit: 1800,
   },
   test: { include: ['tests/**/*.test.js'] },
 });

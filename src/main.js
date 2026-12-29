@@ -1,6 +1,12 @@
 import Phaser from 'phaser';
 import { createMusic } from './audio/music.js';
-import { buyElementUpgrade, buyUpgrade, createProfile, isLevelUnlocked } from './core/profile.js';
+import {
+  buyElementUpgrade,
+  buyRangeUpgrade,
+  buyUpgrade,
+  createProfile,
+  isLevelUnlocked,
+} from './core/profile.js';
 import levels from './data/levels.json';
 import { createSaves, SLOT_COUNT } from './game/saves.js';
 import { createSession } from './game/session.js';
@@ -17,6 +23,20 @@ const portrait = matchMedia('(orientation: portrait) and (pointer: coarse)');
 const saves = createSaves(localStorage);
 const music = createMusic(window.AudioContext ?? window.webkitAudioContext);
 
+const WORLDS = levels.worlds;
+const levelsOf = (world) => levels.levels.filter((l) => l.world === world.id).map((l) => l.id);
+const isOpen = (world) => isLevelUnlocked(app.profile, levelsOf(world)[0]);
+/** The world holding the next level to beat. */
+const currentWorld = () => {
+  const todo = levels.levels.find((l) => !app.profile.completedLevels.includes(l.id));
+  return WORLDS.find((w) => w.id === (todo ?? levels.levels.at(-1)).world);
+};
+/** The world that a first victory on this level would open. */
+const openedBy = (id) => {
+  const index = WORLDS.findIndex((w) => levelsOf(w).at(-1) === id);
+  return index < 0 || app.profile.completedLevels.includes(id) ? null : (WORLDS[index + 1] ?? null);
+};
+
 // `session` is the level being played, null while a menu is shown.
 const app = {
   muted: localStorage.getItem(MUTE_KEY) === '1',
@@ -24,6 +44,7 @@ const app = {
   slot: null,
   profile: null,
   levelId: null,
+  worldId: null,
   session: null,
 };
 
@@ -60,15 +81,27 @@ function showSlots() {
   app.ui.menus.slots(Array.from({ length: SLOT_COUNT }, (_, i) => saves.load(i + 1)));
 }
 
-function showMap() {
+function showMap({ entering = null, announce = false } = {}) {
   leaveLevel();
-  const layout = { nodes: levels.mapNodes, boss: levels.mapBoss };
-  app.ui.menus.map(app.profile, layout, musicLabel());
+  const index = WORLDS.findIndex((w) => w.id === app.worldId);
+  const world = WORLDS[index];
+  const neighbour = (other) => (other && isOpen(other) ? other : null);
+  const page = {
+    world,
+    ids: levelsOf(world),
+    previous: neighbour(WORLDS[index - 1]),
+    next: neighbour(WORLDS[index + 1]),
+    entering,
+    announce,
+  };
+  app.ui.menus.map(app.profile, page, musicLabel());
 }
 
 function openLevel(id) {
   app.levelId = id;
+  const opens = openedBy(id);
   app.session = createSession(levels.levels[id - 1], app.profile, persist);
+  app.session.opens = opens;
   app.ui.menus.hide();
   app.ui.hud.show(null);
   redraw();
@@ -100,12 +133,14 @@ app.ui = createUI(document.querySelector('#ui'), {
     if (touch.matches) document.documentElement.requestFullscreen?.().catch(() => {});
     app.slot = Number(value);
     app.profile = saves.load(app.slot);
-    if (app.profile) showMap();
-    else app.ui.menus.newGame();
+    if (!app.profile) return app.ui.menus.newGame();
+    app.worldId = currentWorld().id;
+    showMap();
   },
   create(difficulty) {
     app.profile = createProfile(difficulty);
     persist();
+    app.worldId = WORLDS[0].id;
     showMap();
   },
   'ask-delete': (slot) => app.ui.menus.confirmDelete(slot),
@@ -114,7 +149,19 @@ app.ui = createUI(document.querySelector('#ui'), {
     showSlots();
   },
   slots: showSlots,
-  map: showMap,
+  // Leaving the last level of a world for the first time leads to the next one.
+  map() {
+    const { session } = app;
+    const opened = session?.world.victory ? session.opens : null;
+    if (opened) app.worldId = opened.id;
+    showMap(opened ? { entering: 'right', announce: true } : {});
+  },
+  world(id) {
+    const from = WORLDS.findIndex((w) => w.id === app.worldId);
+    const to = WORLDS.findIndex((w) => w.id === id);
+    app.worldId = id;
+    showMap({ entering: to > from ? 'right' : 'left' });
+  },
   difficulty(id) {
     app.profile.difficulty = id;
     persist();
@@ -127,6 +174,7 @@ app.ui = createUI(document.querySelector('#ui'), {
   upgrades: () => app.ui.menus.upgrades(app.profile),
   upgrade: () => buy(buyUpgrade),
   'element-upgrade': (id) => buy((profile) => buyElementUpgrade(profile, id)),
+  'range-upgrade': () => buy(buyRangeUpgrade),
 
   restart: () => openLevel(app.levelId),
   pause,

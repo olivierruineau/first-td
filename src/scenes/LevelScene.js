@@ -3,6 +3,7 @@ import { canEvolve, pickTarget } from '../core/tower.js';
 import { TOWER } from '../data/rules.js';
 import { growForest } from '../view/forest.js';
 import { frameLevel } from '../view/layout.js';
+import { WORLD_LOOK } from '../view/worlds.js';
 import { preloadAssets } from './assets.js';
 
 const DEPTH = {
@@ -14,6 +15,7 @@ const DEPTH = {
   range: 4,
   enemy: 5,
   tower: 6,
+  flying: 6.5,
   shot: 7,
   top: 8,
 };
@@ -24,6 +26,7 @@ const ENEMY_STYLE = {
   fast: { size: 48, texture: 'enemy_fast' },
   armored: { size: 60, texture: 'enemy_armored' },
   swarm: { size: 38, texture: 'enemy_swarm' },
+  eagle: { size: 70, texture: 'enemy_eagle' },
   boss: { size: 82, texture: 'enemy_boss' },
   final: { size: 112, texture: 'enemy_final' },
 };
@@ -56,6 +59,8 @@ export class LevelScene extends Phaser.Scene {
     if (!this.session) return;
     const { level } = this.session;
     const view = frameLevel(level);
+    const look = WORLD_LOOK[level.world];
+    this.world = level.world;
     this.viewTop = view.y;
     // Large maps are shown smaller, so what matters on them is drawn bigger.
     this.size = Phaser.Math.Clamp(view.width / REFERENCE_WIDTH, 1, MAX_SIZE);
@@ -65,12 +70,13 @@ export class LevelScene extends Phaser.Scene {
     this.shotSprites = new Map();
     this.lastPlayed = {};
 
-    this.add
-      .tileSprite(view.x, view.y, view.width, view.height, 'ground_tile_forest')
-      .setOrigin(0)
-      .setDepth(DEPTH.ground);
-    this.drawPath(level.path);
-    this.drawForest(growForest(level, view));
+    const ground = look.ground.texture
+      ? this.add.tileSprite(view.x, view.y, view.width, view.height, look.ground.texture)
+      : this.add.rectangle(view.x, view.y, view.width, view.height, look.ground.color);
+    ground.setOrigin(0).setDepth(DEPTH.ground);
+    this.drawPath(level.path, look.path);
+    this.drawScenery(growForest(level, view, look.scenery), look.floor);
+    if (level.flight) this.drawFlight(level.flight);
     this.spots = level.spots.map(([x, y], index) => this.createSpot(x, y, index));
     this.range = this.add.graphics().setDepth(DEPTH.range);
     this.overlay = this.add.graphics().setDepth(DEPTH.top);
@@ -82,23 +88,39 @@ export class LevelScene extends Phaser.Scene {
     });
   }
 
-  drawForest({ groves, pieces }) {
+  /** Texture of the current world. */
+  skin(name) {
+    return `${this.world}/${name}`;
+  }
+
+  drawScenery({ groves, pieces }, { color, alpha }) {
     const floor = this.add.graphics().setDepth(DEPTH.floor);
-    floor.fillStyle(0x3f6b32, 0.38);
+    floor.fillStyle(color, alpha);
     for (const { x, y, radius } of groves) {
       floor.fillEllipse(x, y, (radius + 22) * 2, (radius * 0.75 + 20) * 2);
     }
     // Pieces come back to front, which is also the order they are added in.
     for (const { name, x, y, scale, flip } of pieces) {
       this.add
-        .image(x, y, name)
+        .image(x, y, this.skin(name))
         .setDisplaySize(160 * scale, 160 * scale)
         .setFlipX(flip)
         .setDepth(DEPTH.decor);
     }
   }
 
-  drawPath(points) {
+  /** Where the eagles fly, so that towers can be placed under it. */
+  drawFlight([from, to]) {
+    const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    const g = this.add.graphics().setDepth(DEPTH.floor);
+    g.fillStyle(0x7d2a86, 0.75);
+    for (let d = 30; d < length - 20; d += 22) {
+      const t = d / length;
+      g.fillCircle(from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, 5);
+    }
+  }
+
+  drawPath(points, [edge, dirt]) {
     const g = this.add.graphics().setDepth(DEPTH.path);
     const stroke = (width, color) => {
       g.fillStyle(color);
@@ -108,8 +130,8 @@ export class LevelScene extends Phaser.Scene {
         if (i) g.lineBetween(...points[i - 1], ...points[i]);
       }
     };
-    stroke(38 * this.size, 0x5d432f);
-    stroke(30 * this.size, 0xc9a26b);
+    stroke(38 * this.size, edge);
+    stroke(30 * this.size, dirt);
     this.marker(points[0], 0x2fa84f, 'Départ');
     this.marker(points.at(-1), 0xd6453d, 'Arrivée');
   }
@@ -248,8 +270,8 @@ export class LevelScene extends Phaser.Scene {
         spot.body?.destroy();
         spot.top?.destroy();
         spot.pips?.destroy();
-        spot.body = tower ? this.addTowerPart(spot, 'tower_lvl0_base') : null;
-        spot.top = tower ? this.addTowerPart(spot, 'tower_lvl0_top') : null;
+        spot.body = tower ? this.addTowerPart(spot, this.skin('tower_lvl0_base')) : null;
+        spot.top = tower ? this.addTowerPart(spot, this.skin('tower_lvl0_top')) : null;
         spot.pips = tower ? this.add.graphics().setDepth(DEPTH.tower) : null;
         spot.tower = tower;
         spot.look = null;
@@ -258,8 +280,8 @@ export class LevelScene extends Phaser.Scene {
       const look = tower.element ? `tower_${tower.element}` : `tower_lvl${tower.level}`;
       if (spot.look !== look) {
         spot.look = look;
-        spot.body.setTexture(`${look}_base`);
-        spot.top.setTexture(`${look}_top`);
+        spot.body.setTexture(this.skin(`${look}_base`));
+        spot.top.setTexture(this.skin(`${look}_top`));
         // Elements are round: only weapons point somewhere.
         if (tower.element) spot.top.setRotation(0);
         this.drawPips(spot, tower);
@@ -328,13 +350,13 @@ export class LevelScene extends Phaser.Scene {
   syncEnemies(enemies) {
     this.syncSprites(this.enemySprites, enemies, (enemy) => {
       const { size, texture } = ENEMY_STYLE[enemy.final ? 'final' : enemy.type];
-      const variant = texture ?? Phaser.Utils.Array.GetRandom(ENEMY_VARIANTS);
+      const variant = this.skin(texture ?? Phaser.Utils.Array.GetRandom(ENEMY_VARIANTS));
       // The origin sits above the shadow, so the feet stand on the road.
       return this.add
         .image(enemy.x, enemy.y, variant)
         .setDisplaySize(size * this.size, size * this.size)
         .setOrigin(0.5, 0.56)
-        .setDepth(DEPTH.enemy);
+        .setDepth(enemy.type === 'eagle' ? DEPTH.flying : DEPTH.enemy);
     });
     // Characters look where they walk.
     for (const [enemy, sprite] of this.enemySprites) {
@@ -358,12 +380,26 @@ export class LevelScene extends Phaser.Scene {
     if (enemy.dotTime > 0) {
       this.overlay.lineStyle(3, 0xff7319).strokeCircle(enemy.x, enemy.y, ring + 4);
     }
+    if (enemy.affinity) this.snowflake(enemy.x + size * 0.34 * k, enemy.y - size * 0.3 * k, k);
     if (enemy.hp >= enemy.maxHp) return;
     const width = (enemy.final ? 80 : boss ? 52 : 32) * k;
     const x = enemy.x - width / 2;
     const y = enemy.y - size * 0.5 * k;
     this.overlay.fillStyle(0x1a1f2e).fillRect(x - 1, y - 1, width + 2, 7);
     this.overlay.fillStyle(0x5ee06a).fillRect(x, y, width * Math.max(enemy.hp / enemy.maxHp, 0), 5);
+  }
+
+  /** Marks the creatures of ice: they resist frost and fear fire. */
+  snowflake(x, y, k) {
+    const r = 8 * k;
+    this.overlay.fillStyle(0x1a1f2e).fillCircle(x, y, r + 3);
+    this.overlay.lineStyle(2.5, 0xbfeaff);
+    for (let i = 0; i < 3; i++) {
+      const a = (Math.PI * i) / 3;
+      const dx = Math.cos(a) * r;
+      const dy = Math.sin(a) * r;
+      this.overlay.lineBetween(x - dx, y - dy, x + dx, y + dy);
+    }
   }
 
   syncShots(projectiles) {
@@ -383,7 +419,7 @@ export class LevelScene extends Phaser.Scene {
     if (selected === null) return;
     const [x, y] = level.spots[selected];
     const tower = world.towers[selected];
-    const radius = tower?.range ?? level.towerRange;
+    const radius = tower?.range ?? world.baseRange;
     this.range.fillStyle(0xffffff, 0.18).fillCircle(x, y, radius);
     this.range.lineStyle(3, 0xffffff, 0.9).strokeCircle(x, y, radius);
     if (!tower || !canEvolve(tower)) return;

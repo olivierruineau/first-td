@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the forest sprites as SVG, in assets/sprites/.
+"""Draws the sprites as SVG, in assets/sprites/: one folder per world, plus the shared shots.
 
 Shared style: thick dark outline, flat colours with one shade and one highlight, light from the
 top left, a soft shadow on the ground. Towers, enemies and shots use a 128 canvas, scenery 160.
@@ -664,7 +664,7 @@ def snow(r):
 
 
 def map_mountain():
-    data = json.loads((ROOT / "tools/drafts/mountain.json").read_text())
+    data = json.loads((ROOT / "src/data/levels.json").read_text())["worlds"][1]
     boss = data["mapBoss"]
     route = [(data["mapNodes"][0][0] - 120, data["mapNodes"][0][1] + 40), *data["mapNodes"], boss]
     rng = random.Random(4)
@@ -750,7 +750,7 @@ def distance_to_route(x, y, route):
 
 
 def map_forest():
-    data = json.loads((ROOT / "src/data/levels.json").read_text())
+    data = json.loads((ROOT / "src/data/levels.json").read_text())["worlds"][0]
     boss = data["mapBoss"]
     route = [(data["mapNodes"][0][0] - 120, data["mapNodes"][0][1] + 40), *data["mapNodes"], boss]
     rng = random.Random(1)
@@ -855,24 +855,23 @@ def write_map(folder, name, landscape):
 
 def main():
     global ACCENT
-    ACCENT = moss
-    for family, (size, builders) in SPRITES.items():
-        for build in builders:
-            write(OUT / family, build.__name__, size, build)
-        print(f"{family}: {len(builders)} sprites")
-    write_map(OUT / "maps", "map_forest", map_forest())
-
-    mountain = OUT / "mountain"
-    ACCENT = snow
-    for build in SPRITES["towers"][1]:
-        write(mountain / "towers", build.__name__, 128, build)
-    for build in MOUNTAIN_ENEMIES:
-        write(mountain / "enemies", build.__name__.replace("mountain_", "enemy_"), 128, build)
-    for build in MOUNTAIN_DECOR:
-        write(mountain / "decor", build.__name__, 160, build)
-    write_map(mountain / "maps", "map_mountain", map_mountain())
-    ACCENT = moss
-    print("maps: forest, mountain")
+    worlds = {
+        "forest": (moss, SPRITES["enemies"][1], SPRITES["decor"][1], map_forest),
+        "mountain": (snow, MOUNTAIN_ENEMIES, MOUNTAIN_DECOR, map_mountain),
+    }
+    for world, (accent, enemies, decor, landscape) in worlds.items():
+        folder = OUT / world
+        ACCENT = accent
+        for build in SPRITES["towers"][1]:
+            write(folder / "towers", build.__name__, 128, build)
+        for build in enemies:
+            write(folder / "enemies", build.__name__.replace("mountain_", "enemy_"), 128, build)
+        for build in decor:
+            write(folder / "decor", build.__name__, 160, build)
+        write_map(folder / "maps", f"map_{world}", landscape())
+        print(f"{world}: {len(enemies)} enemies, {len(decor)} pieces of scenery")
+    for build in SPRITES["shots"][1]:
+        write(OUT / "shots", build.__name__, 128, build)
 
 
 if __name__ == "__main__":

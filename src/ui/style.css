@@ -148,6 +148,22 @@ button.next-wave:disabled {
   background: repeating-linear-gradient(#ffcc2e 0 0.2em, #1d1b26 0.2em 0.34em);
 }
 
+.kind.mountain.standard {
+  background: #7fb8e8;
+}
+
+.kind.mountain.fast {
+  background: #a98663;
+}
+
+.kind.mountain.swarm {
+  background: #6c5690;
+}
+
+.kind.eagle {
+  background: #7a5232;
+}
+
 .popover {
   position: absolute;
   display: flex;
@@ -475,4 +491,88 @@ button.node:disabled {
 
 [data-field='reward']:empty {
   display: none;
+}
+
+/* Arrows to the neighbouring worlds, on the sides of the map. */
+button.arrow {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  translate: 0 -50%;
+  padding: 0.2em 0.5em;
+  font-size: 1em;
+}
+
+button.arrow:active {
+  translate: 0 calc(-50% + 0.15em);
+}
+
+button.arrow b {
+  font-size: 1.8em;
+  line-height: 1;
+}
+
+.arrow.previous {
+  top: 40%;
+  left: 1cqw;
+}
+
+.arrow.next {
+  top: 64%;
+  right: 1cqw;
+}
+
+/* A world slides in from the side the player is heading to. */
+.menu.from-right {
+  animation: from-right 0.45s ease-out;
+}
+
+.menu.from-left {
+  animation: from-left 0.45s ease-out;
+}
+
+@keyframes from-right {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@keyframes from-left {
+  from {
+    translate: -100% 0;
+  }
+}
+
+.arrival {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.4em 1em;
+  border-radius: 2em;
+  background: #7d2a86;
+  font-size: 1.6em;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: arrival 3s ease-in forwards;
+}
+
+@keyframes arrival {
+  0% {
+    opacity: 0;
+    scale: 0.6;
+  }
+
+  15%,
+  80% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }

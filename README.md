@@ -3,6 +3,17 @@
 Tower defense 2D pour un enfant de 10 ans, en JavaScript (Phaser 4 + Vite).
 Jouer : https://olivierruineau.github.io/first-td/
 
+## Les mondes
+
+| Monde | Niveaux | Particularités |
+|---|---|---|
+| La forêt | 1 à 6 | Découverte des tours et des éléments |
+| La montagne | 7 à 12 | Aigles qui volent tout droit ; yéti, golems et Colosse de givre ; amélioration Portée |
+
+Un monde s'ouvre en battant le dernier niveau du précédent ; des flèches sur la carte permettent
+d'y revenir. Résistances et faiblesses aux éléments se règlent monstre par monstre
+(`AFFINITIES` dans `src/data/rules.js`).
+
 La version Godot d'origine est au tag `godot-final`.
 
 ## Installer sur un téléphone

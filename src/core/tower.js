@@ -1,12 +1,15 @@
-import { PERMANENT_UPGRADE, TOWER } from '../data/rules.js';
+import { PERMANENT_UPGRADE, RANGE_UPGRADE, TOWER } from '../data/rules.js';
 import { distance } from './math.js';
 
-export function createTower([x, y], level, upgradeLevel = 0) {
+export const baseRange = (level, rangeLevel = 0) =>
+  level.towerRange * (1 + RANGE_UPGRADE.bonus * rangeLevel);
+
+export function createTower([x, y], level, upgradeLevel = 0, rangeLevel = 0) {
   return {
     x,
     y,
     damage: level.towerDamage * (1 + PERMANENT_UPGRADE.damageBonus * upgradeLevel),
-    range: level.towerRange,
+    range: baseRange(level, rangeLevel),
     fireRate: level.towerFireRate,
     level: 0,
     element: null,
@@ -43,11 +46,13 @@ export function updateInRange(tower, enemies) {
   }
 }
 
-/** The enemy closest to the end of the path. */
+const remaining = (enemy) => enemy.route.length - enemy.progress;
+
+/** The enemy closest to getting out. */
 export function pickTarget(tower) {
   let best = null;
   for (const enemy of tower.inRange) {
-    if (!best || enemy.progress > best.progress) best = enemy;
+    if (!best || remaining(enemy) < remaining(best)) best = enemy;
   }
   return best;
 }

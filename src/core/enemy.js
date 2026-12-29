@@ -1,10 +1,14 @@
 import { ARMOR, ELEMENTS, ENEMY_RADIUS, ENEMY_SCALE } from '../data/rules.js';
 
-export function createEnemy(path, stats) {
+/** `route` is the path the enemy follows: the road, or a straight line for those that fly. */
+export function createEnemy(route, stats) {
   const { type = 'standard', hp, speed, gold, livesCost, final = false } = stats;
+  const { affinity = null } = stats;
   return {
     type,
     final,
+    affinity,
+    route,
     hp,
     maxHp: hp,
     speed,
@@ -12,7 +16,7 @@ export function createEnemy(path, stats) {
     livesCost,
     radius: ENEMY_RADIUS * ENEMY_SCALE[type],
     progress: 0,
-    ...path.sample(0),
+    ...route.sample(0),
     slow: 1,
     slowTime: 0,
     dps: 0,
@@ -22,13 +26,17 @@ export function createEnemy(path, stats) {
   };
 }
 
-/** `pierce` is for burns, which armour does not stop. */
-export function damageEnemy(enemy, amount, onDeath, { pierce = false } = {}) {
+/** How much of the ice gets to this enemy. */
+const frostShare = (enemy) => 1 - (enemy.affinity?.resists?.ice ?? 0);
+
+/** `pierce` is for burns, which armour does not stop; `element` for what deals the damage. */
+export function damageEnemy(enemy, amount, onDeath, { pierce = false, element } = {}) {
   if (enemy.removed) return;
   // A frozen enemy is brittle: everything hurts it more, whichever tower hits.
-  const brittle = enemy.slowTime > 0 ? 1 + ELEMENTS.ice.vulnerability : 1;
+  const brittle = enemy.slowTime > 0 ? 1 + ELEMENTS.ice.vulnerability * frostShare(enemy) : 1;
   const armor = pierce ? 1 : (ARMOR[enemy.type] ?? 1);
-  enemy.hp -= amount * brittle * armor;
+  const weak = 1 + (enemy.affinity?.weakness?.[element] ?? 0);
+  enemy.hp -= amount * brittle * armor * weak;
   if (enemy.hp <= 0) {
     enemy.removed = true;
     onDeath(enemy);
@@ -36,7 +44,7 @@ export function damageEnemy(enemy, amount, onDeath, { pierce = false } = {}) {
 }
 
 export function slowEnemy(enemy, multiplier, duration) {
-  enemy.slow = multiplier;
+  enemy.slow = 1 - (1 - multiplier) * frostShare(enemy);
   enemy.slowTime = Math.max(enemy.slowTime, duration);
 }
 
@@ -46,22 +54,22 @@ export function burnEnemy(enemy, dps, duration) {
   enemy.dotTime = duration;
 }
 
-export function stepEnemy(enemy, path, dt, { onDeath, onEscape }) {
+export function stepEnemy(enemy, dt, { onDeath, onEscape }) {
   if (enemy.slowTime > 0) {
     enemy.slowTime -= dt;
     if (enemy.slowTime <= 0) enemy.slow = 1;
   }
   if (enemy.dotTime > 0) {
     enemy.dotTime -= dt;
-    damageEnemy(enemy, enemy.dps * dt, onDeath, { pierce: true });
+    damageEnemy(enemy, enemy.dps * dt, onDeath, { pierce: true, element: 'fire' });
     if (enemy.removed) return;
     if (enemy.dotTime <= 0) enemy.dps = 0;
   }
   enemy.progress += enemy.speed * enemy.slow * dt;
-  if (enemy.progress >= path.length) {
+  if (enemy.progress >= enemy.route.length) {
     enemy.removed = true;
     onEscape(enemy);
     return;
   }
-  Object.assign(enemy, path.sample(enemy.progress));
+  Object.assign(enemy, enemy.route.sample(enemy.progress));
 }

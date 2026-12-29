@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createEnemy, damageEnemy } from '../../src/core/enemy.js';
+import { createEnemy, damageEnemy, slowEnemy } from '../../src/core/enemy.js';
+import { AFFINITIES } from '../../src/data/rules.js';
 import { createPath } from '../../src/core/path.js';
 import { createProjectile, stepProjectile } from '../../src/core/projectile.js';
 import { createTower, evolveTower, specializeTower } from '../../src/core/tower.js';
@@ -76,5 +77,16 @@ describe('elements', () => {
     expect(armored.hp).toBe(95);
     damageEnemy(armored, tower.damage, () => {}, { pierce: true });
     expect(armored.hp).toBe(85);
+  });
+
+  it('frost creatures shrug off half the ice and suffer more from fire', () => {
+    const yeti = { ...enemyAt(500), affinity: AFFINITIES.mountain.boss };
+    slowEnemy(yeti, 0.5, 2);
+    expect(yeti.slow).toBe(0.75);
+    damageEnemy(yeti, 10, () => {});
+    expect(yeti.hp).toBeCloseTo(88);
+    yeti.slowTime = 0;
+    damageEnemy(yeti, 10, () => {}, { element: 'fire' });
+    expect(yeti.hp).toBeCloseTo(73);
   });
 });

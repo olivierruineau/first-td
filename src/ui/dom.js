@@ -11,13 +11,24 @@ export const ELEMENT_LABELS = {
   electric: { name: 'Électricité', effect: 'rebondit' },
 };
 
-// `hint` is shown once the element that counters the enemy is available.
+// `hint` is shown once the element that counters the enemy is available, or always without one.
 export const WAVE_KINDS = {
-  standard: { name: 'Normaux' },
-  fast: { name: 'Rapides' },
-  armored: { name: 'Blindés', element: 'fire', hint: 'le feu perce leur armure' },
-  swarm: { name: 'Essaim', element: 'electric', hint: 'l’éclair rebondit' },
+  forest: {
+    standard: { name: 'Normaux' },
+    fast: { name: 'Rapides' },
+    armored: { name: 'Blindés', element: 'fire', hint: 'le feu perce leur armure' },
+    swarm: { name: 'Essaim', element: 'electric', hint: 'l’éclair rebondit' },
+  },
+  mountain: {
+    standard: { name: 'Lutins' },
+    fast: { name: 'Bouquetins' },
+    armored: { name: 'Golems', element: 'fire', hint: 'de givre : le feu, pas la glace' },
+    swarm: { name: 'Chauves-souris', element: 'electric', hint: 'l’éclair rebondit' },
+    eagle: { name: 'Aigles', hint: 'ils volent tout droit !' },
+  },
 };
+// Said when a boss made of the world's element comes.
+export const BOSS_HINTS = { mountain: { element: 'fire', hint: 'boss de givre : le feu !' } };
 
 export const button = (action, label, { value = '', extra = '' } = {}) =>
   `<button type="button" data-action="${action}" data-value="${value}" ${extra}>${label}</button>`;
