@@ -66,6 +66,18 @@ describe('world', () => {
     expect(world.build(1)).toBe(false);
   });
 
+  it('gives back part of the gold when selling and frees the spot', () => {
+    const world = createWorld(level());
+    world.build(0);
+    world.evolve(0);
+    expect(world.sell(0)).toBe(true);
+    expect(world.gold).toBe(85);
+    expect(world.sell(0)).toBe(false);
+    run(world, 8);
+    expect(world.lives).toBe(2);
+    expect(world.towers).toEqual([null, null]);
+  });
+
   it('lets the next wave be called only during the pause with an empty board', () => {
     const world = createWorld(level());
     expect(world.callNextWave()).toBe(true);

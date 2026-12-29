@@ -8,11 +8,14 @@
     "node": ">=22"
   },
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "test": "vitest run",
     "lint": "eslint .",
-    "format": "prettier --write src tests tools package.json eslint.config.js",
-    "format:check": "prettier --check src tests tools package.json eslint.config.js",
-    "check": "npm run lint && npm run format:check && npm test",
+    "format": "prettier --write src tests tools index.html package.json eslint.config.js vite.config.js",
+    "format:check": "prettier --check src tests tools index.html package.json eslint.config.js vite.config.js",
+    "check": "npm run lint && npm run format:check && npm test && npm run build",
     "export:godot": "node tools/export-godot-data.mjs",
     "parity:godot": "bash tools/parity/run-godot.sh"
   },
@@ -21,6 +24,10 @@
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "prettier": "^3.10.3",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "phaser": "^4.3.0"
   }
 }

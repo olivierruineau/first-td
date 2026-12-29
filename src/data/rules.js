@@ -12,6 +12,9 @@ export const TOWER = {
   elementDamage: 0.85,
 };
 
+// Share of the gold spent on a tower given back when selling it.
+export const SELL_REFUND = 0.7;
+
 export const ELEMENTS = {
   ice: { multiplier: 0.5, duration: 1.5 },
   fire: { dps: 4, duration: 3 },

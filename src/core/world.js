@@ -1,5 +1,5 @@
 import { FIXED_DT } from '../config.js';
-import { DIFFICULTY_HP } from '../data/rules.js';
+import { DIFFICULTY_HP, SELL_REFUND } from '../data/rules.js';
 import { createEnemy, stepEnemy } from './enemy.js';
 import { createPath } from './path.js';
 import { createProjectile, stepProjectile } from './projectile.js';
@@ -134,6 +134,7 @@ export function createWorld(level, options = {}) {
     if (world.ended || world.towers[spot] !== null || world.gold < level.towerCost) return false;
     world.gold -= level.towerCost;
     world.towers[spot] = createTower(level.spots[spot], level, upgradeLevel);
+    world.towers[spot].invested = level.towerCost;
     built.push(world.towers[spot]);
     lastRange = world.towers[spot].range;
     return true;
@@ -145,8 +146,20 @@ export function createWorld(level, options = {}) {
     const cost = world.evolveCost(tower);
     if (world.gold < cost) return false;
     world.gold -= cost;
+    tower.invested += cost;
     evolveTower(tower);
     lastRange = tower.range;
+    return true;
+  };
+
+  world.sellValue = (tower) => Math.floor(tower.invested * SELL_REFUND);
+
+  world.sell = (spot) => {
+    const tower = world.towers[spot];
+    if (world.ended || !tower) return false;
+    world.gold += world.sellValue(tower);
+    world.towers[spot] = null;
+    built.splice(built.indexOf(tower), 1);
     return true;
   };
 
@@ -181,6 +194,7 @@ export function createWorld(level, options = {}) {
     for (const projectile of world.projectiles.slice(0, flying)) {
       if (stepProjectile(projectile, level.projectileSpeed, FIXED_DT, world.enemies, onDeath)) {
         spent.add(projectile);
+        if (!projectile.target.gone) emit('hit');
       }
     }
 

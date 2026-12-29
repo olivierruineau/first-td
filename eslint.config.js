@@ -5,6 +5,7 @@ export default [
   { ignores: ['dist/', 'node_modules/', 'coverage/'] },
   js.configs.recommended,
   { rules: { eqeqeq: 'error', 'prefer-const': 'error' } },
+  { files: ['src/**/*.js'], languageOptions: { globals: globals.browser } },
   {
     // Les règles du jeu ne dépendent ni du navigateur ni de Phaser.
     files: ['src/core/**/*.js'],
