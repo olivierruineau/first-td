@@ -94,8 +94,8 @@ def scene(new):
         body.append(f'<circle cx="{x}" cy="{y}" r="{24 * SIZE}" fill="#f3ead2" stroke="#4a3b2a" stroke-width="4"/>')
         name = TOWERS[i % len(TOWERS)]
         source = NEW / "towers" / f"{name}.svg" if new else OLD / "towers" / f"{name}.png"
-        side = 128 * (0.5 if new else 0.38) * SIZE
-        body.append(place(source, x, y - (10 if new else 0), side))
+        side = 128 * (0.44 if new else 0.38) * SIZE
+        body.append(place(source, x, y, side))
     for name, old, distance, new_scale, old_scale in ENEMIES:
         x, y = along(distance)
         if new:
@@ -135,6 +135,7 @@ PAGE = f"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>First TD — planche d'essai</title>
+<link rel="icon" href="data:,">
 <style>
   body {{ margin: 0; background: #1a1f2e; color: #fff; font-family: system-ui, sans-serif; text-align: center; }}
   svg {{ display: block; width: min(100%, 160vh); margin: 0 auto; }}
