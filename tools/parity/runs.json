@@ -1,0 +1,14 @@
+{
+  "levels": [1, 2, 3, 4, 5, 6],
+  "difficulties": ["simple", "medium", "hard"],
+  "strategies": {
+    "base": {},
+    "noEvolve": { "evolve": false },
+    "threeTowers": { "maxTowers": 3 },
+    "ice": { "elements": ["ice"] },
+    "fire": { "elements": ["fire"] },
+    "electric": { "elements": ["electric"] },
+    "full": { "upgrade": 3, "elements": ["ice", "electric", "fire"] },
+    "skip": { "skip": true }
+  }
+}
