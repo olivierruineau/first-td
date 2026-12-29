@@ -1,5 +1,5 @@
 import { canEvolve } from '../core/tower.js';
-import { TOWER } from '../data/rules.js';
+import { ELEMENTS, TOWER } from '../data/rules.js';
 import { frameLevel } from '../view/layout.js';
 import {
   button,
@@ -76,8 +76,11 @@ export function createHud(root) {
         .map((id) =>
           button(
             'element',
-            `${ELEMENT_LABELS[id].name}<small>${ELEMENT_LABELS[id].effect}</small>`,
-            { value: id, extra: `class="${id}"` },
+            `${ELEMENT_LABELS[id].name} ${gold(ELEMENTS[id].cost)}<small>${ELEMENT_LABELS[id].effect}</small>`,
+            {
+              value: id,
+              extra: `class="${id}" ${world.gold < ELEMENTS[id].cost ? 'disabled' : ''}`,
+            },
           ),
         )
         .join('')}</div>`;
@@ -109,7 +112,11 @@ export function createHud(root) {
     }
     const tower = world.towers[selected];
     const cost = tower ? world.evolveCost(tower) : level.towerCost;
-    const key = [level.id, selected, tower?.level, tower?.element, world.gold >= cost].join();
+    // The menu is redrawn when what can be paid for changes.
+    const affordable = [cost, ...Object.values(ELEMENTS).map((e) => e.cost)].map(
+      (price) => world.gold >= price,
+    );
+    const key = [level.id, selected, tower?.level, tower?.element, ...affordable].join();
     if (key === popoverKey) return;
     popoverKey = key;
 

@@ -249,6 +249,10 @@ button.next-wave:disabled {
   padding-inline: 0.5em;
 }
 
+.elements button:disabled {
+  opacity: 0.45;
+}
+
 small {
   display: block;
   font-size: 0.75em;

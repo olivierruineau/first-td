@@ -1,5 +1,5 @@
 import { FIXED_DT } from '../config.js';
-import { DIFFICULTY_HP, ELEMENT_UPGRADE, SELL_REFUND } from '../data/rules.js';
+import { DIFFICULTY_HP, ELEMENT_UPGRADE, ELEMENTS, SELL_REFUND } from '../data/rules.js';
 import { createEnemy, stepEnemy } from './enemy.js';
 import { createPath } from './path.js';
 import { createProjectile, stepProjectile } from './projectile.js';
@@ -157,8 +157,13 @@ export function createWorld(level, options = {}) {
   world.specialize = (spot, element) => {
     const tower = world.towers[spot];
     if (world.ended || !tower || !unlockedElements.includes(element)) return false;
+    const { cost } = ELEMENTS[element];
+    if (world.gold < cost) return false;
     const power = 1 + ELEMENT_UPGRADE.bonus * (elementLevels[element] ?? 0);
-    return specializeTower(tower, element, power);
+    if (!specializeTower(tower, element, power)) return false;
+    world.gold -= cost;
+    tower.invested += cost;
+    return true;
   };
 
   // Towers, enemies, projectiles, range detection, then timers: range lags one tick behind.

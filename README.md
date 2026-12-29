@@ -36,7 +36,8 @@ npm run balance           # difficulté de chaque niveau, mesurée par des joueu
 
 ## Éléments
 
-Offerts au niveau indiqué, puis renforçables avec des diamants. Une tour doit être au niveau maximum.
+Offerts au niveau indiqué, puis renforçables avec des diamants. Une tour au niveau maximum les achète
+avec l'or du niveau : 40 pour la glace, 55 pour le feu, 60 pour l'électricité.
 
 | Élément | Niveau | Effet |
 |---|---|---|
