@@ -9,6 +9,7 @@ import {
   gold,
   goldIcon,
   lifeIcon,
+  SPRITES,
   stars,
   WAVE_KINDS,
 } from './dom.js';
@@ -40,8 +41,8 @@ const TEMPLATE = `
     <div data-field="reward"></div>
     <p data-field="summary"></p>
     <p data-field="medals"></p>
-    ${button('restart', 'Rejouer')}
-    ${button('map', 'Carte')}
+    ${button('next-level', 'Niveau suivant ▶', { extra: 'class="go" data-field="next"' })}
+    <div class="row">${button('restart', 'Rejouer')}${button('map', 'Carte')}</div>
   </section>
 `;
 
@@ -58,13 +59,23 @@ export function createHud(root) {
   let previewKey = '';
   let toastTimer;
   let medalsTold = 0;
+  let waveTold = -1;
+  // The spot whose tower is about to be sold, if the player confirms.
+  let sellSpot = null;
+  let sellTimer;
 
   // Rewriting unchanged text every frame would cost layout work on phones.
   const write = (element, text) => {
     if (element.textContent !== text) element.textContent = text;
   };
 
-  function towerMenu({ world, unlockedElements }, tower) {
+  function sellButton(value, confirming) {
+    return confirming
+      ? button('sell', `Sûr ? Vendre +${gold(value)}`, { extra: 'class="secondary"' })
+      : button('ask-sell', `Vendre +${gold(value)}`, { extra: 'class="secondary"' });
+  }
+
+  function towerMenu({ world, unlockedElements, selected }, tower) {
     const { element } = tower;
     const title = element
       ? `Tour ${ELEMENT_LABELS[element].name}`
@@ -94,7 +105,7 @@ export function createHud(root) {
     return `
       <strong>${title}</strong>
       ${choice}
-      ${button('sell', `Vendre +${gold(world.sellValue(tower))}`, { extra: 'class="secondary"' })}`;
+      ${sellButton(world.sellValue(tower), sellSpot === selected)}`;
   }
 
   function spotMenu({ world }) {
@@ -112,15 +123,17 @@ export function createHud(root) {
     if (selected === null) {
       popover.hidden = true;
       popoverKey = '';
+      sellSpot = null;
       return;
     }
+    if (sellSpot !== selected) sellSpot = null;
     const tower = world.towers[selected];
     const cost = tower ? world.evolveCost(tower) : level.towerCost;
     // The menu is redrawn when what can be paid for changes.
     const affordable = [cost, ...Object.values(ELEMENTS).map((e) => e.cost)].map(
       (price) => world.gold >= price,
     );
-    const key = [level.id, selected, tower?.level, tower?.element, ...affordable].join();
+    const key = [level.id, selected, tower?.level, tower?.element, sellSpot, ...affordable].join();
     if (key === popoverKey) return;
     popoverKey = key;
 
@@ -129,13 +142,17 @@ export function createHud(root) {
     const left = ((x - view.x) / view.width) * 100;
     const top = ((y - view.y) / view.height) * 100;
     popover.innerHTML = tower ? towerMenu(session, tower) : spotMenu(session);
+    popover.classList.remove('wide');
     popover.hidden = false;
-    // Measured once filled, to keep the whole menu on screen.
+    // Measured once filled, to keep the whole menu on screen and under the counters.
+    const header = root.querySelector('.hud');
+    const under = header.offsetTop + header.offsetHeight + 4;
+    if (popover.offsetHeight > root.offsetHeight - under - 4) popover.classList.add('wide');
     const half = popover.offsetHeight / 2 + 4;
     const width = popover.offsetWidth;
     const beside = left < 55 ? `${left}% + 6cqw` : `${left}% - 6cqw - ${width}px`;
     popover.style.left = `clamp(4px, ${beside}, 100% - ${width + 4}px)`;
-    popover.style.top = `clamp(${half}px, ${top}%, 100% - ${half}px)`;
+    popover.style.top = `clamp(${under + half - 4}px, ${top}%, 100% - ${half}px)`;
   }
 
   /** Shows what comes next; it becomes a button once the board is empty. */
@@ -156,7 +173,8 @@ export function createHud(root) {
     const advice = [kind, wave.boss && BOSS_HINTS[level.world]].find((a) => a?.hint && usable(a));
     const tip = advice ? `<small>${advice.hint}</small>` : '';
     const call = ready ? ` ▶${bonus ? ` +${gold(bonus)}` : ''}` : '';
-    nextWave.innerHTML = `<span class="kind ${level.world} ${type}"></span>${kind.name} ×${wave.count}${boss}${call}${tip}`;
+    const sprite = SPRITES[`${level.world}/enemy_${type === 'standard' ? 'a' : type}`];
+    nextWave.innerHTML = `<img class="kind" src="${sprite}" alt="" />${kind.name} ×${wave.count}${boss}${call}${tip}`;
   }
 
   return {
@@ -164,12 +182,19 @@ export function createHud(root) {
       const { world, speed } = session;
       write(field('gold'), String(world.gold));
       write(field('lives'), String(Math.max(world.lives, 0)));
-      write(field('wave'), `${world.waveIndex + 1}/${world.waves.length}`);
+      // Before the first wave leaves, it is already the one being waited for.
+      write(field('wave'), `${Math.max(world.waveIndex, 0) + 1}/${world.waves.length}`);
+      if (world.waveIndex > waveTold) {
+        waveTold = world.waveIndex;
+        const { type = 'standard' } = world.waves[waveTold];
+        this.toast(`Vague ${waveTold + 1} : ${WAVE_KINDS[session.level.world][type].name} !`);
+      }
       write(field('speed'), `×${speed}`);
       syncPreview(session);
       syncPopover(session);
       const { newMedals } = session;
-      if (newMedals.length > medalsTold) {
+      // Once the level is over, the medals are listed with the result.
+      if (!world.ended && newMedals.length > medalsTold) {
         this.toast(`Succès : ${medalName(newMedals.at(-1))} !`);
         medalsTold = newMedals.length;
       }
@@ -182,8 +207,9 @@ export function createHud(root) {
         field('reward').innerHTML = reward
           ? `${stars(reward.stars)}${reward.diamonds ? `<span class="stat">+${diamonds(reward.diamonds)}</span>` : ''}`
           : '';
+        field('next').hidden = !world.victory || !!session.opens || session.last;
         const opened = session.opens
-          ? ` ${session.opens.name} s’ouvre à toi !`
+          ? ` Nouveau monde : ${session.opens.name} !`
           : session.last
             ? ' Tu as sauvé tous les mondes !'
             : '';
@@ -195,6 +221,7 @@ export function createHud(root) {
         );
         const won = newMedals.map(medalName).join(', ');
         write(field('medals'), won ? `🏅 ${won}` : '');
+        toast.hidden = true;
         screen('end').hidden = false;
       }
     },
@@ -208,8 +235,20 @@ export function createHud(root) {
       popover.hidden = true;
       popoverKey = '';
       previewKey = '';
-      medalsTold = 0;
       toast.hidden = true;
+    },
+
+    /** Forgets what was told during the level before. */
+    reset() {
+      medalsTold = 0;
+      waveTold = -1;
+      sellSpot = null;
+    },
+
+    askSell(spot) {
+      sellSpot = spot;
+      clearTimeout(sellTimer);
+      sellTimer = setTimeout(() => (sellSpot = null), 3000);
     },
 
     hide() {

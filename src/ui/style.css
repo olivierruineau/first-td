@@ -127,61 +127,10 @@ button.next-wave:disabled {
 }
 
 .kind {
-  display: inline-block;
-  width: 0.9em;
-  height: 0.9em;
-  margin-right: 0.4em;
-  border: 0.12em solid #14192a;
-  border-radius: 50%;
-  background: #cc1a1a;
-}
-
-.kind.fast {
-  background: #ffd933;
-}
-
-.kind.armored {
-  background: #aab6c4;
-}
-
-.kind.swarm {
-  background: repeating-linear-gradient(#ffcc2e 0 0.2em, #1d1b26 0.2em 0.34em);
-}
-
-.kind.mountain.standard {
-  background: #7fb8e8;
-}
-
-.kind.mountain.fast {
-  background: #a98663;
-}
-
-.kind.mountain.swarm {
-  background: #6c5690;
-}
-
-.kind.eagle {
-  background: #7a5232;
-}
-
-.kind.plains.standard {
-  background: #8fbf4f;
-}
-
-.kind.plains.fast {
-  background: #c9a27a;
-}
-
-.kind.plains.armored {
-  background: #7a5c3a;
-}
-
-.kind.plains.swarm {
-  background: #a8c93c;
-}
-
-.kind.mole {
-  background: #6b5368;
+  width: 1.8em;
+  height: 1.8em;
+  margin: 0 0.2em 0 0;
+  vertical-align: -0.6em;
 }
 
 .popover {
@@ -639,7 +588,7 @@ button.arrow b {
 }
 
 .cards.many small {
-  display: none;
+  font-size: 0.68em;
 }
 
 /* The market has to fit on a phone held sideways. */
@@ -676,28 +625,10 @@ button.arrow b {
   font-size: 0.85em;
 }
 
+/* Four to a row, so that seven powers take two. */
 [data-menu='upgrades'] .cards.many {
-  max-width: 34em;
-}
-
-.kind.swamp.standard {
-  background: #5fae4a;
-}
-
-.kind.swamp.fast {
-  background: #3fc0e0;
-}
-
-.kind.swamp.armored {
-  background: #a86b4a;
-}
-
-.kind.swamp.swarm {
-  background: #8b7ba8;
-}
-
-.kind.regen {
-  background: #8ab86a;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
 }
 
 .heading {
@@ -708,26 +639,6 @@ button.arrow b {
 [data-menu='upgrades'] .row {
   flex-wrap: wrap;
   justify-content: center;
-}
-
-.kind.volcano.standard {
-  background: #d4452f;
-}
-
-.kind.volcano.fast {
-  background: #e8692a;
-}
-
-.kind.volcano.armored {
-  background: #3d3548;
-}
-
-.kind.volcano.swarm {
-  background: #ffc23d;
-}
-
-.kind.split {
-  background: #f2601c;
 }
 
 /* Tutorial pop-ups. */
@@ -1162,6 +1073,59 @@ button.arrow b {
   display: none;
 }
 
-.kind.forest.fast {
-  background: #f28c28;
+/* Under the counters there is not always room for all the powers in two columns. */
+.popover.wide .elements {
+  max-width: 36em;
+}
+
+button.go {
+  background: #2f9e4f;
+}
+
+[data-screen='end'] {
+  gap: 1.4cqw;
+}
+
+[data-screen='end'] .row button {
+  min-width: 7em;
+}
+
+/* The preview stays readable while it only informs. */
+button.next-wave:disabled {
+  color: #fff;
+}
+
+button.about {
+  min-height: 0;
+  padding: 0.25em 0.6em;
+  background: rgb(20 25 42 / 35%);
+  box-shadow: none;
+}
+
+.upgrade small {
+  color: #c7cde0;
+}
+
+.monster {
+  position: relative;
+  display: inline-block;
+}
+
+.monster .sign {
+  position: absolute;
+  top: 0;
+  right: -0.4em;
+  width: 1.8em;
+  height: 1.8em;
+}
+
+/* On the smallest phones the names are enough: each one opens its card. */
+@media (max-height: 340px) {
+  .cards.many small {
+    display: none;
+  }
+
+  [data-menu='upgrades'] button {
+    min-height: 32px;
+  }
 }

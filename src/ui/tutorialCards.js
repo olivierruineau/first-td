@@ -60,6 +60,14 @@ export const CARDS = {
     emblem: [diamondIcon],
   },
 
+  difficulty: {
+    title: 'Les difficultés',
+    lines: [
+      'Chaque difficulté a ses propres étoiles : la carte montre celles du mode choisi.',
+      'Tes étoiles des autres modes sont gardées, et chaque nouvelle étoile donne des diamants.',
+    ],
+    emblem: [diamondIcon],
+  },
   medals: {
     title: 'Les succès',
     lines: [
@@ -208,18 +216,21 @@ export const CARDS = {
   },
 
   snow: {
+    mark: 'snow',
     title: 'Monstres de givre',
     lines: ['Le flocon montre un monstre fait de glace. Tous les monstres n’en sont pas !'],
     monsters: ['mountain/enemy_armored'],
     versus: { good: 'mountain/tower_fire', bad: 'mountain/tower_ice' },
   },
   drop: {
+    mark: 'drop',
     title: 'Monstres mouillés',
     lines: ['La goutte d’eau montre un monstre tout mouillé.'],
     monsters: ['swamp/enemy_armored'],
     versus: { good: 'swamp/tower_electric', bad: 'swamp/tower_fire' },
   },
   flame: {
+    mark: 'flame',
     title: 'Monstres brûlants',
     lines: ['La flamme montre un monstre brûlant.'],
     monsters: ['volcano/enemy_armored'],

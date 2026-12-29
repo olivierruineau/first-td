@@ -27,13 +27,14 @@ function lightning({ target, damage, power }, enemies, { onDeath, onEffect }) {
   for (let jump = 0; jump < jumps; jump++) {
     let next = null;
     for (const enemy of enemies) {
-      if (struck.has(enemy) || enemy.removed || distance(enemy, from) > range) continue;
+      if (struck.has(enemy) || enemy.removed || enemy.hidden) continue;
+      if (distance(enemy, from) > range) continue;
       if (!next || distance(enemy, from) < distance(next, from)) next = enemy;
     }
     if (!next) break;
     struck.add(next);
     points.push({ x: next.x, y: next.y });
-    damageEnemy(next, damage * damageRatio * power, onDeath);
+    damageEnemy(next, damage * damageRatio * power, onDeath, { element: 'electric' });
     from = next;
   }
   if (points.length > 1) onEffect('chain', { points });

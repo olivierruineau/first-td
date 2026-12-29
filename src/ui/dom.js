@@ -4,6 +4,19 @@ import lifeIcon from '../../assets/sprites/ui/icon_life.png';
 
 export { diamondIcon, goldIcon, lifeIcon };
 
+/** Addresses of the sprites the menus draw, as `world/name`, or `name` for the shared shots. */
+export const SPRITES = Object.fromEntries(
+  Object.entries(
+    import.meta.glob(
+      ['../../assets/sprites/*/{towers,enemies}/*.svg', '../../assets/sprites/shots/*.svg'],
+      { eager: true, query: '?url', import: 'default' },
+    ),
+  ).map(([path, url]) => {
+    const [, folder, name] = path.match(/sprites\/(\w+)\/(?:\w+\/)?(\w+)\.svg$/);
+    return [folder === 'shots' ? name : `${folder}/${name}`, url];
+  }),
+);
+
 export const DIFFICULTY_LABELS = { simple: 'Simple', medium: 'Moyen', hard: 'Difficile' };
 export const ELEMENT_LABELS = {
   ice: { name: 'Glace', effect: 'gèle et fragilise' },
@@ -55,7 +68,7 @@ export const WAVE_KINDS = {
     standard: { name: 'Normaux' },
     fast: { name: 'Salamandres' },
     armored: { name: 'Golems noirs', element: 'ice', hint: 'brûlants : la glace, pas le feu' },
-    swarm: { name: 'Flammèches', element: 'bomb', hint: 'une bombe en souffle plein' },
+    swarm: { name: 'Flammèches', element: 'bomb', hint: 'une bombe en touche plein' },
     split: { name: 'Magmas', hint: 'ils se coupent en deux !' },
   },
 };

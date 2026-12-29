@@ -30,6 +30,22 @@ function strike(element, positions, power = 1) {
 }
 
 describe('elements', () => {
+  it('jumps with its bonus on wet creatures, and not to a mole underground', () => {
+    const tower = createTower([0, 0], { towerDamage: 10, towerRange: 100, towerFireRate: 1 });
+    evolveTower(tower);
+    evolveTower(tower);
+    specializeTower(tower, 'electric');
+    const [target, hidden, wet] = [enemyAt(50), enemyAt(60), enemyAt(80)];
+    hidden.hidden = true;
+    wet.affinity = AFFINITIES.swamp.armored;
+    stepProjectile(createProjectile(tower, target), 1e6, 1, [target, hidden, wet], {
+      onDeath: () => {},
+      onEffect: () => {},
+    });
+    expect(hidden.hp).toBe(100);
+    expect(100 - wet.hp).toBeCloseTo((100 - target.hp) * 0.55 * 1.5);
+  });
+
   it('looks like what fires it', () => {
     const tower = createTower([0, 0], { towerDamage: 10, towerRange: 100, towerFireRate: 1 });
     const kind = () => createProjectile(tower, enemyAt(50)).kind;

@@ -3,7 +3,7 @@ import levels from '../../src/data/levels.json' with { type: 'json' };
 import { createProfile } from '../../src/core/profile.js';
 import { createSaves } from '../../src/game/saves.js';
 import { createSession } from '../../src/game/session.js';
-import { frameLevel } from '../../src/view/layout.js';
+import { frameLevel, labelOffset } from '../../src/view/layout.js';
 
 const frames = (session, count) => {
   for (let i = 0; i < count; i++) session.advance(1 / 60);
@@ -78,6 +78,20 @@ describe('level framing', () => {
         expect(x).toBeLessThan(view.x + view.width);
         expect(y).toBeGreaterThan(view.y);
         expect(y).toBeLessThan(view.y + view.height);
+      }
+    }
+  });
+
+  it('keeps the name of both ends of every road on screen', () => {
+    for (const level of levels.levels) {
+      const view = frameLevel(level);
+      const size = Math.min(Math.max(view.width / 800, 1), 1.35);
+      for (const point of [level.path[0], level.path.at(-1)]) {
+        const [dx] = labelOffset(point, view, size);
+        const centre = point[0] + dx * size;
+        // Half the width of the longer name.
+        expect(centre + 34 * size, `level ${level.id}`).toBeLessThanOrEqual(view.x + view.width);
+        expect(centre - 34 * size, `level ${level.id}`).toBeGreaterThanOrEqual(view.x);
       }
     }
   });
