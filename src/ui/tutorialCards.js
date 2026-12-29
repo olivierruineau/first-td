@@ -43,6 +43,14 @@ export const CARDS = {
     ],
     emblem: [goldIcon, lifeIcon],
   },
+  early: {
+    title: 'Vague en avance',
+    lines: [
+      'Plus de monstres sur la route ? Touche la vague en bas pour la faire venir tout de suite.',
+      'Tu gagnes de l’or en plus : plus tu l’appelles tôt, plus tu en gagnes !',
+    ],
+    emblem: [goldIcon],
+  },
   market: {
     title: 'Les diamants',
     lines: [

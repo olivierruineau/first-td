@@ -142,7 +142,8 @@ export function createHud(root) {
     if (!wave) return;
     const ready = world.canCallNextWave();
     nextWave.disabled = !ready;
-    const key = [level.id, world.waveIndex, ready].join();
+    const bonus = world.earlyBonus();
+    const key = [level.id, world.waveIndex, ready, bonus].join();
     if (key === previewKey) return;
     previewKey = key;
     const type = wave.type ?? 'standard';
@@ -151,7 +152,8 @@ export function createHud(root) {
     const usable = ({ element } = {}) => !element || unlockedElements.includes(element);
     const advice = [kind, wave.boss && BOSS_HINTS[level.world]].find((a) => a?.hint && usable(a));
     const tip = advice ? `<small>${advice.hint}</small>` : '';
-    nextWave.innerHTML = `<span class="kind ${level.world} ${type}"></span>${kind.name} ×${wave.count}${boss}${ready ? ' ▶' : ''}${tip}`;
+    const call = ready ? ` ▶${bonus ? ` +${gold(bonus)}` : ''}` : '';
+    nextWave.innerHTML = `<span class="kind ${level.world} ${type}"></span>${kind.name} ×${wave.count}${boss}${call}${tip}`;
   }
 
   return {

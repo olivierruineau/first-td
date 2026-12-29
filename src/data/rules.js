@@ -45,6 +45,9 @@ export const DIAMOND_UPGRADES = {
   hearts: { field: 'heartLevel', fromLevel: 25, bonus: 3, maxLevel: 3, baseCost: 30 },
 };
 
+// Gold for each second of pause skipped by calling the next wave. The first wave pays nothing.
+export const EARLY_CALL_GOLD = 0.5;
+
 // Share of the gold spent on a tower given back when selling it.
 export const SELL_REFUND = 0.7;
 

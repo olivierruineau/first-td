@@ -3,6 +3,7 @@ import {
   AFFINITIES,
   DIAMOND_UPGRADES,
   DIFFICULTY_HP,
+  EARLY_CALL_GOLD,
   ELEMENT_UPGRADE,
   ELEMENTS,
   SELL_REFUND,
@@ -156,8 +157,17 @@ export function createWorld(level, options = {}) {
 
   world.canCallNextWave = () => !world.ended && !!pending?.gap && world.enemiesAlive <= 0;
 
+  /** What calling the next wave now would pay. */
+  world.earlyBonus = () =>
+    world.canCallNextWave() && world.waveIndex >= 0 ? Math.ceil(pending.time * EARLY_CALL_GOLD) : 0;
+
   world.callNextWave = () => {
     if (!world.canCallNextWave()) return false;
+    const gold = world.earlyBonus();
+    if (gold) {
+      world.gold += gold;
+      emit('bonus', { gold });
+    }
     resume();
     return true;
   };

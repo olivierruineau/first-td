@@ -205,7 +205,8 @@ export class LevelScene extends Phaser.Scene {
     this.app.ui.hud.update(session);
   }
 
-  react({ type, enemy, tower, target, x, y, radius, points, from, to }) {
+  react({ type, enemy, tower, target, x, y, radius, points, from, to, gold }) {
+    if (type === 'bonus') this.app.ui.hud.toast(`Vague en avance : +${gold} or`);
     if (type === 'spawn' && enemy.final) {
       this.app.ui.hud.toast('BOSS FINAL !');
       this.cameras.main.shake(350, 0.005);

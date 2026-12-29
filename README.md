@@ -19,6 +19,11 @@ d'y revenir. Résistances et faiblesses aux éléments se règlent monstre par m
 
 La version Godot d'origine est au tag `godot-final`.
 
+## Vagues en avance
+
+Route vide, on peut appeler la vague suivante : chaque 2 secondes de pause sautées rapportent 1 or
+(sauf avant la première vague).
+
 ## Tutoriel
 
 Une fiche illustrée présente chaque nouveauté, une fois par partie : tours, améliorations et diamants
