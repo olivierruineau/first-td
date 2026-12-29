@@ -3,7 +3,7 @@ import { createEnemy, damageEnemy, slowEnemy } from '../../src/core/enemy.js';
 import { AFFINITIES } from '../../src/data/rules.js';
 import { createPath } from '../../src/core/path.js';
 import { createProjectile, stepProjectile } from '../../src/core/projectile.js';
-import { createTower, evolveTower, specializeTower } from '../../src/core/tower.js';
+import { createTower, evolveTower, magicBoost, specializeTower } from '../../src/core/tower.js';
 
 const path = createPath([
   [0, 0],
@@ -88,5 +88,29 @@ describe('elements', () => {
     yeti.slowTime = 0;
     damageEnemy(yeti, 10, () => {}, { element: 'fire' });
     expect(yeti.hp).toBeCloseTo(73);
+  });
+
+  it('wet creatures shrug off fire and fear lightning', () => {
+    const toad = { ...enemyAt(500), affinity: AFFINITIES.swamp.boss };
+    damageEnemy(toad, 10, () => {}, { element: 'fire' });
+    expect(toad.hp).toBeCloseTo(95);
+    damageEnemy(toad, 10, () => {}, { element: 'electric' });
+    expect(toad.hp).toBeCloseTo(80);
+  });
+
+  it('a teleporter sends its target back, then has to recharge', () => {
+    const { tower, enemies } = strike('teleport', [500]);
+    expect(tower.recharge).toBe(4);
+    expect(enemies[0].progress).toBe(0);
+  });
+
+  it('magic strengthens its neighbours, not itself', () => {
+    const tower = createTower([0, 0], { towerDamage: 10, towerRange: 100, towerFireRate: 1 });
+    const magic = {
+      ...createTower([100, 0], { towerDamage: 10, towerRange: 100, towerFireRate: 1 }),
+      element: 'magic',
+    };
+    expect(magicBoost(tower, [tower, magic])).toBeCloseTo(1.35);
+    expect(magicBoost(magic, [tower, magic])).toBe(1);
   });
 });

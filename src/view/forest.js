@@ -38,6 +38,13 @@ export const PLAINS = {
   groves: 8,
   perGrove: 12,
 };
+export const SWAMP = {
+  trees: ['willow', 'willow', 'bog_tree', 'cattails', 'toadstool'],
+  undergrowth: ['cattails', 'bubbles', 'bog_rock'],
+  small: ['lilypads', 'bubbles', 'bog_rock', 'toadstool'],
+  groves: 8,
+  perGrove: 11,
+};
 // Distance kept from the middle of the road and from the tower spots.
 const CLEAR = { tree: { path: 58, spot: 66 }, small: { path: 44, spot: 52 } };
 

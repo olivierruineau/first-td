@@ -1152,6 +1152,229 @@ PLAINS_ENEMIES = [plains_a, plains_b, plains_c, plains_fast, plains_armored, pla
 PLAINS_DECOR = [wheat, wheat_b, haystack, windmill, apple_tree, fence, sunflowers, bush_flower, cart, rock_p, flowers_p]
 
 
+# --- swamp: towers, shots, enemies, scenery ----------------------------------
+
+
+def tower_teleport():
+    """A swirling gate."""
+    swirl = "".join(
+        f'<g transform="rotate({a} 64 64)">' + path("M64 64 Q84 52 82 36 Q74 22 58 30", stroke="#d9a0ff", width=8) + "</g>" for a in (0, 120, 240)
+    )
+    return parapet(44, 8) + ACCENT(44), circle(64, 64, 34, "#4b2a6b") + dot(64, 64, 26, "#7b46a8") + swirl + circle(64, 64, 9, "#f3dcff", width=4)
+
+
+def tower_magic():
+    """A crystal ball on a rune stone."""
+    runes = "".join(
+        f'<g transform="rotate({a} 64 64)">' + path("M60 30 l8 6 l-8 6", stroke="#ffe66d", width=4.5) + "</g>" for a in range(0, 360, 60)
+    )
+    orb = dot(64, 64, 27, "#8fffd8", 0.35) + circle(64, 64, 19, "#3fd9b0") + dot(57, 57, 6, "#e6fff6")
+    return parapet(44, 8) + ACCENT(44), circle(64, 64, 35, "#2e5e58") + runes + orb
+
+
+def shot_teleport():
+    return dot(70, 64, 44, "#d9a0ff", 0.4) + circle(74, 64, 28, "#7b46a8", width=9) + path("M62 64 Q76 46 88 62 Q80 78 70 68", stroke="#f3dcff", width=8) + path("M6 52 h30 M2 78 h34", stroke="#d9a0ff", width=8)
+
+
+def shot_magic():
+    star = "M80 24 L90 52 L120 54 L96 72 L104 102 L80 84 L56 102 L64 72 L40 54 L70 52 Z"
+    return path("M4 64 h34 M14 44 l22 8 M14 84 l22 -8", stroke="#8fffd8", width=8) + path(star, "#3fd9b0", width=8) + dot(80, 66, 10, "#e6fff6")
+
+
+def frog_imp(body, shade, light):
+    """The standard critter of the swamp: a frog with a horned grin."""
+    legs = ellipse(30, 96, 17, 11, shade, width=4.5) + ellipse(98, 96, 17, 11, shade, width=4.5)
+    body_path = "M24 80 C22 52 42 44 64 44 C86 44 106 52 104 80 C102 100 86 106 64 106 C42 106 26 100 24 80 Z"
+    pops = "".join(circle(x, 42, 17, body) for x in (43, 85))
+    mouth = path("M38 80 Q64 100 90 80", width=5)
+    return (
+        shadow(64, 108, 44, 9) + legs + pops + flat(body_path, body) + path(body_path)
+        + ellipse(64, 92, 22, 10, light, stroke="none") + "".join(flat(f"M{x - 13} 48 Q{x} 62 {x + 13} 48 Z", body) for x in (43, 85))
+        + eyes(43, 85, 40, r=11, look=1) + mouth + dot(34, 72, 4, shade) + dot(96, 70, 3, shade)
+    )
+
+
+def swamp_a():
+    return frog_imp("#5fae4a", "#3f8033", "#cdeb9a")
+
+
+def swamp_b():
+    return frog_imp("#3fa08a", "#2b7263", "#bdeade")
+
+
+def swamp_c():
+    return frog_imp("#9aa83a", "#6d7826", "#e3ea9a")
+
+
+def swamp_fast():
+    """A dragonfly."""
+    wings = "".join(
+        ellipse(x, y, 32, 10, "#dff6ff", width=4, extra=f'transform="rotate({a} {x} {y})" opacity="0.92"')
+        for x, y, a in ((44, 40, 40), (44, 90, -40), (70, 36, 65), (70, 94, -65))
+    )
+    tail = path("M54 66 L8 70", width=17) + path("M54 66 L8 70", stroke="#2f9ec4", width=8) + path("M40 60 v14 M26 61 v14", width=4)
+    return (
+        shadow(64, 116, 40, 6) + wings + tail + ellipse(68, 66, 22, 15, "#3fc0e0") + circle(94, 62, 21, "#3fc0e0")
+        + eyes(88, 104, 58, r=8, look=2.5) + path("M90 76 Q98 80 106 73", width=4)
+    )
+
+
+def swamp_armored():
+    """A giant snail."""
+    foot = path("M8 104 Q20 88 46 92 L96 88 Q92 56 108 56 Q124 56 118 92 Q114 108 90 108 Z", "#b8d67a")
+    horns = path("M100 58 L94 34 M114 60 L122 36", width=8) + path("M100 58 L94 34 M114 60 L122 36", stroke="#b8d67a", width=3)
+    shell = circle(52, 62, 39, "#a86b4a")
+    spiral = path("M52 62 m-4 0 a6 6 0 1 1 8 6 a14 14 0 1 1 -2 -24 a24 24 0 1 1 -24 26", width=5) + path("M28 40 Q40 26 58 27", stroke="#d99b74", width=6)
+    return shadow(64, 110, 56, 9) + foot + shell + spiral + horns + eyes(98, 114, 68, r=7, look=1.5) + path("M100 82 Q108 86 114 80", width=4)
+
+
+def swamp_swarm():
+    """A mosquito."""
+    wings = ellipse(38, 42, 28, 11, "#e9f7ff", width=4, extra='transform="rotate(30 38 42)" opacity="0.9"') + ellipse(62, 34, 28, 11, "#e9f7ff", width=4, extra='transform="rotate(62 62 34)" opacity="0.9"')
+    legs = "M48 82 L34 108 M62 86 L62 110 M74 82 L90 106"
+    return (
+        shadow(64, 116, 30, 5) + path(legs, width=8) + wings + ellipse(48, 72, 30, 16, "#8b7ba8", extra='transform="rotate(-10 48 72)"')
+        + path("M32 66 l6 20 M48 60 l5 22", width=4, extra='opacity="0.6"') + circle(84, 62, 21, "#6f608e") + path("M100 72 L124 92", width=7) + eyes(78, 95, 58, r=8, look=2.5)
+    )
+
+
+def swamp_regen():
+    """A swamp troll that heals."""
+    arms = path("M30 66 Q8 76 14 102", width=19) + path("M30 66 Q8 76 14 102", stroke="#6f9a5a", width=10) + path("M98 66 Q120 76 114 102", width=19) + path("M98 66 Q120 76 114 102", stroke="#6f9a5a", width=10)
+    body = "M28 76 C24 44 44 26 64 26 C84 26 104 44 100 76 C98 102 84 110 64 110 C44 110 30 102 28 76 Z"
+    moss_hair = "".join(circle(x, y, r, "#3f7a3a", width=4) for x, y, r in ((46, 30, 11), (64, 23, 13), (82, 30, 11)))
+    heart = path("M64 98 C50 88 52 78 58 78 C62 78 64 82 64 84 C64 82 66 78 70 78 C76 78 78 88 64 98 Z", "#ff6b7a", width=3.5)
+    return (
+        shadow(64, 114, 46, 10) + feet(46, 82, 108, "#4f7a40") + arms + flat(body, "#8ab86a") + flat("M86 36 C100 50 104 68 100 82 C94 100 82 108 70 109 C90 90 96 66 86 36 Z", "#6a9452")
+        + path(body) + moss_hair + eyes(50, 78, 56, r=9) + circle(64, 68, 7, "#6a9452", width=4) + path("M48 80 Q64 72 80 80", width=4.5) + heart
+    )
+
+
+def swamp_boss():
+    """A giant toad."""
+    legs = ellipse(22, 94, 21, 16, "#7a7a2e") + ellipse(106, 94, 21, 16, "#7a7a2e")
+    body = "M14 78 C12 46 36 36 64 36 C92 36 116 46 114 78 C112 106 92 112 64 112 C36 112 16 106 14 78 Z"
+    pops = "".join(circle(x, 34, 19, "#9a9a3a") for x in (38, 90))
+    warts = "".join(circle(x, y, r, "#6a6a26", width=3) for x, y, r in ((28, 62, 5), (98, 58, 6), (40, 100, 4), (90, 98, 5)))
+    mouth = path("M28 74 Q64 102 100 74", width=6) + ellipse(64, 96, 24, 9, "#e3d98a", stroke="none")
+    crown = path("M46 22 L48 4 L58 14 L64 2 L70 14 L80 4 L82 22 Z", "#e0ab2f", width=4.5)
+    return (
+        shadow(64, 114, 56, 10) + legs + pops + flat(body, "#9a9a3a") + flat("M92 42 C112 54 118 72 112 86 C106 104 90 110 74 111 C100 94 106 66 92 42 Z", "#76762a")
+        + path(body) + "".join(flat(f"M{x - 15} 42 Q{x} 58 {x + 15} 42 Z", "#9a9a3a") for x in (38, 90)) + warts + eyes(38, 90, 32, r=12, look=1) + mouth + crown
+    )
+
+
+def swamp_final():
+    """The hydra of the bog: three heads, one temper."""
+
+    def neck(d):
+        return path(d, width=23) + path(d, stroke="#2f8a78", width=13)
+
+    def head(x, y, r):
+        jaw = path(f"M{x - r * 0.6} {y + r * 0.45} L{x} {y + r * 0.9} L{x + r * 0.6} {y + r * 0.45}", width=4)
+        fangs = path(f"M{x - r * 0.35} {y + r * 0.45} l3 7 l4 -6 Z M{x + r * 0.15} {y + r * 0.45} l3 6 l4 -7 Z", "#ffffff", width=2)
+        frill = path(f"M{x - r * 0.6} {y - r * 0.6} L{x - r * 0.3} {y - r * 1.45} L{x} {y - r * 0.9} L{x + r * 0.3} {y - r * 1.45} L{x + r * 0.6} {y - r * 0.6} Z", "#e0803a", width=3.5)
+        return frill + circle(x, y, r, "#3fae96") + eyes(x - r * 0.4, x + r * 0.4, y - r * 0.15, r=r * 0.29, look=1) + jaw + fangs
+
+    body = ellipse(64, 94, 40, 24, "#3fae96") + ellipse(64, 100, 24, 12, "#cdeb9a", stroke="none")
+    return (
+        shadow(64, 118, 56, 9) + path("M96 100 Q124 104 122 80", width=17) + path("M96 100 Q124 104 122 80", stroke="#2f8a78", width=8)
+        + neck("M46 86 Q14 80 22 48") + neck("M82 86 Q114 80 106 48") + neck("M64 82 L64 40") + body + head(22, 46, 17) + head(106, 46, 17) + head(64, 34, 21)
+    )
+
+
+def willow():
+    def strand(x, top, length, color):
+        d = f"M{x} {top} q-7 {length * 0.5} 0 {length}"
+        return path(d, width=13) + path(d, stroke=color, width=6)
+
+    strands = "".join(strand(x, top, length, "#5f9a5a") for x, top, length in ((28, 58, 52), (46, 64, 46), (114, 64, 46), (132, 58, 52)))
+    crown = "M14 70 C10 34 42 10 80 10 C118 10 150 34 146 70 Q132 58 122 76 Q108 62 96 80 Q80 64 64 80 Q52 62 38 76 Q28 58 14 70 Z"
+    front = "".join(strand(x, 62, length, "#86bd74") for x, length in ((62, 34), (100, 30)))
+    shine = ellipse(58, 32, 20, 10, "#a4d48e", stroke="none") + ellipse(104, 42, 10, 6, "#a4d48e", stroke="none")
+    return (
+        shadow(80, 142, 56, 12) + trunk(80, 66, 140, 12) + strands + flat(crown, "#6fab64")
+        + flat("M96 14 C128 20 150 40 146 70 Q132 58 122 76 Q112 66 104 70 C124 52 118 28 96 14 Z", "#4f8a55") + path(crown) + shine + front
+    )
+
+
+def cattails():
+    def one(x, top, lean):
+        return path(f"M{x} 130 Q{x + lean} 90 {x + lean} {top}", stroke="#3f7a3a", width=7) + ellipse(x + lean, top + 12, 8, 19, "#7a4a2a", width=4)
+
+    blades = "".join(path(f"M{x} 132 q{dx} -30 {dx * 2.4} -52", stroke="#5c9a4a", width=8) for x, dx in ((56, -12), (80, 6), (102, 13)))
+    return shadow(82, 134, 48, 9) + blades + one(58, 48, -8) + one(80, 32, 4) + one(104, 54, 12)
+
+
+def lilypads():
+    def pad(x, y, rx):
+        return ellipse(x, y, rx, rx * 0.55, "#5fae4a") + path(f"M{x} {y} L{x + rx * 0.9} {y - rx * 0.25}", width=4)
+
+    bloom_ = "".join(ellipse(96 + 10 * math.cos(math.radians(a)), 84 + 6 * math.sin(math.radians(a)), 7, 10, "#f3a3d0", width=3) for a in range(0, 360, 60))
+    return ellipse(80, 104, 66, 34, "#5f93a0", width=4) + pad(56, 100, 28) + pad(104, 120, 24) + pad(96, 86, 18) + bloom_ + circle(96, 84, 6, "#ffcf33", width=3)
+
+
+def bog_tree():
+    d = "M78 138 L76 96 L54 74 L34 76 M76 96 L80 62 L64 40 M80 62 L102 46 L104 26 M80 110 L108 92 L128 98"
+    vines = path("M54 74 q-4 20 2 34 M102 46 q8 18 2 36", stroke="#5c9a4a", width=5)
+    return shadow(80, 138, 38, 8) + path(d, width=18) + path(d, stroke="#5f5348", width=9) + vines
+
+
+def toadstool():
+    return shadow(82, 130, 50, 10) + mushroom(62, 128, 34, "#8a5aa8", "#66407e") + mushroom(112, 132, 23, "#8a5aa8", "#66407e")
+
+
+def bubbles():
+    pool = ellipse(80, 108, 56, 26, "#57634a", width=4)
+    bubble = "".join(circle(x, y, r, "#8a9a62", width=4) + dot(x - r * 0.35, y - r * 0.35, r * 0.22, "#dfe8b8") for x, y, r in ((62, 102, 15), (96, 112, 11), (92, 82, 8), (68, 74, 5)))
+    return pool + bubble
+
+
+def stilt_hut():
+    stilts = path("M46 140 V104 M80 142 V108 M114 140 V104", width=12) + path("M46 140 V104 M80 142 V108 M114 140 V104", stroke="#6b4a2e", width=5)
+    walls = path("M36 62 H124 V108 H36 Z", "#8a6a45") + path("M36 78 h88 M36 94 h88", width=3.5)
+    door = path("M68 108 V86 a12 12 0 0 1 24 0 v22 Z", "#3f2a1a", width=4) + circle(108, 80, 9, "#ffd84a", width=4)
+    roof = path("M22 68 L80 20 L138 68 L126 74 L80 38 L34 74 Z", "#5c7a3a")
+    return shadow(80, 142, 56, 9) + stilts + walls + door + roof
+
+
+def lantern():
+    post = path("M76 140 V60 q0 -18 26 -14", width=13) + path("M76 140 V60 q0 -18 26 -14", stroke="#6b4a2e", width=6)
+    glow = dot(104, 72, 30, "#ffe27a", 0.35) + path("M92 56 h24 l-4 30 h-16 Z", "#ffd84a", width=4.5) + path("M94 52 h20", width=7)
+    return shadow(78, 140, 24, 6) + post + glow
+
+
+def bog_rock():
+    return stone(((30, 118), (42, 82), (70, 66), (108, 74), (130, 100), (124, 122), (80, 132)), ((42, 82), (70, 66), (108, 74), (96, 92), (60, 96))) + path("M48 84 Q64 66 86 74 Q82 88 70 86 Q66 98 56 88 Z", "#5c9a4a", width=3.5)
+
+
+def lily(r):
+    """The swamp touch: little lily leaves on the rim."""
+
+    def leaf(angle, size):
+        x, y = (float(v) for v in polar(angle, r - 3).split())
+        return ellipse(x, y, 11 * size, 8 * size, "#5fae4a", width=3.5) + path(f"M{x} {y} L{x + 10 * size} {y - 3 * size}", width=2.5) + dot(x - 3 * size, y - 3 * size, 3 * size, "#f3a3d0")
+
+    return leaf(305, 0.95) + leaf(140, 0.75)
+
+
+def map_swamp():
+    data = json.loads((ROOT / "src/data/levels.json").read_text())["worlds"][3]
+    pools = "".join(
+        ellipse(x, y, rx, ry, "#4f8490", stroke="#3f5a44", width=8) + ellipse(x - rx * 0.3, y - ry * 0.3, rx * 0.3, ry * 0.18, "#a9d6dc", stroke="none", extra='opacity="0.6"')
+        for x, y, rx, ry in ((220, 170, 130, 62), (540, 610, 150, 58), (800, 150, 120, 56), (1110, 540, 130, 80), (100, 640, 90, 44), (420, 130, 80, 38))
+    )
+    return landscape(
+        data, seed=11, ground="#728560", patches=("#849a6c", "#5e6f4e"), lair="#4a5a3c", extra=pools,
+        big=(willow, willow, bog_tree), medium=(cattails, cattails, toadstool), small=(lilypads, bubbles, bog_rock, lantern, cattails),
+        landmarks=((stilt_hut, 250, 560), (stilt_hut, 1000, 570)),
+    )
+
+
+SWAMP_ENEMIES = [swamp_a, swamp_b, swamp_c, swamp_fast, swamp_armored, swamp_swarm, swamp_regen, swamp_boss, swamp_final]
+SWAMP_DECOR = [willow, cattails, lilypads, bog_tree, toadstool, bubbles, stilt_hut, lantern, bog_rock]
+
+
 MOUNTAIN_ENEMIES = [
     mountain_a, mountain_b, mountain_c, mountain_fast, mountain_armored,
     mountain_swarm, mountain_eagle, mountain_boss, mountain_final,
@@ -1179,11 +1402,12 @@ def main():
         "forest": (moss, SPRITES["enemies"][1], SPRITES["decor"][1], map_forest),
         "mountain": (snow, MOUNTAIN_ENEMIES, MOUNTAIN_DECOR, map_mountain),
         "plains": (bloom, PLAINS_ENEMIES, PLAINS_DECOR, map_plains),
+        "swamp": (lily, SWAMP_ENEMIES, SWAMP_DECOR, map_swamp),
     }
     for world, (accent, enemies, decor, landscape) in worlds.items():
         folder = OUT / world
         ACCENT = accent
-        for build in SPRITES["towers"][1] + [tower_sniper, tower_bomb]:
+        for build in SPRITES["towers"][1] + [tower_sniper, tower_bomb, tower_teleport, tower_magic]:
             write(folder / "towers", build.__name__, 128, build)
         for build in enemies:
             write(folder / "enemies", "enemy_" + build.__name__.split("_", 1)[1], 128, build)
@@ -1191,7 +1415,7 @@ def main():
             write(folder / "decor", build.__name__, 160, build)
         write_map(folder / "maps", f"map_{world}", landscape())
         print(f"{world}: {len(enemies)} enemies, {len(decor)} pieces of scenery")
-    for build in SPRITES["shots"][1] + [shot_sniper, shot_bomb]:
+    for build in SPRITES["shots"][1] + [shot_sniper, shot_bomb, shot_teleport, shot_magic]:
         write(OUT / "shots", build.__name__, 128, build)
 
 

@@ -10,6 +10,7 @@ Jouer : https://olivierruineau.github.io/first-td/
 | La forêt | 1 à 6 | Découverte des tours et des éléments |
 | La montagne | 7 à 12 | Aigles qui volent tout droit ; yéti, golems et Colosse de givre ; amélioration Portée |
 | Les plaines | 13 à 18 | Taupes qui creusent ; spécialisations Sniper et Bombes ; amélioration Cadence |
+| Le marais | 19 à 24 | Créatures mouillées (craignent l'électricité, résistent au feu), trolls qui se soignent ; spécialisations Téléport et Magie ; amélioration Bourse |
 
 Un monde s'ouvre en battant le dernier niveau du précédent ; des flèches sur la carte permettent
 d'y revenir. Résistances et faiblesses aux éléments se règlent monstre par monstre

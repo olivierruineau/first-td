@@ -1,6 +1,7 @@
 import { FIXED_DT } from '../config.js';
 import {
   AFFINITIES,
+  DIAMOND_UPGRADES,
   DIFFICULTY_HP,
   ELEMENT_UPGRADE,
   ELEMENTS,
@@ -14,6 +15,7 @@ import {
   canEvolve,
   createTower,
   evolveTower,
+  magicBoost,
   pickTarget,
   specializeTower,
   updateInRange,
@@ -31,6 +33,7 @@ export function createWorld(level, options = {}) {
     elementLevels = {},
     rangeLevel = 0,
     rateLevel = 0,
+    purseLevel = 0,
     // Extra enemy health multiplier, for balance checks.
     hpScale = 1,
   } = options;
@@ -45,7 +48,7 @@ export function createWorld(level, options = {}) {
     flight,
     baseRange: baseRange(level, rangeLevel),
     waves,
-    gold: level.initialGold,
+    gold: level.initialGold + DIAMOND_UPGRADES.purse.bonus * purseLevel,
     lives: level.initialLives,
     waveIndex: -1,
     enemiesAlive: 0,
@@ -194,10 +197,11 @@ export function createWorld(level, options = {}) {
 
     for (const tower of built) {
       tower.cooldown -= FIXED_DT;
+      tower.recharge -= FIXED_DT;
       if (tower.cooldown > 0) continue;
       const target = pickTarget(tower);
       if (!target) continue;
-      world.projectiles.push(createProjectile(tower, target));
+      world.projectiles.push(createProjectile(tower, target, magicBoost(tower, built)));
       tower.cooldown = 1 / tower.fireRate;
       emit('shot', { tower, target });
     }

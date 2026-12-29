@@ -2,10 +2,12 @@ import { ELEMENTS } from '../data/rules.js';
 import { burnEnemy, damageEnemy, slowEnemy } from './enemy.js';
 import { distance } from './math.js';
 
-export function createProjectile({ x, y, level, damage, element, power }, target) {
+/** `boost` is what a magic neighbour adds. */
+export function createProjectile(tower, target, boost = 1) {
+  const { x, y, level, damage, element, power } = tower;
   // What it looks like: the crossbow shoots bolts, the cannons balls, elements their own.
   const kind = element ?? (level === 0 ? 'bolt' : 'ball');
-  return { x, y, target, damage, element, power, kind };
+  return { x, y, target, damage: damage * boost, element, power, kind, tower };
 }
 
 function frost({ target, power }, enemies, { onEffect }) {
@@ -49,6 +51,19 @@ function blast({ target, damage, power }, enemies, { onDeath, onEffect }) {
   onEffect('blast', { x: target.x, y: target.y, radius: reach });
 }
 
+/** Sends the target back down the road, when the gate has recharged. Final bosses stay put. */
+function teleport({ target, tower, power }, { onEffect }) {
+  if (tower.recharge > 0 || target.final || target.removed || target.hidden) return;
+  const { distance: reach, cooldown } = ELEMENTS.teleport;
+  // Bosses are heavy: half the way.
+  const back = reach * power * (target.type === 'boss' ? 0.5 : 1);
+  const from = { x: target.x, y: target.y };
+  target.progress = Math.max(0, target.progress - back);
+  Object.assign(target, target.route.sample(target.progress));
+  tower.recharge = cooldown;
+  onEffect('warp', { from, to: { x: target.x, y: target.y } });
+}
+
 function impact(projectile, enemies, handlers) {
   const { target, damage, element, power } = projectile;
   damageEnemy(target, damage, handlers.onDeath, { element });
@@ -61,6 +76,8 @@ function impact(projectile, enemies, handlers) {
     lightning(projectile, enemies, handlers);
   } else if (element === 'bomb') {
     blast(projectile, enemies, handlers);
+  } else if (element === 'teleport') {
+    teleport(projectile, handlers);
   }
 }
 

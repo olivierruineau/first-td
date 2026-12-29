@@ -20,6 +20,13 @@ const UPGRADED = {
     rateLevel: 3,
     elementLevels: { ice: 2, fire: 2, electric: 2, sniper: 1, bomb: 1 },
   },
+  swamp: {
+    upgradeLevel: 5,
+    rangeLevel: 3,
+    rateLevel: 3,
+    purseLevel: 3,
+    elementLevels: { ice: 2, fire: 2, electric: 2, sniper: 1, bomb: 1, teleport: 1, magic: 1 },
+  },
 };
 const campaignOf = childUpgrades;
 

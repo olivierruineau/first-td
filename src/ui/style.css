@@ -650,3 +650,56 @@ button.arrow b {
 [data-menu='upgrades'] h1 {
   font-size: 1.4em;
 }
+
+.teleport,
+.magic {
+  color: #fff;
+}
+
+.teleport {
+  --element: #6b3f96;
+}
+
+.magic {
+  --element: #22836f;
+}
+
+.upgrade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2em;
+}
+
+/* With seven specialisations the cards go on two lines. */
+.cards.many em {
+  font-size: 0.85em;
+}
+
+[data-menu='upgrades'] .cards.many {
+  max-width: 34em;
+}
+
+.kind.swamp.standard {
+  background: #5fae4a;
+}
+
+.kind.swamp.fast {
+  background: #3fc0e0;
+}
+
+.kind.swamp.armored {
+  background: #a86b4a;
+}
+
+.kind.swamp.swarm {
+  background: #8b7ba8;
+}
+
+.kind.regen {
+  background: #8ab86a;
+}
+
+.heading {
+  align-items: center;
+}

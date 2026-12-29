@@ -1,4 +1,4 @@
-import { FOREST, MOUNTAIN, PLAINS } from './forest.js';
+import { FOREST, MOUNTAIN, PLAINS, SWAMP } from './forest.js';
 
 /** What each world looks like on the board. */
 export const WORLD_LOOK = {
@@ -19,5 +19,11 @@ export const WORLD_LOOK = {
     ground: { color: 0xaebd62 },
     floor: { color: 0xc9a53a, alpha: 0.4 },
     path: [0x8a6a3a, 0xdcc08c],
+  },
+  swamp: {
+    scenery: SWAMP,
+    ground: { color: 0x728560 },
+    floor: { color: 0x3f7380, alpha: 0.55 },
+    path: [0x4a3526, 0xa98c63],
   },
 };

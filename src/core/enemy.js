@@ -1,4 +1,4 @@
-import { ARMOR, ELEMENTS, ENEMY_RADIUS, ENEMY_SCALE, MOLE } from '../data/rules.js';
+import { ARMOR, ELEMENTS, ENEMY_RADIUS, ENEMY_SCALE, MOLE, REGEN } from '../data/rules.js';
 
 /** `route` is the path the enemy follows: the road, or a straight line for those that fly. */
 export function createEnemy(route, stats) {
@@ -39,7 +39,9 @@ export function damageEnemy(enemy, amount, onDeath, { pierce = false, element } 
   const brittle = enemy.slowTime > 0 ? 1 + ELEMENTS.ice.vulnerability * frostShare(enemy) : 1;
   const armor = pierce ? 1 : (ARMOR[enemy.type] ?? 1);
   const weak = 1 + (enemy.affinity?.weakness?.[element] ?? 0);
-  enemy.hp -= amount * brittle * armor * weak;
+  // Resisting ice is about the slowing, handled above; other elements also lose some of their sting.
+  const resisted = element && element !== 'ice' ? 1 - (enemy.affinity?.resists?.[element] ?? 0) : 1;
+  enemy.hp -= amount * brittle * armor * weak * resisted;
   if (enemy.hp <= 0) {
     enemy.removed = true;
     onDeath(enemy);
@@ -65,6 +67,9 @@ export function stepEnemy(enemy, dt, { onDeath, onEscape }) {
   if (enemy.slowTime > 0) {
     enemy.slowTime -= dt;
     if (enemy.slowTime <= 0) enemy.slow = 1;
+  }
+  if (enemy.type === 'regen' && enemy.dotTime <= 0) {
+    enemy.hp = Math.min(enemy.maxHp, enemy.hp + enemy.maxHp * REGEN * dt);
   }
   if (enemy.dotTime > 0) {
     enemy.dotTime -= dt;
