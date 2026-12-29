@@ -2,7 +2,9 @@
 export const DIFFICULTY_HP = { simple: 0.75, medium: 1, hard: 1.5 };
 
 export const ENEMY_RADIUS = 8;
-export const ENEMY_SCALE = { standard: 1, fast: 0.8, boss: 1.8 };
+export const ENEMY_SCALE = { standard: 1, fast: 0.8, armored: 1.15, swarm: 0.6, boss: 1.8 };
+// Share of a blow that gets through armour. Burns ignore it.
+export const ARMOR = { armored: 0.5 };
 
 export const TOWER = {
   maxLevel: 2,

@@ -14,7 +14,17 @@ describe.each(levels.levels)('level $id', (level) => {
 
   it('is won on medium by a child who spends diamonds on tower upgrades only', () => {
     for (const child of CHILDREN) {
-      expect(playLevel(level, 'medium', child, campaignOf(level)).win).toBe(true);
+      const result = playLevel(level, 'medium', child, campaignOf(level));
+      expect(result).toMatchObject({ win: true, bossEscaped: false });
+    }
+  });
+
+  it('can be won on medium whatever element is picked, or none', () => {
+    for (const choice of [[], ['ice'], ['fire'], ['electric']]) {
+      for (const child of CHILDREN) {
+        const options = { ...campaignOf(level), choice };
+        expect(playLevel(level, 'medium', child, options).win, `${choice}`).toBe(true);
+      }
     }
   });
 

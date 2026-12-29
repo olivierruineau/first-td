@@ -62,23 +62,31 @@ function act(world, spots, elements, towersBeforeUpgrading = 99) {
 /** Plays a level to its end; `hpScale` makes every enemy tougher or weaker. */
 export function playLevel(level, difficulty, player, options = {}) {
   const { hpScale = 1, upgradeLevel = 0, elementLevels = {}, idle = false } = options;
-  const elements = Object.keys(ELEMENTS).filter((id) => ELEMENTS[id].introLevel <= level.id);
+  const offered = Object.keys(ELEMENTS).filter((id) => ELEMENTS[id].introLevel <= level.id);
+  // `choice` restricts which of the offered elements the player picks.
+  const elements = options.choice ? offered.filter((id) => options.choice.includes(id)) : offered;
   const world = createWorld(level, {
     difficulty,
     upgradeLevel,
     elementLevels,
-    unlockedElements: elements,
+    unlockedElements: offered,
     hpScale,
   });
   const { delay, spots, towersBeforeUpgrading } = PLAYERS[player];
   const order = spots(level);
   const period = Math.max(1, delay * 60);
+  let bossEscaped = false;
   for (let frame = 0; !world.ended && frame < MAX_FRAMES; frame++) {
     if (!idle && frame % period === 0) act(world, order, elements, towersBeforeUpgrading);
     world.step();
-    world.takeEvents();
+    bossEscaped ||= world.takeEvents().some((e) => e.type === 'leak' && e.enemy.final);
   }
-  return { win: world.victory, lives: Math.max(world.lives, 0), wave: world.waveIndex + 1 };
+  return {
+    win: world.victory,
+    lives: Math.max(world.lives, 0),
+    wave: world.waveIndex + 1,
+    bossEscaped,
+  };
 }
 
 /** The largest enemy health multiplier every one of `players` still beats. */

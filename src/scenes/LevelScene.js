@@ -19,6 +19,8 @@ const DEPTH = {
 const ENEMY_VARIANTS = ['a', 'b', 'c', 'd', 'e', 'f'].map((v) => `enemy_${v}`);
 const ENEMY_STYLE = {
   standard: { scale: 0.45, tint: 0xffffff },
+  armored: { scale: 0.52, tint: 0xffffff, texture: 'enemy_armored' },
+  swarm: { scale: 0.34, tint: 0xffffff, texture: 'enemy_swarm' },
   fast: { scale: 0.37, tint: 0xffd933 },
   boss: { scale: 0.76, tint: 0xb04de0 },
 };
@@ -26,6 +28,7 @@ const SPOT_RADIUS = 24;
 const TOUCH_RADIUS = 36;
 const TOWER_SCALE = 0.38;
 const SOUND_GAP_MS = 70;
+const FINAL_BOSS_SCALE = 1.35;
 const REFERENCE_WIDTH = 800;
 const MAX_SIZE = 1.35;
 // Height under the HUD where there is no room for a label above a marker.
@@ -155,6 +158,10 @@ export class LevelScene extends Phaser.Scene {
   }
 
   react({ type, enemy, x, y, radius, points }) {
+    if (type === 'spawn' && enemy.final) {
+      this.app.ui.hud.toast('BOSS FINAL !');
+      this.cameras.main.shake(350, 0.005);
+    }
     if (type === 'frost') this.frost(x, y, radius);
     if (type === 'chain') this.lightning(points);
     if (type === 'shot') this.play('shoot', 0.25);
@@ -259,8 +266,9 @@ export class LevelScene extends Phaser.Scene {
 
   syncEnemies(enemies) {
     this.syncSprites(this.enemySprites, enemies, (enemy) => {
-      const { scale, tint } = ENEMY_STYLE[enemy.type];
-      const variant = Phaser.Utils.Array.GetRandom(ENEMY_VARIANTS);
+      const { tint, texture, ...style } = ENEMY_STYLE[enemy.type];
+      const scale = enemy.final ? style.scale * FINAL_BOSS_SCALE : style.scale;
+      const variant = texture ?? Phaser.Utils.Array.GetRandom(ENEMY_VARIANTS);
       return this.add
         .image(enemy.x, enemy.y, variant)
         .setScale(scale * this.size)
@@ -283,9 +291,9 @@ export class LevelScene extends Phaser.Scene {
       this.overlay.lineStyle(3, 0xff7319).strokeCircle(enemy.x, enemy.y, ring + 4);
     }
     if (enemy.hp >= enemy.maxHp) return;
-    const width = (boss ? 52 : 32) * k;
+    const width = (enemy.final ? 80 : boss ? 52 : 32) * k;
     const x = enemy.x - width / 2;
-    const y = enemy.y - (boss ? 36 : 25) * k;
+    const y = enemy.y - (enemy.final ? 46 : boss ? 36 : 25) * k;
     this.overlay.fillStyle(0x1a1f2e).fillRect(x - 1, y - 1, width + 2, 7);
     this.overlay.fillStyle(0x5ee06a).fillRect(x, y, width * Math.max(enemy.hp / enemy.maxHp, 0), 5);
   }

@@ -1,7 +1,16 @@
 import { canEvolve } from '../core/tower.js';
 import { TOWER } from '../data/rules.js';
 import { frameLevel } from '../view/layout.js';
-import { button, diamonds, ELEMENT_LABELS, gold, goldIcon, lifeIcon, stars } from './dom.js';
+import {
+  button,
+  diamonds,
+  ELEMENT_LABELS,
+  gold,
+  goldIcon,
+  lifeIcon,
+  stars,
+  WAVE_KINDS,
+} from './dom.js';
 
 const TEMPLATE = `
   <div class="hurt"></div>
@@ -14,7 +23,7 @@ const TEMPLATE = `
     ${button('sound', 'Son', { extra: 'data-field="sound"' })}
     ${button('pause', 'Pause')}
   </header>
-  ${button('next-wave', 'Vague suivante ▶', { extra: 'class="next-wave" hidden' })}
+  ${button('next-wave', '', { extra: 'class="next-wave" hidden' })}
   <div class="popover" hidden></div>
   <div class="toast" hidden></div>
   <section class="screen" data-screen="pause" hidden>
@@ -42,6 +51,7 @@ export function createHud(root) {
   const hurt = root.querySelector('.hurt');
   const nextWave = root.querySelector('.next-wave');
   let popoverKey = '';
+  let previewKey = '';
   let toastTimer;
 
   // Rewriting unchanged text every frame would cost layout work on phones.
@@ -116,6 +126,23 @@ export function createHud(root) {
     popover.style.top = `clamp(${half}px, ${top}%, 100% - ${half}px)`;
   }
 
+  /** Shows what comes next; it becomes a button once the board is empty. */
+  function syncPreview({ world, level, paused, unlockedElements }) {
+    const wave = paused ? null : world.upcomingWave();
+    nextWave.hidden = !wave;
+    if (!wave) return;
+    const ready = world.canCallNextWave();
+    nextWave.disabled = !ready;
+    const key = [level.id, world.waveIndex, ready].join();
+    if (key === previewKey) return;
+    previewKey = key;
+    const type = wave.type ?? 'standard';
+    const { name, element, hint } = WAVE_KINDS[type];
+    const boss = wave.boss ? ` + ${wave.boss.final ? 'BOSS FINAL' : 'boss'}` : '';
+    const tip = unlockedElements.includes(element) ? `<small>${hint}</small>` : '';
+    nextWave.innerHTML = `<span class="kind ${type}"></span>${name} ×${wave.count}${boss}${ready ? ' ▶' : ''}${tip}`;
+  }
+
   return {
     update(session) {
       const { world, speed } = session;
@@ -123,7 +150,7 @@ export function createHud(root) {
       write(field('lives'), String(Math.max(world.lives, 0)));
       write(field('wave'), `${world.waveIndex + 1}/${world.waves.length}`);
       write(field('speed'), `×${speed}`);
-      nextWave.hidden = !world.canCallNextWave() || session.paused;
+      syncPreview(session);
       syncPopover(session);
       if (world.ended && screen('end').hidden) {
         write(field('result'), world.victory ? 'Victoire !' : 'Défaite…');
@@ -152,6 +179,7 @@ export function createHud(root) {
       }
       popover.hidden = true;
       popoverKey = '';
+      previewKey = '';
       toast.hidden = true;
     },
 

@@ -1,9 +1,10 @@
-import { ELEMENTS, ENEMY_RADIUS, ENEMY_SCALE } from '../data/rules.js';
+import { ARMOR, ELEMENTS, ENEMY_RADIUS, ENEMY_SCALE } from '../data/rules.js';
 
 export function createEnemy(path, stats) {
-  const { type = 'standard', hp, speed, gold, livesCost } = stats;
+  const { type = 'standard', hp, speed, gold, livesCost, final = false } = stats;
   return {
     type,
+    final,
     hp,
     maxHp: hp,
     speed,
@@ -21,10 +22,13 @@ export function createEnemy(path, stats) {
   };
 }
 
-export function damageEnemy(enemy, amount, onDeath) {
+/** `pierce` is for burns, which armour does not stop. */
+export function damageEnemy(enemy, amount, onDeath, { pierce = false } = {}) {
   if (enemy.removed) return;
   // A frozen enemy is brittle: everything hurts it more, whichever tower hits.
-  enemy.hp -= enemy.slowTime > 0 ? amount * (1 + ELEMENTS.ice.vulnerability) : amount;
+  const brittle = enemy.slowTime > 0 ? 1 + ELEMENTS.ice.vulnerability : 1;
+  const armor = pierce ? 1 : (ARMOR[enemy.type] ?? 1);
+  enemy.hp -= amount * brittle * armor;
   if (enemy.hp <= 0) {
     enemy.removed = true;
     onDeath(enemy);
@@ -49,7 +53,7 @@ export function stepEnemy(enemy, path, dt, { onDeath, onEscape }) {
   }
   if (enemy.dotTime > 0) {
     enemy.dotTime -= dt;
-    damageEnemy(enemy, enemy.dps * dt, onDeath);
+    damageEnemy(enemy, enemy.dps * dt, onDeath, { pierce: true });
     if (enemy.removed) return;
     if (enemy.dotTime <= 0) enemy.dps = 0;
   }

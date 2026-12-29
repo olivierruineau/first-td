@@ -33,6 +33,11 @@ Offerts au niveau indiqué, puis renforçables avec des diamants. Une tour doit 
 | Feu | 4 | Brûle la cible pendant 3 s |
 | Électricité | 5 | Rebondit sur 2 ennemis proches |
 
+## Ennemis
+
+Rapides, blindés (les coups sont divisés par deux, la brûlure traverse), essaims (nombreux et
+serrés) et boss. Chaque niveau finit par un boss.
+
 ## Équilibrage
 
 `tests/scenarios/balance.test.js` vérifie que la difficulté monte régulièrement d'un niveau à

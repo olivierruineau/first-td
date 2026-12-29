@@ -113,10 +113,39 @@ button img {
   bottom: 1.5cqw;
   left: 50%;
   translate: -50% 0;
+  white-space: nowrap;
 }
 
 .next-wave:active {
   translate: -50% 0.15em;
+}
+
+/* While enemies are still around it only informs, and lets taps reach the board. */
+button.next-wave:disabled {
+  background: rgb(20 25 42 / 70%);
+  pointer-events: none;
+}
+
+.kind {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.4em;
+  border: 0.12em solid #14192a;
+  border-radius: 50%;
+  background: #cc1a1a;
+}
+
+.kind.fast {
+  background: #ffd933;
+}
+
+.kind.armored {
+  background: #aab6c4;
+}
+
+.kind.swarm {
+  background: #8fd14f;
 }
 
 .popover {

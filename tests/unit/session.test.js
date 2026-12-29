@@ -45,9 +45,9 @@ describe('progress', () => {
       });
       session.advance(1 / 60);
     }
-    // 10 for the first win, 5 per star.
-    expect(profile).toMatchObject({ diamonds: 25, completedLevels: [1] });
-    expect(session.reward).toEqual({ stars: 3, diamonds: 25 });
+    // 20 for the two bosses of the level, 5 per star.
+    expect(profile).toMatchObject({ diamonds: 35, completedLevels: [1] });
+    expect(session.reward).toEqual({ stars: 3, diamonds: 35 });
     expect(saved).toBe(1);
   });
 

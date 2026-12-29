@@ -94,7 +94,16 @@
           "hp": 19,
           "speed": 82,
           "gold": 6,
-          "livesCost": 2
+          "livesCost": 2,
+          "boss": {
+            "hp": 268,
+            "speed": 45,
+            "gold": 30,
+            "livesCost": 5,
+            "diamonds": 10,
+            "delayAfter": 3,
+            "final": true
+          }
         }
       ],
       "camera": {
@@ -178,7 +187,7 @@
           "count": 7,
           "interval": 1.3,
           "delay": 5,
-          "hp": 18,
+          "hp": 19,
           "speed": 72,
           "gold": 5,
           "livesCost": 1
@@ -187,12 +196,12 @@
           "count": 9,
           "interval": 1.2,
           "delay": 22,
-          "hp": 25,
+          "hp": 26,
           "speed": 76,
           "gold": 5,
           "livesCost": 1,
           "boss": {
-            "hp": 140,
+            "hp": 145,
             "speed": 55,
             "gold": 15,
             "livesCost": 2,
@@ -204,7 +213,7 @@
           "count": 10,
           "interval": 1.1,
           "delay": 22,
-          "hp": 33,
+          "hp": 34,
           "speed": 80,
           "gold": 6,
           "livesCost": 2
@@ -213,7 +222,7 @@
           "count": 8,
           "interval": 0.9,
           "delay": 15,
-          "hp": 23,
+          "hp": 24,
           "speed": 110,
           "gold": 6,
           "livesCost": 1,
@@ -223,10 +232,19 @@
           "count": 12,
           "interval": 1,
           "delay": 20,
-          "hp": 38,
+          "hp": 39,
           "speed": 82,
           "gold": 7,
-          "livesCost": 2
+          "livesCost": 2,
+          "boss": {
+            "hp": 495,
+            "speed": 45,
+            "gold": 30,
+            "livesCost": 5,
+            "diamonds": 10,
+            "delayAfter": 3,
+            "final": true
+          }
         }
       ],
       "camera": {
@@ -320,7 +338,7 @@
           "gold": 5,
           "livesCost": 1,
           "boss": {
-            "hp": 153,
+            "hp": 155,
             "speed": 55,
             "gold": 16,
             "livesCost": 2,
@@ -360,10 +378,19 @@
           "count": 14,
           "interval": 0.95,
           "delay": 20,
-          "hp": 50,
+          "hp": 51,
           "speed": 84,
           "gold": 7,
-          "livesCost": 2
+          "livesCost": 2,
+          "boss": {
+            "hp": 942,
+            "speed": 45,
+            "gold": 30,
+            "livesCost": 5,
+            "diamonds": 10,
+            "delayAfter": 3,
+            "final": true
+          }
         }
       ],
       "camera": {
@@ -446,7 +473,7 @@
           280
         ],
         [
-          740,
+          800,
           410
         ],
         [
@@ -459,7 +486,7 @@
           "count": 9,
           "interval": 1.3,
           "delay": 5,
-          "hp": 25,
+          "hp": 26,
           "speed": 74,
           "gold": 5,
           "livesCost": 1
@@ -468,12 +495,12 @@
           "count": 11,
           "interval": 1.2,
           "delay": 20,
-          "hp": 32,
+          "hp": 33,
           "speed": 78,
           "gold": 6,
           "livesCost": 1,
           "boss": {
-            "hp": 152,
+            "hp": 155,
             "speed": 55,
             "gold": 17,
             "livesCost": 2,
@@ -485,7 +512,7 @@
           "count": 11,
           "interval": 1.1,
           "delay": 20,
-          "hp": 47,
+          "hp": 48,
           "speed": 82,
           "gold": 6,
           "livesCost": 2
@@ -494,26 +521,27 @@
           "count": 10,
           "interval": 0.8,
           "delay": 15,
-          "hp": 26,
+          "hp": 27,
           "speed": 118,
           "gold": 6,
           "livesCost": 1,
           "type": "fast"
         },
         {
-          "count": 14,
-          "interval": 1,
+          "count": 8,
+          "interval": 1.5,
           "delay": 20,
-          "hp": 56,
-          "speed": 84,
-          "gold": 7,
-          "livesCost": 2
+          "hp": 55,
+          "speed": 65,
+          "gold": 12,
+          "livesCost": 2,
+          "type": "armored"
         },
         {
           "count": 15,
           "interval": 0.95,
           "delay": 20,
-          "hp": 65,
+          "hp": 66,
           "speed": 86,
           "gold": 7,
           "livesCost": 2
@@ -522,10 +550,19 @@
           "count": 16,
           "interval": 0.9,
           "delay": 18,
-          "hp": 75,
+          "hp": 77,
           "speed": 88,
           "gold": 8,
-          "livesCost": 3
+          "livesCost": 3,
+          "boss": {
+            "hp": 1429,
+            "speed": 45,
+            "gold": 30,
+            "livesCost": 5,
+            "diamonds": 10,
+            "delayAfter": 3,
+            "final": true
+          }
         }
       ],
       "camera": {
@@ -637,7 +674,7 @@
           "count": 10,
           "interval": 1.3,
           "delay": 5,
-          "hp": 29,
+          "hp": 26,
           "speed": 74,
           "gold": 5,
           "livesCost": 1
@@ -646,12 +683,12 @@
           "count": 12,
           "interval": 1.2,
           "delay": 20,
-          "hp": 39,
+          "hp": 35,
           "speed": 78,
           "gold": 6,
           "livesCost": 1,
           "boss": {
-            "hp": 162,
+            "hp": 147,
             "speed": 55,
             "gold": 18,
             "livesCost": 2,
@@ -663,7 +700,7 @@
           "count": 12,
           "interval": 1.1,
           "delay": 20,
-          "hp": 48,
+          "hp": 43,
           "speed": 82,
           "gold": 6,
           "livesCost": 2
@@ -672,31 +709,32 @@
           "count": 11,
           "interval": 0.8,
           "delay": 15,
-          "hp": 29,
+          "hp": 26,
           "speed": 120,
           "gold": 6,
           "livesCost": 1,
           "type": "fast"
         },
         {
-          "count": 15,
-          "interval": 1,
+          "count": 33,
+          "interval": 0.35,
           "delay": 20,
-          "hp": 57,
-          "speed": 84,
-          "gold": 7,
-          "livesCost": 2
+          "hp": 26,
+          "speed": 90,
+          "gold": 3,
+          "livesCost": 1,
+          "type": "swarm"
         },
         {
           "count": 13,
           "interval": 1.1,
           "delay": 20,
-          "hp": 64,
+          "hp": 58,
           "speed": 86,
           "gold": 7,
           "livesCost": 2,
           "boss": {
-            "hp": 191,
+            "hp": 173,
             "speed": 58,
             "gold": 20,
             "livesCost": 2,
@@ -705,22 +743,32 @@
           }
         },
         {
-          "count": 16,
-          "interval": 0.95,
+          "count": 10,
+          "interval": 1.5,
           "delay": 20,
-          "hp": 70,
-          "speed": 88,
-          "gold": 8,
-          "livesCost": 2
+          "hp": 101,
+          "speed": 65,
+          "gold": 13,
+          "livesCost": 2,
+          "type": "armored"
         },
         {
           "count": 18,
           "interval": 0.9,
           "delay": 18,
-          "hp": 76,
+          "hp": 69,
           "speed": 90,
           "gold": 8,
-          "livesCost": 3
+          "livesCost": 3,
+          "boss": {
+            "hp": 1285,
+            "speed": 45,
+            "gold": 30,
+            "livesCost": 5,
+            "diamonds": 10,
+            "delayAfter": 3,
+            "final": true
+          }
         }
       ],
       "camera": {
@@ -815,14 +863,6 @@
           330
         ]
       ],
-      "waveGenerator": {
-        "bossWaveIndices": [
-          2,
-          7
-        ],
-        "hpGrowth": 1.15,
-        "baseHp": 35
-      },
       "camera": {
         "position": [
           475,
@@ -830,7 +870,118 @@
         ],
         "zoom": 1
       },
-      "ground": "ground_tile"
+      "ground": "ground_tile",
+      "waves": [
+        {
+          "count": 12,
+          "interval": 1.3,
+          "delay": 5,
+          "hp": 33,
+          "speed": 80,
+          "gold": 5,
+          "livesCost": 1
+        },
+        {
+          "count": 13,
+          "interval": 1.25,
+          "delay": 22,
+          "hp": 38,
+          "speed": 82,
+          "gold": 5,
+          "livesCost": 1,
+          "boss": {
+            "hp": 209,
+            "speed": 55,
+            "gold": 15,
+            "livesCost": 2,
+            "diamonds": 22,
+            "delayAfter": 2
+          }
+        },
+        {
+          "count": 14,
+          "interval": 1.2,
+          "delay": 22,
+          "hp": 43,
+          "speed": 84,
+          "gold": 5,
+          "livesCost": 1
+        },
+        {
+          "count": 33,
+          "interval": 0.35,
+          "delay": 22,
+          "hp": 20,
+          "speed": 90,
+          "gold": 3,
+          "livesCost": 1,
+          "type": "swarm"
+        },
+        {
+          "count": 16,
+          "interval": 1.1,
+          "delay": 22,
+          "hp": 58,
+          "speed": 88,
+          "gold": 6,
+          "livesCost": 2
+        },
+        {
+          "count": 10,
+          "interval": 1.5,
+          "delay": 22,
+          "hp": 105,
+          "speed": 65,
+          "gold": 10,
+          "livesCost": 2,
+          "type": "armored"
+        },
+        {
+          "count": 18,
+          "interval": 1,
+          "delay": 22,
+          "hp": 77,
+          "speed": 92,
+          "gold": 7,
+          "livesCost": 3,
+          "boss": {
+            "hp": 421,
+            "speed": 55,
+            "gold": 21,
+            "livesCost": 2,
+            "diamonds": 22,
+            "delayAfter": 2
+          }
+        },
+        {
+          "count": 19,
+          "interval": 0.85,
+          "delay": 22,
+          "hp": 61,
+          "speed": 141,
+          "gold": 7,
+          "livesCost": 1,
+          "type": "fast"
+        },
+        {
+          "count": 20,
+          "interval": 0.9,
+          "delay": 22,
+          "hp": 101,
+          "speed": 96,
+          "gold": 7,
+          "livesCost": 3,
+          "boss": {
+            "hp": 1888,
+            "speed": 45,
+            "gold": 30,
+            "livesCost": 5,
+            "diamonds": 10,
+            "delayAfter": 3,
+            "final": true
+          }
+        }
+      ]
     }
   ],
   "mapNodes": [
