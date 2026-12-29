@@ -30,6 +30,7 @@ const TEMPLATE = `
     <h1>Pause</h1>
     ${button('resume', 'Reprendre')}
     ${button('restart', 'Recommencer')}
+    ${button('music', '', { extra: 'data-field="music"' })}
     ${button('map', 'Quitter')}
   </section>
   <section class="screen" data-screen="end" hidden>
@@ -185,6 +186,10 @@ export function createHud(root) {
 
     hide() {
       root.hidden = true;
+    },
+
+    setMusic(label) {
+      write(field('music'), label);
     },
 
     setSound(muted) {

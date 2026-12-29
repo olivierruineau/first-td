@@ -5,6 +5,15 @@ Jouer : https://olivierruineau.github.io/first-td/
 
 La version Godot d'origine est au tag `godot-final`.
 
+## Installer sur un téléphone
+
+- Android (Chrome) : menu ⋮ puis « Installer l'application ».
+- iPhone (Safari) : bouton Partager puis « Sur l'écran d'accueil ». L'application installée garde
+  ses propres sauvegardes, distinctes de celles de Safari.
+
+Une fois installé, le jeu fonctionne sans réseau ; une nouvelle version arrive à la connexion
+suivante.
+
 ## Commandes
 
 ```bash
@@ -18,6 +27,7 @@ npm run balance           # difficulté de chaque niveau, mesurée par des joueu
 ## Structure
 
 - `src/core/` — règles du jeu, sans Phaser ni navigateur
+- `src/audio/` — musique synthétisée ; `build/` et `public/` — installation et mode hors ligne
 - `src/data/` — niveaux (`levels.json`) et équilibrage
 - `src/scenes/` — affichage Phaser ; `src/ui/` — menus HTML
 - `tests/` — tests unitaires et d'équilibrage

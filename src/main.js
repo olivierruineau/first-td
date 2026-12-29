@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { createMusic } from './audio/music.js';
 import { buyElementUpgrade, buyUpgrade, createProfile, isLevelUnlocked } from './core/profile.js';
 import levels from './data/levels.json';
 import { createSaves, SLOT_COUNT } from './game/saves.js';
@@ -8,15 +9,18 @@ import { createUI } from './ui/ui.js';
 import './ui/style.css';
 
 const MUTE_KEY = 'first-td:muted';
+const MUSIC_KEY = 'first-td:music';
 const SPEEDS = [1, 2];
 
 const touch = matchMedia('(pointer: coarse)');
 const portrait = matchMedia('(orientation: portrait) and (pointer: coarse)');
 const saves = createSaves(localStorage);
+const music = createMusic(window.AudioContext ?? window.webkitAudioContext);
 
 // `session` is the level being played, null while a menu is shown.
 const app = {
   muted: localStorage.getItem(MUTE_KEY) === '1',
+  music: localStorage.getItem(MUSIC_KEY) !== '0',
   slot: null,
   profile: null,
   levelId: null,
@@ -24,6 +28,19 @@ const app = {
 };
 
 const persist = () => saves.save(app.slot, app.profile);
+const musicLabel = () => `Musique : ${app.music && !app.muted ? 'oui' : 'non'}`;
+
+/** Applies the sound settings; browsers only let audio start from a tap. */
+function syncSound() {
+  music.play(app.music && !app.muted && !document.hidden);
+  app.ui.hud.setMusic(musicLabel());
+  app.ui.hud.setSound(app.muted);
+}
+
+function setMuted(muted) {
+  app.muted = muted;
+  localStorage.setItem(MUTE_KEY, muted ? '1' : '0');
+}
 
 /** Redraws the board for the current session; while still loading, create() will do it. */
 function redraw() {
@@ -45,7 +62,7 @@ function showSlots() {
 
 function showMap() {
   leaveLevel();
-  app.ui.menus.map(app.profile, levels.mapNodes);
+  app.ui.menus.map(app.profile, levels.mapNodes, musicLabel());
 }
 
 function openLevel(id) {
@@ -120,9 +137,15 @@ app.ui = createUI(document.querySelector('#ui'), {
     app.session.speed = SPEEDS[(SPEEDS.indexOf(app.session.speed) + 1) % SPEEDS.length];
   },
   sound() {
-    app.muted = !app.muted;
-    localStorage.setItem(MUTE_KEY, app.muted ? '1' : '0');
-    app.ui.hud.setSound(app.muted);
+    setMuted(!app.muted);
+    syncSound();
+  },
+  music() {
+    app.music = !(app.music && !app.muted);
+    localStorage.setItem(MUSIC_KEY, app.music ? '1' : '0');
+    if (app.music) setMuted(false);
+    syncSound();
+    if (!app.session) showMap();
   },
   'next-wave': () => app.session.world.callNextWave(),
   build: () => onSpot('build'),
@@ -131,8 +154,11 @@ app.ui = createUI(document.querySelector('#ui'), {
   element: (id) => onSpot('specialize', id),
 });
 
+app.ui.hud.setMusic(musicLabel());
 app.ui.hud.setSound(app.muted);
 showSlots();
+// The first tap anywhere lets the music start.
+document.addEventListener('click', syncSound, { once: true });
 
 app.game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -145,7 +171,14 @@ app.game = new Phaser.Game({
   scene: new LevelScene(app),
 });
 
-document.addEventListener('visibilitychange', () => document.hidden && pause());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause();
+  syncSound();
+});
 portrait.addEventListener('change', () => portrait.matches && pause());
 
 if (import.meta.env.DEV) window.__app = app;
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  // Without it the game still runs, only not offline.
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}

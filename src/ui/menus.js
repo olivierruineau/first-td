@@ -78,7 +78,7 @@ export function createMenus(root) {
       );
     },
 
-    map(profile, nodes) {
+    map(profile, nodes, musicLabel) {
       const percent = ([x, y]) =>
         `left:${((x - MAP.x) / MAP.width) * 100}%;top:${((y - MAP.y) / MAP.height) * 100}%`;
       const levels = nodes.map((position, i) => {
@@ -102,7 +102,7 @@ export function createMenus(root) {
            ${levels.join('')}
          </div>
          <div class="corner top">${difficultyButtons('difficulty', profile.difficulty)}</div>
-         <div class="corner left">${button('slots', 'Menu')}</div>
+         <div class="corner left">${button('slots', 'Menu')}${button('music', musicLabel)}</div>
          <div class="corner right">
            <span class="stat">${diamonds(profile.diamonds)}</span>
            ${button('upgrades', 'Améliorations')}
