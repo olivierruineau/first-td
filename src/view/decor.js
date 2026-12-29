@@ -18,7 +18,7 @@ const CLEARANCE = { path: 46, spot: 60, decor: 52 };
 const HUD_BAND = 0.15;
 const HALF_SPRITE = 80;
 
-function seededRandom(seed) {
+export function seededRandom(seed) {
   let state = seed;
   return () => {
     state = (state + 0x6d2b79f5) | 0;
@@ -28,7 +28,7 @@ function seededRandom(seed) {
   };
 }
 
-function distanceToSegment([px, py], [ax, ay], [bx, by]) {
+export function distanceToSegment([px, py], [ax, ay], [bx, by]) {
   const dx = bx - ax;
   const dy = by - ay;
   const length = dx * dx + dy * dy;
