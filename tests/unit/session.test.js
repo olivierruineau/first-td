@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import levels from '../../src/data/levels.json' with { type: 'json' };
+import { createProfile } from '../../src/core/profile.js';
+import { createSaves } from '../../src/game/saves.js';
 import { createSession } from '../../src/game/session.js';
 import { frameLevel } from '../../src/view/layout.js';
 import { scatterDecor } from '../../src/view/decor.js';
@@ -10,23 +12,59 @@ const frames = (session, count) => {
 
 describe('session', () => {
   it('runs one step per frame, two at double speed, none when paused', () => {
-    const session = createSession(levels.levels[0], 'medium');
+    const session = createSession(levels.levels[0], createProfile());
     // The first wave starts after 5 s.
     frames(session, 295);
     expect(session.world.enemiesAlive).toBe(0);
     frames(session, 10);
     expect(session.world.enemiesAlive).toBe(1);
 
-    const fast = createSession(levels.levels[0], 'medium');
+    const fast = createSession(levels.levels[0], createProfile());
     fast.speed = 2;
     frames(fast, 155);
     expect(fast.world.enemiesAlive).toBe(1);
 
-    const paused = createSession(levels.levels[0], 'medium');
+    const paused = createSession(levels.levels[0], createProfile());
     paused.paused = true;
     frames(paused, 600);
     expect(paused.world.waveIndex).toBe(0);
     expect(paused.world.enemiesAlive).toBe(0);
+  });
+});
+
+describe('progress', () => {
+  it('records diamonds as they are won, and the level on victory', () => {
+    const profile = createProfile();
+    let saved = 0;
+    const session = createSession(levels.levels[0], profile, () => saved++);
+    session.world.lives = 1000;
+    for (let i = 0; i < 60 * 200 && !session.world.ended; i++) {
+      levels.levels[0].spots.forEach((_, spot) => {
+        session.world.build(spot);
+        session.world.evolve(spot);
+      });
+      session.advance(1 / 60);
+    }
+    expect(profile).toMatchObject({ diamonds: 10, completedLevels: [1] });
+    expect(session.diamonds).toBe(10);
+    expect(saved).toBe(2);
+  });
+
+  it('keeps each slot separate and forgets a deleted one', () => {
+    const entries = new Map();
+    const saves = createSaves({
+      getItem: (key) => entries.get(key) ?? null,
+      setItem: (key, value) => entries.set(key, value),
+      removeItem: (key) => entries.delete(key),
+    });
+    expect(saves.load(1)).toBeNull();
+    saves.save(2, { ...createProfile('hard'), diamonds: 12 });
+    expect(saves.load(2)).toMatchObject({ difficulty: 'hard', diamonds: 12 });
+    expect(saves.load(1)).toBeNull();
+    entries.set('first-td:slot:3', 'not json');
+    expect(saves.load(3)).toBeNull();
+    saves.remove(2);
+    expect(saves.load(2)).toBeNull();
   });
 });
 
