@@ -14,7 +14,9 @@ const DEFAULT_DECOR = [
 const ATTEMPTS = 120;
 const MAX_COUNT = 26;
 const CLEARANCE = { path: 46, spot: 60, decor: 52 };
-const HUD_BAND = 0.14;
+// Share of the view covered by the HUD buttons, and half the height of a piece of scenery at scale 1.
+const HUD_BAND = 0.15;
+const HALF_SPRITE = 80;
 
 function seededRandom(seed) {
   let state = seed;
@@ -43,12 +45,10 @@ export function scatterDecor(level, view) {
     others.some((o) => Math.hypot(point[0] - o[0], point[1] - o[1]) < limit);
 
   for (let i = 0; i < ATTEMPTS && placed.length < MAX_COUNT; i++) {
-    const point = [
-      view.x + random() * view.width,
-      view.y + view.height * (HUD_BAND + random() * (1 - HUD_BAND)),
-    ];
     const name = names[Math.floor(random() * names.length)];
     const scale = 0.3 + random() * 0.14;
+    const top = view.y + view.height * HUD_BAND + HALF_SPRITE * scale;
+    const point = [view.x + random() * view.width, top + random() * (view.y + view.height - top)];
     const flip = random() < 0.5;
     const onPath = level.path
       .slice(1)

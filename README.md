@@ -21,7 +21,7 @@ npm run balance           # difficulté de chaque niveau, mesurée par des joueu
 - `src/data/` — niveaux (`levels.json`) et équilibrage
 - `src/scenes/` — affichage Phaser ; `src/ui/` — menus HTML
 - `tests/` — tests unitaires et d'équilibrage
-- `scenes/`, `scripts/`, `project.godot` — ancien projet Godot, plus utilisé par le jeu
+- `assets/` — images et sons ; `tools/` — génération des sprites et mesure d'équilibrage
 
 ## Éléments
 

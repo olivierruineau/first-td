@@ -1,5 +1,4 @@
 import { ELEMENTS, ENEMY_RADIUS, ENEMY_SCALE } from '../data/rules.js';
-import { f32 } from './math.js';
 
 export function createEnemy(path, stats) {
   const { type = 'standard', hp, speed, gold, livesCost, diamonds = 0 } = stats;
@@ -11,7 +10,7 @@ export function createEnemy(path, stats) {
     gold,
     livesCost,
     diamonds,
-    radius: f32(ENEMY_RADIUS * ENEMY_SCALE[type]),
+    radius: ENEMY_RADIUS * ENEMY_SCALE[type],
     progress: 0,
     ...path.sample(0),
     slow: 1,

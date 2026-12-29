@@ -3,6 +3,8 @@ name: Test et mise en ligne
 on:
   push:
     branches: [master]
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +13,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -26,14 +28,14 @@ jobs:
       - run: npm ci
       - run: npm run check
       # GitHub Pages is only available here once the repository is public.
-      - if: ${{ !github.event.repository.private }}
+      - if: ${{ github.event_name != 'pull_request' && !github.event.repository.private }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist/web
 
   deploy:
     needs: check
-    if: ${{ !github.event.repository.private }}
+    if: ${{ github.event_name != 'pull_request' && !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

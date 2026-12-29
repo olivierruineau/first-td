@@ -12,7 +12,7 @@ import {
 import { ELEMENT_UPGRADE, ELEMENTS, PERMANENT_UPGRADE } from '../data/rules.js';
 import { button, diamonds, DIFFICULTY_LABELS, ELEMENT_LABELS } from './dom.js';
 
-// The world map is drawn in the coordinates of the Godot scene.
+// Coordinates of the world map image, in which levels.json places the level nodes.
 const MAP = { x: -50, y: -50, width: 1200, height: 700 };
 
 const difficultyButtons = (action, current) =>

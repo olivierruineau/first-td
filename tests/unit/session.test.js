@@ -88,6 +88,9 @@ describe('level framing', () => {
     const decor = scatterDecor(level, view);
     expect(decor).toEqual(scatterDecor(level, view));
     expect(decor.length).toBeGreaterThan(5);
+    // Nothing reaches under the HUD buttons.
+    for (const d of decor)
+      expect(d.y - 80 * d.scale).toBeGreaterThanOrEqual(view.y + view.height * 0.15);
     for (const d of decor) {
       for (const [x, y] of level.spots) expect(Math.hypot(d.x - x, d.y - y)).toBeGreaterThan(50);
     }
