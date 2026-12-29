@@ -1,7 +1,5 @@
-import availableNode from '../../assets/sprites/map_nodes/available.png';
-import doneNode from '../../assets/sprites/map_nodes/done.png';
-import lockedNode from '../../assets/sprites/map_nodes/locked.png';
-import worldMap from '../../assets/sprites/backgrounds/world_map.png';
+import finalBoss from '../../assets/sprites/enemies/enemy_final.svg';
+import forestMap from '../../assets/sprites/maps/map_forest.svg';
 import {
   elementLevel,
   elementUpgradeCost,
@@ -12,10 +10,14 @@ import {
   upgradeCost,
 } from '../core/profile.js';
 import { ELEMENT_UPGRADE, ELEMENTS, PERMANENT_UPGRADE } from '../data/rules.js';
+import { trailLegs } from '../view/trail.js';
 import { button, diamonds, DIFFICULTY_LABELS, ELEMENT_LABELS, stars } from './dom.js';
 
-// Coordinates of the world map image, in which levels.json places the level nodes.
-const MAP = { x: -50, y: -50, width: 1200, height: 700 };
+// The frame of the map drawings, in which levels.json places the levels and the final boss.
+const MAP = { width: 1280, height: 720 };
+const PADLOCK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="currentColor"/></svg>`;
+
+const percent = ([x, y]) => `left:${(x / MAP.width) * 100}%;top:${(y / MAP.height) * 100}%`;
 
 const difficultyButtons = (action, current) =>
   Object.entries(DIFFICULTY_LABELS)
@@ -78,29 +80,38 @@ export function createMenus(root) {
       );
     },
 
-    map(profile, nodes, musicLabel) {
-      const percent = ([x, y]) =>
-        `left:${((x - MAP.x) / MAP.width) * 100}%;top:${((y - MAP.y) / MAP.height) * 100}%`;
+    map(profile, { nodes, boss }, musicLabel) {
+      const completed = (id) => profile.completedLevels.includes(id);
       const levels = nodes.map((position, i) => {
         const id = i + 1;
         const unlocked = isLevelUnlocked(profile, id);
-        const done = profile.completedLevels.includes(id);
-        const image = !unlocked ? lockedNode : done ? doneNode : availableNode;
-        const rating = done ? stars(starsOf(profile, id)) : '';
-        return button('level', `<img src="${image}" alt="" /><span>${id}</span>${rating}`, {
+        const state = !unlocked ? 'locked' : completed(id) ? 'done' : 'open';
+        const rating = completed(id) ? stars(starsOf(profile, id)) : '';
+        const mark = unlocked ? id : PADLOCK;
+        return button('level', `<span class="disc">${mark}</span>${rating}`, {
           value: id,
-          extra: `class="node" style="${percent(position)}" aria-label="Niveau ${id}" ${unlocked ? '' : 'disabled'}`,
+          extra: `class="node ${state}" style="${percent(position)}" aria-label="Niveau ${id}" ${unlocked ? '' : 'disabled'}`,
         });
       });
+      // The trail starts off screen; the leg leading to each open level is highlighted.
+      const start = [nodes[0][0] - 190, nodes[0][1] + 70];
+      const legs = trailLegs([start, ...nodes, boss]);
+      const reached = legs.filter((_, i) => i < nodes.length && isLevelUnlocked(profile, i + 1));
+      const beaten = completed(nodes.length);
       show(
         'map',
-        `<div class="map">
-           <img src="${worldMap}" alt="" />
-           <svg viewBox="${MAP.x} ${MAP.y} ${MAP.width} ${MAP.height}">
-             <polyline points="${nodes.join(' ')}" />
-           </svg>
-           ${levels.join('')}
+        `<img class="land" src="${forestMap}" alt="" />
+         <svg class="trail" viewBox="0 0 ${MAP.width} ${MAP.height}">
+           ${legs.map((d) => `<path class="edge" d="${d}" />`).join('')}
+           ${legs.map((d) => `<path class="dirt" d="${d}" />`).join('')}
+           ${reached.map((d) => `<path class="steps" d="${d}" />`).join('')}
+         </svg>
+         <div class="boss${beaten ? ' beaten' : ''}" style="${percent(boss)}">
+           <img src="${finalBoss}" alt="Boss de la forêt" />
+           <span>${beaten ? 'Vaincu !' : 'Boss'}</span>
          </div>
+         ${levels.join('')}
+         <div class="corner title"><span class="stat">La forêt</span></div>
          <div class="corner top">${difficultyButtons('difficulty', profile.difficulty)}</div>
          <div class="corner left">${button('slots', 'Menu')}${button('music', musicLabel)}</div>
          <div class="corner right">
