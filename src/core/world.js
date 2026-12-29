@@ -1,5 +1,5 @@
 import { FIXED_DT } from '../config.js';
-import { DIFFICULTY_HP, SELL_REFUND } from '../data/rules.js';
+import { DIFFICULTY_HP, ELEMENT_UPGRADE, SELL_REFUND } from '../data/rules.js';
 import { createEnemy, stepEnemy } from './enemy.js';
 import { createPath } from './path.js';
 import { createProjectile, stepProjectile } from './projectile.js';
@@ -16,17 +16,15 @@ import { generateWaves } from './waves.js';
 /**
  * State and rules of one level attempt. Call step() once per FIXED_DT; read `events` to react
  * (sounds, effects, diamonds) and empty it with takeEvents().
- *
- * `godotQuirks` reproduces two godot-final bugs, only to compare both versions:
- * every tower detects with the range of the last one built or evolved, and an enemy hit twice
- * in the same tick is counted twice.
  */
 export function createWorld(level, options = {}) {
   const {
     difficulty = 'medium',
     upgradeLevel = 0,
     unlockedElements = [],
-    godotQuirks = false,
+    elementLevels = {},
+    // Extra enemy health multiplier, for balance checks.
+    hpScale = 1,
   } = options;
   const path = createPath(level.path);
   const waves = level.waves ?? generateWaves(level.waveGenerator, level.id);
@@ -46,8 +44,6 @@ export function createWorld(level, options = {}) {
     events: [],
   };
   const built = [];
-  const counted = new WeakSet();
-  let lastRange = level.towerRange;
   let wavesDone = false;
   let pending = null;
 
@@ -63,15 +59,8 @@ export function createWorld(level, options = {}) {
     if (!world.ended && wavesDone && world.enemiesAlive <= 0) end(true);
   }
 
-  /** Whether this death or escape counts: the first one only, except with `godotQuirks`. */
-  function settle(enemy) {
-    if (world.ended || (!godotQuirks && counted.has(enemy))) return false;
-    counted.add(enemy);
-    return true;
-  }
-
   function onDeath(enemy) {
-    if (!settle(enemy)) return;
+    if (world.ended) return;
     world.enemiesAlive -= 1;
     world.gold += enemy.gold;
     emit('kill', { enemy });
@@ -80,7 +69,7 @@ export function createWorld(level, options = {}) {
   }
 
   function onEscape(enemy) {
-    if (!settle(enemy)) return;
+    if (world.ended) return;
     world.enemiesAlive -= 1;
     world.lives -= enemy.livesCost;
     emit('leak', { enemy });
@@ -89,7 +78,10 @@ export function createWorld(level, options = {}) {
   }
 
   function spawn(stats) {
-    const enemy = createEnemy(path, { ...stats, hp: stats.hp * DIFFICULTY_HP[difficulty] });
+    const enemy = createEnemy(path, {
+      ...stats,
+      hp: stats.hp * DIFFICULTY_HP[difficulty] * hpScale,
+    });
     world.enemies.push(enemy);
     world.enemiesAlive += 1;
     emit('spawn', { enemy });
@@ -136,7 +128,6 @@ export function createWorld(level, options = {}) {
     world.towers[spot] = createTower(level.spots[spot], level, upgradeLevel);
     world.towers[spot].invested = level.towerCost;
     built.push(world.towers[spot]);
-    lastRange = world.towers[spot].range;
     return true;
   };
 
@@ -147,9 +138,7 @@ export function createWorld(level, options = {}) {
     if (world.gold < cost) return false;
     world.gold -= cost;
     tower.invested += cost;
-    evolveTower(tower);
-    lastRange = tower.range;
-    return true;
+    return evolveTower(tower);
   };
 
   world.sellValue = (tower) => Math.floor(tower.invested * SELL_REFUND);
@@ -166,11 +155,11 @@ export function createWorld(level, options = {}) {
   world.specialize = (spot, element) => {
     const tower = world.towers[spot];
     if (world.ended || !tower || !unlockedElements.includes(element)) return false;
-    return specializeTower(tower, element);
+    const power = 1 + ELEMENT_UPGRADE.bonus * (elementLevels[element] ?? 0);
+    return specializeTower(tower, element, power);
   };
 
-  // The order below mirrors a godot-final frame: towers, enemies, projectiles, range detection,
-  // then timers.
+  // Towers, enemies, projectiles, range detection, then timers: range lags one tick behind.
   world.step = () => {
     if (world.ended) return;
     // Shots fired during this tick start moving on the next one.
@@ -191,19 +180,24 @@ export function createWorld(level, options = {}) {
     }
 
     const spent = new Set();
+    const handlers = { onDeath, onEffect: emit };
     for (const projectile of world.projectiles.slice(0, flying)) {
-      if (stepProjectile(projectile, level.projectileSpeed, FIXED_DT, world.enemies, onDeath)) {
-        spent.add(projectile);
-        if (!projectile.target.gone) emit('hit');
-      }
+      const outcome = stepProjectile(
+        projectile,
+        level.projectileSpeed,
+        FIXED_DT,
+        world.enemies,
+        handlers,
+      );
+      if (!outcome) continue;
+      spent.add(projectile);
+      if (outcome === 'hit') emit('hit');
     }
 
     for (const enemy of world.enemies) enemy.gone = enemy.removed;
     world.enemies = world.enemies.filter((enemy) => !enemy.gone);
     world.projectiles = world.projectiles.filter((projectile) => !spent.has(projectile));
-    for (const tower of built) {
-      updateInRange(tower, world.enemies, godotQuirks ? lastRange : tower.range);
-    }
+    for (const tower of built) updateInRange(tower, world.enemies);
 
     if (pending) {
       pending.time -= FIXED_DT;

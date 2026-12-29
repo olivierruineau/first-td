@@ -28,6 +28,8 @@ const TOWER_SCALE = 0.38;
 const SOUND_GAP_MS = 70;
 const REFERENCE_WIDTH = 800;
 const MAX_SIZE = 1.35;
+// Height under the HUD where there is no room for a label above a marker.
+const TOP_BAND = 120;
 
 /** Draws the current session and forwards taps on spots; holds no game rule. */
 export class LevelScene extends Phaser.Scene {
@@ -46,6 +48,7 @@ export class LevelScene extends Phaser.Scene {
     if (!this.session) return;
     const { level } = this.session;
     const view = frameLevel(level);
+    this.viewTop = view.y;
     // Large maps are shown smaller, so what matters on them is drawn bigger.
     this.size = Phaser.Math.Clamp(view.width / REFERENCE_WIDTH, 1, MAX_SIZE);
     this.cameras.main.setZoom(this.scale.width / view.width);
@@ -94,7 +97,10 @@ export class LevelScene extends Phaser.Scene {
       .circle(x, y, 19 * this.size, color)
       .setStrokeStyle(4, 0xffffff)
       .setDepth(DEPTH.path);
-    this.label(x, y - 34 * this.size, label, 15 * this.size).setDepth(DEPTH.top);
+    // Near the top of the screen the label would hide behind the HUD: put it beside the marker.
+    const high = y - this.viewTop < TOP_BAND * this.size;
+    const [dx, dy] = high ? [58, 0] : [0, -34];
+    this.label(x + dx * this.size, y + dy * this.size, label, 15 * this.size).setDepth(DEPTH.top);
   }
 
   label(x, y, text, size) {
@@ -148,7 +154,9 @@ export class LevelScene extends Phaser.Scene {
     this.app.ui.hud.update(session);
   }
 
-  react({ type, enemy, amount }) {
+  react({ type, enemy, amount, x, y, radius, points }) {
+    if (type === 'frost') this.frost(x, y, radius);
+    if (type === 'chain') this.lightning(points);
     if (type === 'shot') this.play('shoot', 0.25);
     if (type === 'hit') this.play('impact', 0.3);
     if (type === 'victory' || type === 'defeat') this.play(type, 0.8);
@@ -159,6 +167,25 @@ export class LevelScene extends Phaser.Scene {
       this.app.ui.hud.hurt();
       this.float(enemy.x, enemy.y, `-${enemy.livesCost}`, '#ff6b5e', 26);
     }
+  }
+
+  /** A short burst showing how far the slow reaches. */
+  frost(x, y, radius) {
+    const burst = this.add.circle(x, y, radius, 0x80d8ff, 0.28).setDepth(DEPTH.range);
+    this.fade(burst, 320);
+  }
+
+  lightning(points) {
+    const bolt = this.add.graphics().setDepth(DEPTH.shot);
+    bolt.lineStyle(5 * this.size, 0xfff06a);
+    for (let i = 1; i < points.length; i++) {
+      bolt.lineBetween(points[i - 1].x, points[i - 1].y, points[i].x, points[i].y);
+    }
+    this.fade(bolt, 180);
+  }
+
+  fade(shape, duration) {
+    this.tweens.add({ targets: shape, alpha: 0, duration, onComplete: () => shape.destroy() });
   }
 
   float(x, y, text, color, size) {

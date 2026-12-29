@@ -1,6 +1,6 @@
 import { FIXED_DT } from '../config.js';
 import { createClock } from '../core/clock.js';
-import { completeLevel } from '../core/profile.js';
+import { completeLevel, unlockedElements } from '../core/profile.js';
 import { createWorld } from '../core/world.js';
 
 /**
@@ -8,13 +8,21 @@ import { createWorld } from '../core/world.js';
  * are written to `profile` as they happen, then `onProgress` is called to save it.
  */
 export function createSession(level, profile, onProgress = () => {}) {
-  const { difficulty, upgradeLevel, unlockedElements } = profile;
-  const world = createWorld(level, { difficulty, upgradeLevel, unlockedElements });
+  const { difficulty, upgradeLevel, elementLevels } = profile;
+  const elements = unlockedElements(profile);
+  const world = createWorld(level, {
+    difficulty,
+    upgradeLevel,
+    elementLevels,
+    unlockedElements: elements,
+  });
   const clock = createClock(FIXED_DT);
   const session = {
     level,
     world,
-    unlockedElements,
+    unlockedElements: elements,
+    /** Elements this victory has just made available. */
+    newElements: [],
     paused: false,
     speed: 1,
     selected: null,
@@ -33,6 +41,7 @@ export function createSession(level, profile, onProgress = () => {}) {
         }
         if (event.type === 'victory') {
           completeLevel(profile, level.id);
+          session.newElements = unlockedElements(profile).filter((id) => !elements.includes(id));
           progressed = true;
         }
       }

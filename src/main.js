@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { buyUpgrade, createProfile, isLevelUnlocked, unlockElement } from './core/profile.js';
+import { buyElementUpgrade, buyUpgrade, createProfile, isLevelUnlocked } from './core/profile.js';
 import levels from './data/levels.json';
 import { createSaves, SLOT_COUNT } from './game/saves.js';
 import { createSession } from './game/session.js';
@@ -108,7 +108,7 @@ app.ui = createUI(document.querySelector('#ui'), {
   },
   upgrades: () => app.ui.menus.upgrades(app.profile),
   upgrade: () => buy(buyUpgrade),
-  unlock: (element) => buy((profile) => unlockElement(profile, element)),
+  'element-upgrade': (id) => buy((profile) => buyElementUpgrade(profile, id)),
 
   restart: () => openLevel(app.levelId),
   pause,

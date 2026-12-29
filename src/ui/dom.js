@@ -6,9 +6,9 @@ export { diamondIcon, goldIcon, lifeIcon };
 
 export const DIFFICULTY_LABELS = { simple: 'Simple', medium: 'Moyen', hard: 'Difficile' };
 export const ELEMENT_LABELS = {
-  ice: { name: 'Glace', effect: 'ralentit' },
+  ice: { name: 'Glace', effect: 'gèle et fragilise' },
   fire: { name: 'Feu', effect: 'brûle' },
-  electric: { name: 'Électricité', effect: 'éclate' },
+  electric: { name: 'Électricité', effect: 'rebondit' },
 };
 
 export const button = (action, label, { value = '', extra = '' } = {}) =>

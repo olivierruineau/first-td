@@ -12,7 +12,7 @@ npm install
 npm run dev               # serveur de développement
 npm run dev -- --host     # pour tester depuis un téléphone sur le même réseau
 npm run check             # lint, format, tests, build (dans dist/web)
-npm run parity:godot      # rejoue les parties de référence dans Godot (flatpak)
+npm run balance           # difficulté de chaque niveau, mesurée par des joueurs automatiques
 ```
 
 ## Structure
@@ -20,10 +20,20 @@ npm run parity:godot      # rejoue les parties de référence dans Godot (flatpa
 - `src/core/` — règles du jeu, sans Phaser ni navigateur
 - `src/data/` — niveaux (`levels.json`) et équilibrage
 - `src/scenes/` — affichage Phaser ; `src/ui/` — menus HTML
-- `tests/` — tests unitaires et parité avec Godot
-- `scenes/`, `scripts/`, `project.godot` — ancien projet Godot, conservé pour les tests de parité et les assets
+- `tests/` — tests unitaires et d'équilibrage
+- `scenes/`, `scripts/`, `project.godot` — ancien projet Godot, plus utilisé par le jeu
 
-## État du portage
+## Éléments
 
-Le contenu de la version Godot est porté : 3 parties sauvegardées, carte du monde, 6 niveaux,
-améliorations permanentes et 3 éléments. Les sauvegardes Godot ne sont pas reprises.
+Offerts au niveau indiqué, puis renforçables avec des diamants. Une tour doit être au niveau maximum.
+
+| Élément | Niveau | Effet |
+|---|---|---|
+| Glace | 3 | Ralentit autour de la cible ; les ennemis gelés subissent +40 % de dégâts |
+| Feu | 4 | Brûle la cible pendant 3 s |
+| Électricité | 5 | Rebondit sur 2 ennemis proches |
+
+## Équilibrage
+
+`tests/scenarios/balance.test.js` vérifie que la difficulté monte régulièrement d'un niveau à
+l'autre et qu'un joueur lent, qui place ses tours sans réfléchir, gagne chaque niveau en Moyen.

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buyElementUpgrade,
   buyUpgrade,
   completeLevel,
   createProfile,
   isLevelUnlocked,
-  unlockElement,
+  unlockedElements,
 } from '../../src/core/profile.js';
 
 describe('profile', () => {
@@ -25,10 +26,26 @@ describe('profile', () => {
     expect(profile).toMatchObject({ diamonds: 5, upgradeLevel: 2 });
   });
 
-  it('unlocks each element once', () => {
-    const profile = { ...createProfile(), diamonds: 90 };
-    expect(unlockElement(profile, 'ice')).toBe(true);
-    expect(unlockElement(profile, 'ice')).toBe(false);
-    expect(profile.diamonds).toBe(50);
+  it('offers each element once its level is reached', () => {
+    const profile = createProfile();
+    expect(unlockedElements(profile)).toEqual([]);
+    completeLevel(profile, 1);
+    completeLevel(profile, 2);
+    expect(unlockedElements(profile)).toEqual(['ice']);
+    completeLevel(profile, 3);
+    completeLevel(profile, 4);
+    expect(unlockedElements(profile)).toEqual(['ice', 'fire', 'electric']);
+  });
+
+  it('spends diamonds to strengthen an element, up to its maximum', () => {
+    const profile = { ...createProfile(), diamonds: 500, completedLevels: [1, 2] };
+    expect(buyElementUpgrade(profile, 'fire')).toBe(false);
+    expect([1, 2, 3, 4].map(() => buyElementUpgrade(profile, 'ice'))).toEqual([
+      true,
+      true,
+      true,
+      false,
+    ]);
+    expect(profile).toMatchObject({ diamonds: 380, elementLevels: { ice: 3 } });
   });
 });

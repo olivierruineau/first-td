@@ -85,47 +85,37 @@ describe('world', () => {
     expect(world.callNextWave()).toBe(false);
   });
 
-  it('keeps the range of each tower separate, unless reproducing Godot', () => {
-    const ranges = (godotQuirks) => {
-      // At 130 px from the path, only an evolved tower (144 px) can reach it.
-      const world = createWorld(
-        level({
-          initialGold: 500,
-          spots: [
-            [200, 130],
-            [200, 300],
-          ],
-        }),
-        { godotQuirks },
-      );
-      world.build(0);
-      world.evolve(0);
-      world.evolve(0);
-      world.build(1);
-      run(world, 8);
-      return world.lives;
-    };
-    expect(ranges(false)).toBe(3);
-    expect(ranges(true)).toBe(2);
+  it('keeps the range of each tower separate', () => {
+    // At 130 px from the path, only an evolved tower (144 px) can reach it.
+    const world = createWorld(
+      level({
+        initialGold: 500,
+        spots: [
+          [200, 130],
+          [200, 300],
+        ],
+      }),
+    );
+    world.build(0);
+    world.evolve(0);
+    world.evolve(0);
+    world.build(1);
+    run(world, 8);
+    expect(world.lives).toBe(3);
   });
 
   it('counts an enemy killed by two hits in one tick only once', () => {
-    const play = (godotQuirks) => {
-      const world = createWorld(
-        level({
-          spots: [
-            [100, 50],
-            [100, -50],
-          ],
-        }),
-        { godotQuirks },
-      );
-      world.build(0);
-      world.build(1);
-      run(world, 8);
-      return world.gold;
-    };
-    expect(play(false)).toBe(67);
-    expect(play(true)).toBe(74);
+    const world = createWorld(
+      level({
+        spots: [
+          [100, 50],
+          [100, -50],
+        ],
+      }),
+    );
+    world.build(0);
+    world.build(1);
+    run(world, 8);
+    expect(world.gold).toBe(67);
   });
 });
