@@ -4,7 +4,7 @@ import levels from '../../src/data/levels.json' with { type: 'json' };
 import { CHILDREN, EXPERTS, FIRST_CAMPAIGN, margin, playLevel } from '../support/bot.js';
 
 // Affordable after three stars everywhere on easy and medium.
-const UPGRADED = { upgradeLevel: 3, elementLevels: { ice: 2, fire: 2, electric: 2 } };
+const UPGRADED = { upgradeLevel: 4, elementLevels: { ice: 2, fire: 2, electric: 2 } };
 const campaignOf = (level) => ({ upgradeLevel: FIRST_CAMPAIGN[level.id].upgradeLevel });
 
 describe.each(levels.levels)('level $id', (level) => {

@@ -93,6 +93,28 @@ describe('world', () => {
     expect(world.waveIndex).toBe(1);
   });
 
+  it('charges gold for an element, and gives part of it back on selling', () => {
+    const world = createWorld(level({ initialGold: 145 }), { unlockedElements: ['ice'] });
+    world.build(0);
+    world.evolve(0);
+    world.evolve(0);
+    expect(world.specialize(0, 'ice')).toBe(true);
+    expect(world.gold).toBe(0);
+    expect(world.sellValue(world.towers[0])).toBe(101);
+    world.build(1);
+    expect(world.towers[1]).toBeNull();
+  });
+
+  it('refuses an element that cannot be paid', () => {
+    const world = createWorld(level({ initialGold: 144 }), { unlockedElements: ['ice'] });
+    world.build(0);
+    world.evolve(0);
+    world.evolve(0);
+    expect(world.specialize(0, 'ice')).toBe(false);
+    expect(world.towers[0].element).toBeNull();
+    expect(world.gold).toBe(39);
+  });
+
   it('lets the next wave be called only during the pause with an empty board', () => {
     const world = createWorld(level());
     expect(world.callNextWave()).toBe(true);

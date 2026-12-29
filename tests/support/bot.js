@@ -48,13 +48,20 @@ export const PLAYERS = {
 export const CHILDREN = ['childFromStart', 'childFromEnd', 'childScattered'];
 export const EXPERTS = ['expert', 'expertUpgrader'];
 
-function act(world, spots, elements, towersBeforeUpgrading = 99) {
+function act(world, spots, elements, towersBeforeUpgrading = 99, maxElements = Infinity) {
   const built = spots.filter((s) => world.towers[s]);
   const free = spots.find((s) => !world.towers[s]);
   const next = built.find((s) => canEvolve(world.towers[s]));
-  built.forEach((s, i) => world.specialize(s, elements[i % elements.length]));
   const mayBuild =
     free !== undefined && (built.length < towersBeforeUpgrading || next === undefined);
+  // Once enough towers stand, an element is bought as soon as it can be paid for.
+  const settled = free === undefined || built.length >= towersBeforeUpgrading;
+  const specialized = built.filter((s) => world.towers[s].element).length;
+  const bought =
+    settled &&
+    specialized < maxElements &&
+    built.some((s, k) => world.specialize(s, elements[k % elements.length]));
+  if (bought) return;
   if (mayBuild) world.build(free);
   else if (next !== undefined) world.evolve(next);
 }
@@ -77,7 +84,8 @@ export function playLevel(level, difficulty, player, options = {}) {
   const period = Math.max(1, delay * 60);
   let bossEscaped = false;
   for (let frame = 0; !world.ended && frame < MAX_FRAMES; frame++) {
-    if (!idle && frame % period === 0) act(world, order, elements, towersBeforeUpgrading);
+    if (!idle && frame % period === 0)
+      act(world, order, elements, towersBeforeUpgrading, options.maxElements);
     world.step();
     bossEscaped ||= world.takeEvents().some((e) => e.type === 'leak' && e.enemy.final);
   }

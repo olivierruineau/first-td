@@ -18,14 +18,14 @@ export const TOWER = {
 export const SELL_REFUND = 0.7;
 
 /**
- * An element is offered for free once its `introLevel` is reached. Ice slows everything around the
+ * An element is offered once its `introLevel` is reached; giving it to a tower costs `cost` gold. Ice slows everything around the
  * target, fire burns the target for a share of the tower's damage each second, electricity jumps
  * from enemy to enemy.
  */
 export const ELEMENTS = {
-  ice: { introLevel: 3, radius: 90, multiplier: 0.5, duration: 2.5, vulnerability: 0.4 },
-  fire: { introLevel: 4, burnRatio: 0.8, duration: 3 },
-  electric: { introLevel: 5, jumps: 2, range: 130, damageRatio: 0.55 },
+  ice: { introLevel: 3, cost: 40, radius: 90, multiplier: 0.5, duration: 2.5, vulnerability: 0.4 },
+  fire: { introLevel: 4, cost: 55, burnRatio: 0.8, duration: 3 },
+  electric: { introLevel: 5, cost: 60, jumps: 2, range: 130, damageRatio: 0.55 },
 };
 
 // A victory is rated by the share of lives left. Stars are kept per level and difficulty.
