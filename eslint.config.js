@@ -19,7 +19,12 @@ export default [
     },
   },
   {
-    files: ['tests/**/*.js', 'tools/**/*.mjs', '*.config.js'],
+    // The service worker runs outside the page.
+    files: ['build/sw.template.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
+    files: ['build/pwaPlugin.js', 'tests/**/*.js', 'tools/**/*.mjs', '*.config.js'],
     languageOptions: { globals: globals.node },
   },
 ];

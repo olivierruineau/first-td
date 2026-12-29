@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
+import { pwaPlugin } from './build/pwaPlugin.js';
 
 export default defineConfig({
+  plugins: [pwaPlugin()],
   // Relative URLs: the build works under any path, GitHub Pages included.
   base: './',
   build: {
