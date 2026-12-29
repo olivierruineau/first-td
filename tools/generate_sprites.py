@@ -301,8 +301,18 @@ def enemy_final():
 # --- shots (128, pointing right) -------------------------------------------
 
 
-def shot_stone():
-    return path("M8 64 h40", stroke="#ffffff", width=14, extra='opacity="0.5"') + circle(80, 64, 34, "#c9ced8", width=10) + dot(70, 52, 10, "#ffffff")
+def shot_bolt():
+    """The crossbow's bolt."""
+    shaft = path("M28 64 H86", width=20) + path("M28 64 H86", stroke="#b0723c", width=9)
+    fletching = path("M34 64 L16 40 L44 56 Z", "#e2483a", width=6) + path("M34 64 L16 88 L44 72 Z", "#e2483a", width=6)
+    head = path("M80 44 L122 64 L80 84 L90 64 Z", "#d7dce5", width=7)
+    return path("M2 64 h18", stroke="#ffffff", width=8, extra='opacity="0.7"') + fletching + shaft + head
+
+
+def shot_ball():
+    """The cannons' iron ball, with its smoke."""
+    smoke = dot(20, 64, 11, "#ffffff", 0.45) + dot(40, 62, 17, "#ffffff", 0.6)
+    return smoke + circle(82, 64, 34, "#4d5568", width=10) + dot(72, 52, 10, "#aab3c6") + dot(68, 48, 4, "#ffffff")
 
 
 def shot_ice():
@@ -451,7 +461,7 @@ def flowers():
 SPRITES = {
     "towers": (128, [tower_lvl0, tower_lvl1, tower_lvl2, tower_ice, tower_fire, tower_electric]),
     "enemies": (128, [enemy_a, enemy_b, enemy_c, enemy_fast, enemy_armored, enemy_swarm, enemy_boss, enemy_final]),
-    "shots": (128, [shot_stone, shot_ice, shot_fire, shot_electric]),
+    "shots": (128, [shot_bolt, shot_ball, shot_ice, shot_fire, shot_electric]),
     "decor": (160, [tree_pine, tree_pine_b, tree_oak, tree_oak_b, bush, rock_a, rock_b, mushroom_a, fern_a, log_a, stump, flowers]),
 }
 
