@@ -134,6 +134,73 @@ def ruin_wall(ox, oy):
 '''
 
 
+# --- decor: undergrowth (cell 160x160) — forest-floor theme, world 1 -------
+
+def _frond(cx, cy, angle_deg, length, color):
+    import math as _m
+    a = _m.radians(angle_deg)
+    tip_x, tip_y = cx + _m.sin(a) * length, cy - _m.cos(a) * length
+    perp = _m.radians(angle_deg + 90)
+    bulge = length * 0.16
+    mid_x, mid_y = cx + _m.sin(a) * length * 0.55, cy - _m.cos(a) * length * 0.55
+    c1x, c1y = mid_x + _m.sin(perp) * bulge, mid_y - _m.cos(perp) * bulge
+    c2x, c2y = mid_x - _m.sin(perp) * bulge * 0.4, mid_y + _m.cos(perp) * bulge * 0.4
+    return (
+        f'<path d="M {cx} {cy} Q {c1x:.1f} {c1y:.1f} {tip_x:.1f} {tip_y:.1f} '
+        f'Q {c2x:.1f} {c2y:.1f} {cx} {cy} Z" fill="{color}" stroke="{OUTLINE}" stroke-width="3"/>'
+    )
+
+
+def fern_a(ox, oy):
+    cx, cy = ox + 80, oy + 138
+    fronds = []
+    angles_lengths = [(-55, 68, "#4FA24A"), (-25, 88, "#5CB255"), (0, 96, "#4FA24A"),
+                       (25, 88, "#5CB255"), (55, 68, "#4FA24A")]
+    for angle, length, color in angles_lengths:
+        fronds.append(_frond(cx, cy, angle, length, color))
+    return f'''
+<ellipse cx="{cx}" cy="{cy+4}" rx="14" ry="8" fill="#3E7A3A" stroke="{OUTLINE}" stroke-width="3"/>
+{''.join(fronds)}
+'''
+
+
+def mushroom_a(ox, oy):
+    cx, cy = ox + 80, oy + 108
+
+    def cap(x, y, r, cap_color, stem_h):
+        base = y - stem_h
+        dome_h = r * 1.15
+        return f'''
+<rect x="{x-r*0.28}" y="{base}" width="{r*0.56}" height="{stem_h+4}" rx="{r*0.2}" fill="#EDE0C4" stroke="{OUTLINE}" stroke-width="3"/>
+<path d="M {x-r} {base} Q {x-r} {base-dome_h} {x} {base-dome_h} Q {x+r} {base-dome_h} {x+r} {base} Z" fill="{cap_color}" stroke="{OUTLINE}" stroke-width="3"/>
+<circle cx="{x-r*0.35}" cy="{base-dome_h*0.55}" r="{r*0.16}" fill="#F2E9D6" opacity="0.85"/>
+<circle cx="{x+r*0.3}" cy="{base-dome_h*0.4}" r="{r*0.12}" fill="#F2E9D6" opacity="0.85"/>
+'''
+
+    return f'''
+{cap(cx-26, cy+18, 22, "#C97A3D", 30)}
+{cap(cx+30, cy+22, 16, "#D98F4E", 22)}
+{cap(cx+2, cy+30, 12, "#C97A3D", 16)}
+'''
+
+
+def log_a(ox, oy):
+    cx, cy = ox + 80, oy + 80
+    length, half_w = 118, 24
+    a = math.radians(-28)
+    dx, dy = math.cos(a) * length / 2, math.sin(a) * length / 2
+    x1, y1 = cx - dx, cy - dy
+    x2, y2 = cx + dx, cy + dy
+    return f'''
+<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{OUTLINE}" stroke-width="{half_w*2+4}" stroke-linecap="round"/>
+<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#8C6B47" stroke-width="{half_w*2}" stroke-linecap="round"/>
+<line x1="{x1+(x2-x1)*0.12:.1f}" y1="{y1+(y2-y1)*0.12:.1f}" x2="{x1+(x2-x1)*0.88:.1f}" y2="{y1+(y2-y1)*0.88:.1f}" stroke="#A6835A" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+<ellipse cx="{x1:.1f}" cy="{y1:.1f}" rx="{half_w}" ry="{half_w*0.7}" fill="#B79A73" stroke="{OUTLINE}" stroke-width="3"/>
+<ellipse cx="{x2:.1f}" cy="{y2:.1f}" rx="{half_w}" ry="{half_w*0.7}" fill="#B79A73" stroke="{OUTLINE}" stroke-width="3"/>
+<ellipse cx="{cx - dx*0.15:.1f}" cy="{cy - dy*0.15 - half_w*0.5:.1f}" rx="20" ry="10" fill="#5CA24F" opacity="0.75"/>
+'''
+
+
 # --- towers (cell 128x128, matches Tower.tscn Body scale=0.3) -------------
 
 def _glow(cx, cy, r, color):
@@ -334,6 +401,11 @@ FAMILIES = {
         "names": ["ruin_a", "ruin_b"],
         "columns": 2, "cell_size": (160, 160), "out_dir": "assets/sprites/decor",
     },
+    "undergrowth": {
+        "builders": [fern_a, mushroom_a, log_a],
+        "names": ["fern_a", "mushroom_a", "log_a"],
+        "columns": 3, "cell_size": (160, 160), "out_dir": "assets/sprites/decor",
+    },
     "towers": {
         "builders": [tower_lvl0, tower_lvl1, tower_lvl2, tower_ice, tower_fire, tower_electric],
         "names": ["tower_lvl0", "tower_lvl1", "tower_lvl2", "tower_ice", "tower_fire", "tower_electric"],
@@ -402,6 +474,32 @@ def build_ground_tile():
     print(f"  backgrounds/ground_tile: {size}x{size} (tileable)")
 
 
+def build_ground_tile_forest():
+    """Sous-bois floor for world 1 — warm sunlit forest floor, not a dark
+    canopy: olive-green base, dappled light patches, leaf-litter specks."""
+    size = 256
+    svg = _svg(size, size, f'''
+<rect x="0" y="0" width="{size}" height="{size}" fill="#8FA45C"/>
+<ellipse cx="50" cy="60" rx="34" ry="18" fill="#A8BE74" opacity="0.55"/>
+<ellipse cx="190" cy="35" rx="26" ry="15" fill="#7C9450" opacity="0.5"/>
+<ellipse cx="215" cy="175" rx="36" ry="20" fill="#A8BE74" opacity="0.5"/>
+<ellipse cx="65" cy="205" rx="24" ry="13" fill="#7C9450" opacity="0.5"/>
+<ellipse cx="150" cy="120" rx="20" ry="11" fill="#A8BE74" opacity="0.45"/>
+<ellipse cx="20" cy="150" rx="16" ry="9" fill="#6E8646" opacity="0.4"/>
+<ellipse cx="120" cy="220" rx="8" ry="4" fill="#8C6B47" opacity="0.6"/>
+<ellipse cx="230" cy="90" rx="7" ry="4" fill="#8C6B47" opacity="0.6"/>
+<ellipse cx="95" cy="30" rx="6" ry="3" fill="#8C6B47" opacity="0.55"/>
+<ellipse cx="170" cy="200" rx="9" ry="4" fill="#6E5636" opacity="0.5"/>
+''')
+    BG_SRC.mkdir(parents=True, exist_ok=True)
+    BG_OUT.mkdir(parents=True, exist_ok=True)
+    svg_path = BG_SRC / "ground_tile_forest.svg"
+    png_path = BG_OUT / "ground_tile_forest.png"
+    svg_path.write_text(svg)
+    cairosvg.svg2png(url=str(svg_path), write_to=str(png_path), output_width=size, output_height=size)
+    print(f"  backgrounds/ground_tile_forest: {size}x{size} (tileable)")
+
+
 def main():
     print("Asset sheets")
     manifest = build_sheets()
@@ -409,6 +507,7 @@ def main():
     (SHEETS_SRC / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print("Ground tile")
     build_ground_tile()
+    build_ground_tile_forest()
     print("Manifest written to assets/sprites_src/sheets/manifest.json")
     print("Run tools/import_sheet.py next to slice the sheets into their game folders.")
 

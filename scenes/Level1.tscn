@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/TowerSpot.tscn" id="2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/ground_tile.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/ground_tile_forest.png" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/LevelHUD.tscn" id="6"]
 
 [sub_resource type="Curve2D" id="Curve2D_1"]
@@ -20,6 +20,7 @@ tower_damage = 5.0
 tower_range = 100.0
 tower_fire_rate = 1.0
 projectile_speed = 300.0
+decor_texture_paths = ["res://assets/sprites/decor/tree_a.png", "res://assets/sprites/decor/tree_b.png", "res://assets/sprites/decor/tree_a.png", "res://assets/sprites/decor/tree_b.png", "res://assets/sprites/decor/fern_a.png", "res://assets/sprites/decor/fern_a.png", "res://assets/sprites/decor/mushroom_a.png", "res://assets/sprites/decor/log_a.png", "res://assets/sprites/decor/rock_a.png", "res://assets/sprites/decor/rock_b.png"]
 waves = [{
 "count": 6,
 "interval": 1.3,

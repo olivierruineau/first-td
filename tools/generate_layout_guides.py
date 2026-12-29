@@ -3,8 +3,8 @@
 positions overlaid on a transparent canvas, at the exact same size/framing
 as world_map.png.
 
-This is NOT a game asset. It's a reference image to feed an image generator
-(e.g. Nano Banana) alongside the background prompt, so the generated map
+This is NOT a game asset. It's a reference/overlay image kept alongside the
+background spec while hand-drawing world_map.png in SVG, so the result
 actually lines up with where the path and level nodes really are. See
 doc/assets-graphiques.md.
 

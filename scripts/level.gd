@@ -66,7 +66,9 @@ const PATH_TILE_TEXTURE: Texture2D = preload("res://assets/sprites/path/path_til
 ## Décors procéduraux (§ décor de niveau) : piochés au hasard (seed = level_id,
 ## donc stable d'une partie à l'autre) en évitant le chemin et les spots de
 ## tours. Les arbres sont volontairement plus fréquents que les ruines.
-const DECOR_TEXTURES: Array[Texture2D] = [
+## Pool par défaut, utilisé par tout niveau qui ne définit pas `decor_texture_paths`
+## (cf. Level1.tscn pour l'ambiance "bois / sous-bois" du monde 1).
+const DEFAULT_DECOR_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/sprites/decor/tree_a.png"),
 	preload("res://assets/sprites/decor/tree_b.png"),
 	preload("res://assets/sprites/decor/tree_c.png"),
@@ -79,12 +81,18 @@ const DECOR_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/sprites/decor/ruin_a.png"),
 	preload("res://assets/sprites/decor/ruin_b.png"),
 ]
+
+## Optionnel : liste de chemins de textures pour remplacer `DEFAULT_DECOR_TEXTURES`
+## sur ce niveau précis (ambiance dédiée). Vide = pool par défaut.
+@export var decor_texture_paths: Array[String] = []
 const DECOR_ATTEMPTS := 60
 const DECOR_MAX_COUNT := 20
 const DECOR_PATH_CLEARANCE := 40.0
 const DECOR_SPOT_CLEARANCE := 46.0
 const DECOR_MIN_SPACING := 50.0
 const DECOR_SCALE_RANGE := Vector2(0.28, 0.42)
+
+var decor_textures: Array[Texture2D] = []
 
 var gold: int = 0
 var lives: int = 0
@@ -121,6 +129,12 @@ func _ready() -> void:
 
 	for spot in tower_spots.get_children():
 		spot.tapped.connect(_on_spot_tapped)
+
+	decor_textures = DEFAULT_DECOR_TEXTURES
+	if not decor_texture_paths.is_empty():
+		decor_textures = []
+		for path in decor_texture_paths:
+			decor_textures.append(load(path))
 
 	end_screen.visible = false
 	_draw_enemy_path()
@@ -337,7 +351,7 @@ func _scatter_decor() -> void:
 			continue
 
 		var sprite := Sprite2D.new()
-		sprite.texture = DECOR_TEXTURES[rng.randi_range(0, DECOR_TEXTURES.size() - 1)]
+		sprite.texture = decor_textures[rng.randi_range(0, decor_textures.size() - 1)]
 		var scale_factor: float = rng.randf_range(DECOR_SCALE_RANGE.x, DECOR_SCALE_RANGE.y)
 		sprite.scale = Vector2(scale_factor, scale_factor)
 		sprite.flip_h = rng.randf() < 0.5
