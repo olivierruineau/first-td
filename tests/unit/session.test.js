@@ -27,7 +27,7 @@ describe('session', () => {
     const paused = createSession(levels.levels[0], createProfile());
     paused.paused = true;
     frames(paused, 600);
-    expect(paused.world.waveIndex).toBe(0);
+    expect(paused.world.waveIndex).toBe(-1);
     expect(paused.world.enemiesAlive).toBe(0);
   });
 });

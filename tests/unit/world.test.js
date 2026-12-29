@@ -78,6 +78,20 @@ describe('world', () => {
     expect(world.towers).toEqual([null, null]);
   });
 
+  it('counts a wave only once it has left, so a number never comes twice', () => {
+    const wave = { count: 1, interval: 1, delay: 3, hp: 5, speed: 100, gold: 7, livesCost: 1 };
+    const world = createWorld(level({ waves: [wave, wave] }));
+    expect(world.waveIndex).toBe(-1);
+    run(world, 3.1);
+    expect(world.waveIndex).toBe(0);
+    // In the pause before the second wave, the counter still shows the first.
+    run(world, 2);
+    expect(world.upcomingWave()).toBe(world.waves[1]);
+    expect(world.waveIndex).toBe(0);
+    run(world, 2.1);
+    expect(world.waveIndex).toBe(1);
+  });
+
   it('lets the next wave be called only during the pause with an empty board', () => {
     const world = createWorld(level());
     expect(world.callNextWave()).toBe(true);
