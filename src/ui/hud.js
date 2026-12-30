@@ -15,6 +15,19 @@ import {
 import { medalName } from './achievements.js';
 import { celebration, droppingStars } from './celebration.js';
 
+const picture = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+const SPEAKER =
+  '<path d="M3 9h4l5-4v14l-5-4H3z" fill="#f6ecd2" stroke="#1d1b26" stroke-width="2" stroke-linejoin="round"/>';
+const SOUND_ON = picture(
+  `${SPEAKER}<path d="M15 9q3 3 0 6M18 6q5 6 0 12" fill="none" stroke="#1d1b26" stroke-width="2.4" stroke-linecap="round"/>`,
+);
+const SOUND_OFF = picture(
+  `${SPEAKER}<path d="M15 9l6 6M21 9l-6 6" stroke="#d6453d" stroke-width="3" stroke-linecap="round"/>`,
+);
+const PAUSE = picture(
+  '<path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="#1d1b26" stroke="#1d1b26" stroke-width="1.500" stroke-linejoin="round"/>',
+);
+
 const TEMPLATE = `
   <div class="hurt"></div>
   <header class="hud">
@@ -23,8 +36,8 @@ const TEMPLATE = `
     <span class="stat">Vague <b data-field="wave"></b></span>
     <span class="spacer"></span>
     ${button('speed', '×1', { extra: 'data-field="speed"' })}
-    ${button('sound', 'Son', { extra: 'data-field="sound"' })}
-    ${button('pause', 'Pause')}
+    ${button('sound', SOUND_ON, { extra: 'data-field="sound" aria-label="Son"' })}
+    ${button('pause', PAUSE, { extra: 'aria-label="Pause"' })}
   </header>
   ${button('next-wave', '', { extra: 'class="next-wave" hidden' })}
   <div class="popover" hidden></div>
@@ -263,7 +276,9 @@ export function createHud(root) {
     },
 
     setSound(muted) {
-      write(field('sound'), muted ? 'Son coupé' : 'Son');
+      const speaker = field('sound');
+      speaker.innerHTML = muted ? SOUND_OFF : SOUND_ON;
+      speaker.setAttribute('aria-label', muted ? 'Son coupé' : 'Son');
     },
 
     /** The gold counter swells as coins reach it. */

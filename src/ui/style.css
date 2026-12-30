@@ -1,3 +1,15 @@
+/* The colours the game already has: the ink of the outlines, the cream and wood of the spots. */
+:root {
+  --ink: #1d1b26;
+  --cream: #f6ecd2;
+  --cream-shade: #e4d3a8;
+  --wood: #8a5a33;
+  --wood-light: #b98a55;
+  --go: #46c060;
+  --go-shade: #23803d;
+  --gold: #ffd84a;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -7,9 +19,9 @@ html,
 body {
   height: 100%;
   overflow: hidden;
-  background: #1a1f2e;
+  background: var(--ink);
   color: #fff;
-  font-family: system-ui, sans-serif;
+  font-family: Fredoka, system-ui, sans-serif;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -51,14 +63,15 @@ button {
   min-width: max(44px, 7cqw);
   min-height: max(40px, 5.6cqw);
   padding: 0.3em 0.9em;
-  border: 0.15em solid #14192a;
+  border: 0.15em solid var(--ink);
   border-radius: 0.6em;
   background: #3d63a8;
   color: #fff;
   font:
-    700 1em system-ui,
+    700 1em Fredoka,
+    system-ui,
     sans-serif;
-  box-shadow: 0 0.2em 0 #14192a;
+  box-shadow: 0 0.2em 0 var(--ink);
   cursor: pointer;
   pointer-events: auto;
 }
@@ -141,7 +154,7 @@ button.next-wave:disabled {
   width: max-content;
   translate: 0 -50%;
   padding: 0.7em;
-  border: 0.15em solid #14192a;
+  border: 0.15em solid var(--ink);
   border-radius: 0.8em;
   background: rgb(26 31 46 / 94%);
   text-align: center;
@@ -195,7 +208,7 @@ button.next-wave:disabled {
   inset: 0;
   display: none;
   place-items: center;
-  background: #1a1f2e;
+  background: var(--ink);
   font-size: 7vw;
   font-weight: 700;
 }
@@ -252,7 +265,7 @@ small {
   align-items: center;
   justify-content: center;
   gap: 1.8cqw;
-  background: #1a1f2e;
+  background: var(--ink);
   text-align: center;
   pointer-events: auto;
 }
@@ -330,13 +343,13 @@ button.node:disabled {
   place-items: center;
   width: max(48px, 8cqw);
   height: max(48px, 8cqw);
-  border: 3px solid #1d1b26;
+  border: 3px solid var(--ink);
   border-radius: 50%;
   box-shadow:
     0 0.25em 0 rgb(29 27 38 / 70%),
     inset 0 0 0 0.25em rgb(255 255 255 / 55%);
   font-size: 1.5em;
-  text-shadow: 0 0.08em 0 #1d1b26;
+  text-shadow: 0 0.08em 0 var(--ink);
 }
 
 .disc svg {
@@ -389,7 +402,7 @@ button.node:disabled {
 
 .boss span {
   padding: 0.1em 0.8em;
-  border: 0.15em solid #1d1b26;
+  border: 0.15em solid var(--ink);
   border-radius: 1em;
   background: #7d2a86;
   font-weight: 700;
@@ -443,7 +456,7 @@ button.node:disabled {
 .stars {
   color: #ffd84a;
   letter-spacing: 0.05em;
-  text-shadow: 0 0.08em 0 #14192a;
+  text-shadow: 0 0.08em 0 var(--ink);
 }
 
 .stars i {
@@ -965,7 +978,7 @@ button.arrow b {
   column-gap: 0.4em;
   row-gap: 0.15em;
   padding: 0.45em 0.5em;
-  border: 0.15em solid #14192a;
+  border: 0.15em solid var(--ink);
   border-radius: 0.7em;
   background: #2b3350;
   font-size: 0.82em;
@@ -978,7 +991,7 @@ button.arrow b {
   width: 1.8em;
   height: 2.25em;
   fill: #555d75;
-  stroke: #14192a;
+  stroke: var(--ink);
   stroke-width: 2;
 }
 
@@ -1009,8 +1022,8 @@ button.arrow b {
 
 .achievement.tier-3 .medal circle,
 .pips .tier-3 {
-  fill: #ffcf33;
-  background: #ffcf33;
+  fill: var(--gold);
+  background: var(--gold);
 }
 
 .achievement:not(.tier-0) .medal .ribbon {
@@ -1018,7 +1031,7 @@ button.arrow b {
 }
 
 .achievement.tier-3 {
-  border-color: #ffcf33;
+  border-color: var(--gold);
 }
 
 .pips {
@@ -1038,7 +1051,7 @@ button.arrow b {
   position: relative;
   overflow: hidden;
   border-radius: 1em;
-  background: #14192a;
+  background: var(--ink);
   text-align: center;
 }
 
@@ -1161,9 +1174,9 @@ button.about {
 
 .logo span {
   color: #ffd23d;
-  -webkit-text-stroke: 0.16em #1d1b26;
+  -webkit-text-stroke: 0.16em var(--ink);
   paint-order: stroke fill;
-  text-shadow: 0 0.1em 0 #1d1b26;
+  text-shadow: 0 0.1em 0 var(--ink);
   rotate: -3deg;
   animation: bob 2.4s ease-in-out infinite alternate;
 }
@@ -1188,7 +1201,7 @@ button.about {
   gap: 1.6cqw;
   margin-top: 4cqw;
   padding: 2cqw 4cqw;
-  border: 0.25em solid #1d1b26;
+  border: 0.25em solid var(--ink);
   border-radius: 1em;
   background: #8a5c35;
   box-shadow:
@@ -1207,31 +1220,31 @@ button.about {
 
 .heading h1 {
   padding: 0.1em 0.9em;
-  border: 0.14em solid #1d1b26;
+  border: 0.14em solid var(--ink);
   border-radius: 0.5em;
   background: #8a5c35;
   box-shadow:
     inset 0 0 0 0.12em #b07c49,
-    0 0.18em 0 #1d1b26;
+    0 0.18em 0 var(--ink);
 }
 
 .menu[data-menu='guide'] h1 {
   padding: 0.1em 1.2em;
-  border: 0.14em solid #1d1b26;
+  border: 0.14em solid var(--ink);
   border-radius: 0.5em;
   background: #8a5c35;
   box-shadow:
     inset 0 0 0 0.12em #b07c49,
-    0 0.18em 0 #1d1b26;
+    0 0.18em 0 var(--ink);
 }
 
 .upgrade,
 .achievement {
-  border: 0.15em solid #1d1b26;
+  border: 0.15em solid var(--ink);
   border-radius: 0.7em;
   background: #f3ead2;
   color: #2a2233;
-  box-shadow: 0 0.2em 0 #1d1b26;
+  box-shadow: 0 0.2em 0 var(--ink);
 }
 
 .upgrade {
@@ -1249,10 +1262,10 @@ button.about {
 }
 
 .card {
-  border: 0.15em solid #1d1b26;
+  border: 0.15em solid var(--ink);
   box-shadow:
     inset 0 0 0 0.15em rgb(255 255 255 / 25%),
-    0 0.2em 0 #1d1b26;
+    0 0.2em 0 var(--ink);
 }
 
 .topics button {
@@ -1261,7 +1274,7 @@ button.about {
 }
 
 .card-popup {
-  border: 0.22em solid #1d1b26;
+  border: 0.22em solid var(--ink);
   background: #8a5c35;
   box-shadow:
     inset 0 0 0 0.25em #ffd84a,
@@ -1269,7 +1282,7 @@ button.about {
 }
 
 .card-popup p {
-  text-shadow: 0 0.08em 0 #1d1b26;
+  text-shadow: 0 0.08em 0 var(--ink);
 }
 
 .card-popup .count {
@@ -1285,9 +1298,9 @@ button.about {
   font-size: 2.6em;
   font-weight: 900;
   color: #e6e8ee;
-  -webkit-text-stroke: 0.16em #1d1b26;
+  -webkit-text-stroke: 0.16em var(--ink);
   paint-order: stroke fill;
-  text-shadow: 0 0.1em 0 #1d1b26;
+  text-shadow: 0 0.1em 0 var(--ink);
 }
 
 [data-screen='end'].won h1 {
@@ -1448,4 +1461,170 @@ button.about {
   top: 0;
   left: 0;
   background-size: 300% 500%;
+}
+
+/* One look for every button: cream and ink; green for what carries on, wood for what goes back. */
+button {
+  background: linear-gradient(var(--cream) 60%, var(--cream-shade));
+  color: var(--ink);
+  font-weight: 700;
+}
+
+button:disabled {
+  background: #a9a59c;
+  color: #e9e6dd;
+}
+
+button.go,
+button[data-action='resume'],
+button.next-wave:not(:disabled),
+button.active {
+  background: linear-gradient(var(--go) 55%, var(--go-shade));
+  color: #fff;
+  -webkit-text-stroke: 0.18em var(--ink);
+  paint-order: stroke fill;
+}
+
+button.secondary,
+button.arrow {
+  background: linear-gradient(var(--wood-light) 55%, var(--wood));
+  color: #fff;
+  -webkit-text-stroke: 0.18em var(--ink);
+  paint-order: stroke fill;
+}
+
+/* The powers keep their own colour. */
+.elements button {
+  background: var(--element);
+  color: #fff;
+}
+
+button.about {
+  background: rgb(20 25 42 / 35%);
+  color: #fff;
+}
+
+button.next-wave:disabled {
+  background: rgb(20 25 42 / 75%);
+  color: #fff;
+}
+
+button.node,
+button.node:disabled {
+  background: none;
+  color: #fff;
+}
+
+.topics button {
+  background: linear-gradient(var(--cream) 60%, var(--cream-shade));
+}
+
+/* Round buttons with pictures over the level. */
+.hud button {
+  display: grid;
+  place-items: center;
+  width: max(44px, 6.2cqw);
+  height: max(44px, 6.2cqw);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.hud button svg {
+  width: 58%;
+  height: 58%;
+}
+
+.stat {
+  border: 0.14em solid var(--ink);
+  background: var(--cream);
+  box-shadow: 0 0.16em 0 var(--ink);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.popover,
+.screen {
+  color: #fff;
+}
+
+.popover {
+  border-color: var(--ink);
+  background: rgb(38 30 26 / 94%);
+}
+
+/* Titles stand out like the labels of the board. */
+h1,
+h2,
+.arrival,
+.toast {
+  -webkit-text-stroke: 0.18em var(--ink);
+  paint-order: stroke fill;
+}
+
+/* The difficulty is one small switch, hiding as little of the map as it can. */
+.corner.top {
+  gap: 0;
+}
+
+.corner.top button {
+  min-width: 0;
+  min-height: max(36px, 4.4cqw);
+  padding-inline: 0.6em;
+  border-radius: 0;
+  font-size: 0.85em;
+}
+
+.corner.top button + button {
+  border-left: 0;
+}
+
+.corner.top button:first-child {
+  border-radius: 1em 0 0 1em;
+}
+
+.corner.top button:last-child {
+  border-radius: 0 1em 1em 0;
+}
+
+/* The next level to play hops under its flag; a level won with three stars shines. */
+.node.open .disc {
+  animation: hop 0.9s ease-in-out infinite alternate;
+}
+
+.node.open .disc::after {
+  content: '⚑';
+  position: absolute;
+  top: -0.55em;
+  right: -0.15em;
+  color: #e2483a;
+  font-size: 1.1em;
+  -webkit-text-stroke: 0.14em var(--ink);
+  paint-order: stroke fill;
+}
+
+.node .disc {
+  position: relative;
+}
+
+@keyframes hop {
+  to {
+    translate: 0 -0.22em;
+    scale: 1.08;
+  }
+}
+
+.node.perfect .disc {
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 0.12em var(--ink),
+    0 0 0.7em 0.15em var(--gold),
+    inset 0 0 0 0.25em rgb(255 255 255 / 55%);
+}
+
+body {
+  background-color: var(--ink);
+  background-position: center;
+  background-size: cover;
 }

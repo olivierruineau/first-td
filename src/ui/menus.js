@@ -153,10 +153,11 @@ export function createMenus(root) {
         const unlocked = isLevelUnlocked(profile, id);
         const state = !unlocked ? 'locked' : completed(id) ? 'done' : 'open';
         const rating = completed(id) ? stars(starsOf(profile, id)) : '';
+        const perfect = starsOf(profile, id) === 3 ? ' perfect' : '';
         const mark = unlocked ? id : PADLOCK;
         return button('level', `<span class="disc">${mark}</span>${rating}`, {
           value: id,
-          extra: `class="node ${state}" style="${percent(position)}" aria-label="Niveau ${id}" ${unlocked ? '' : 'disabled'}`,
+          extra: `class="node ${state}${perfect}" style="${percent(position)}" aria-label="Niveau ${id}" ${unlocked ? '' : 'disabled'}`,
         });
       });
       // The trail starts off screen; the leg leading to each open level is highlighted.
