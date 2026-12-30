@@ -1,2 +1,4 @@
 src/data/levels.json
 build/sw.template.js
+# Written by tools/generate_sprites.py.
+src/data/scenery.json

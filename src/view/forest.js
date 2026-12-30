@@ -18,6 +18,7 @@ export function distanceToSegment([px, py], [ax, ay], [bx, by]) {
 
 // What a world is made of: groves of tall pieces, undergrowth around them, small things elsewhere.
 export const FOREST = {
+  landmark: 'pond',
   trees: ['tree_pine', 'tree_pine_b', 'tree_oak', 'tree_oak_b'],
   undergrowth: ['bush', 'fern_a', 'mushroom_a', 'stump', 'log_a'],
   small: ['rock_a', 'rock_b', 'flowers', 'mushroom_a', 'fern_a'],
@@ -25,6 +26,7 @@ export const FOREST = {
   perGrove: 16,
 };
 export const MOUNTAIN = {
+  landmark: 'cabin',
   trees: ['pine_snow', 'pine_snow_b', 'peak', 'peak_b'],
   undergrowth: ['boulder_snow', 'rocks_snow', 'snowdrift'],
   small: ['crystal', 'rocks_snow', 'snowdrift', 'dead_tree'],
@@ -32,6 +34,7 @@ export const MOUNTAIN = {
   perGrove: 11,
 };
 export const PLAINS = {
+  landmark: 'cart',
   trees: ['wheat', 'wheat_b', 'wheat', 'apple_tree', 'haystack'],
   undergrowth: ['fence', 'sunflowers', 'bush_flower'],
   small: ['flowers_p', 'rock_p', 'sunflowers'],
@@ -39,6 +42,7 @@ export const PLAINS = {
   perGrove: 12,
 };
 export const SWAMP = {
+  landmark: 'stilt_hut',
   trees: ['willow', 'willow', 'bog_tree', 'cattails', 'toadstool'],
   undergrowth: ['cattails', 'bubbles', 'bog_rock'],
   small: ['lilypads', 'bubbles', 'bog_rock', 'toadstool'],
@@ -46,6 +50,7 @@ export const SWAMP = {
   perGrove: 11,
 };
 export const VOLCANO = {
+  landmark: 'lava_pool',
   trees: ['basalt', 'obsidian', 'charred_tree', 'cone', 'vent'],
   undergrowth: ['ash_pile', 'obsidian', 'ember_crystal'],
   small: ['ash_pile', 'ember_crystal', 'lava_pool'],
@@ -54,6 +59,25 @@ export const VOLCANO = {
 };
 // Distance kept from the middle of the road and from the tower spots.
 const CLEAR = { tree: { path: 58, spot: 66 }, small: { path: 44, spot: 52 } };
+
+/** The point inside the screen furthest from the road and the spots, if there is room enough. */
+function clearing(level, view) {
+  let best = null;
+  let room = 90;
+  for (let x = view.x + 90; x <= view.x + view.width - 90; x += 24) {
+    for (let y = view.y + 110; y <= view.y + view.height - 90; y += 24) {
+      const gap = Math.min(
+        ...level.path.slice(1).map((to, i) => distanceToSegment([x, y], level.path[i], to)),
+        ...level.spots.map(([sx, sy]) => Math.hypot(x - sx, y - sy)),
+      );
+      if (gap > room) {
+        room = gap;
+        best = { x, y };
+      }
+    }
+  }
+  return best;
+}
 
 /**
  * Scenery of a level: trees or peaks packed in groves and along the edges, undergrowth around them,
@@ -74,10 +98,15 @@ export function growForest(level, view, world = FOREST) {
 
   const plant = (name, x, y, scale, kind, spacing) => {
     if (!clear(x, y, kind)) return false;
+    if (landmark && Math.hypot(x - landmark.x, y - landmark.y) < 60) return false;
     if (pieces.some((p) => Math.hypot(x - p.x, y - p.y) < spacing)) return false;
     pieces.push({ name, x, y, scale, flip: random() < 0.5 });
     return true;
   };
+
+  // One thing to remember the level by, in the widest clearing.
+  const landmark = clearing(level, view);
+  if (landmark) pieces.push({ name: world.landmark, ...landmark, scale: 0.62, flip: false });
 
   // Grove centres: spread out, where there is room for a tree.
   const groves = [];
@@ -85,6 +114,7 @@ export function growForest(level, view, world = FOREST) {
     const x = view.x + between(0, view.width);
     const y = view.y + between(0, view.height);
     if (!clear(x, y, 'tree')) continue;
+    if (landmark && Math.hypot(x - landmark.x, y - landmark.y) < 130) continue;
     if (groves.some((g) => Math.hypot(x - g.x, y - g.y) < 150)) continue;
     groves.push({ x, y, radius: between(55, 90) });
   }

@@ -24,7 +24,7 @@ export const CARDS = {
   welcome: {
     title: 'Bienvenue !',
     lines: [
-      'Des monstres suivent la route : empêche-les d’arriver au bout !',
+      'Des monstres sortent de leur grotte : empêche-les d’atteindre ta maison !',
       'Touche un rond avec un + pour poser une tour. Elle tire toute seule.',
     ],
     scene: {
@@ -38,7 +38,7 @@ export const CARDS = {
     title: 'Or et vies',
     lines: [
       'Chaque monstre vaincu donne de l’or. Touche une tour pour l’améliorer ou la vendre.',
-      'Un monstre qui arrive au bout te prend des vies. Et à la fin vient un boss !',
+      'Un monstre qui atteint ta maison te prend des vies. Et à la fin vient un boss !',
       'En bas, tu vois la prochaine vague. Route vide ? Touche-la pour l’appeler.',
     ],
     emblem: [goldIcon, lifeIcon],
