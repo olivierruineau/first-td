@@ -167,11 +167,29 @@ def facet(angle, length, half, color, light):
     return path(f"M64 64 L{a} L{tip} L{b} Z", color, width=4) + flat(f"M64 64 L{a} L{tip} Z", light, 0.9)
 
 
+def ground():
+    return dot(70, 72, 46, "#000000", 0.2)
+
+
+def shaped(points, fill, width=5):
+    """A closed outline through (angle, radius) points around the centre."""
+    d = "M" + " L".join(polar(a, r) for a, r in points) + " Z"
+    return path(d, fill, width=width)
+
+
+def turned(svg, angle):
+    return f'<g transform="rotate({angle} 64 64)">{svg}</g>'
+
+
 def tower_ice():
-    frost = circle(64, 64, 31, "#e8f8ff", width=4)
-    spikes = "".join(facet(a, 46, 24, "#7cc8f5", "#b9ecff") for a in (0, 60, 120, 180, 240, 300))
-    heart = "".join(facet(a, 27, 36, "#b9ecff", "#ffffff") for a in (30, 120, 210, 300)) + circle(64, 64, 8, "#ffffff", width=3.5)
-    return parapet(44, 8) + ACCENT(44), frost + spikes + heart
+    """Six crystals jutting out of a hexagonal stone."""
+    spikes = "".join(
+        shaped(((a - 16, 30), (a, 62), (a + 16, 30)), "#7cc8f5", width=4) + flat(f"M{polar(a - 16, 30)} L{polar(a, 58)} L{polar(a, 30)} Z", "#d4f2ff")
+        for a in range(0, 360, 60)
+    )
+    stone = shaped([(a + 30, 44) for a in range(0, 360, 60)], STONE) + shaped([(a + 30, 33) for a in range(0, 360, 60)], "#e8f8ff", width=3.5)
+    heart = "".join(facet(a, 30, 34, "#9adcff", "#ffffff") for a in (0, 90, 180, 270)) + circle(64, 64, 8, "#ffffff", width=3.5)
+    return ground() + spikes + stone + ACCENT(40), heart
 
 
 def flame(points, outer, inner, twist, color, width):
@@ -186,24 +204,25 @@ def flame(points, outer, inner, twist, color, width):
 
 
 def tower_fire():
-    bowl = circle(64, 64, 33, "#c7803a") + circle(64, 64, 25, "#5a2a18", width=4)
-    fire = flame(7, 34, 18, 0, "#ff6a1f", 4.5) + flame(6, 23, 12, 25, "#ffb02e", 0) + dot(64, 64, 8, "#fff0a0")
-    return parapet(44, 8) + ACCENT(44), bowl + fire
+    """A brazier ringed with flames."""
+    tongues = "".join(
+        path(f"M{polar(a - 18, 36)} Q{polar(a - 10, 52)} {polar(a + 10, 62)} Q{polar(a + 4, 50)} {polar(a + 18, 36)} Z", "#ff7a1f", width=4)
+        + flat(f"M{polar(a - 8, 38)} Q{polar(a - 2, 48)} {polar(a + 7, 54)} Q{polar(a + 4, 44)} {polar(a + 9, 38)} Z", "#ffc23d")
+        for a in range(0, 360, 45)
+    )
+    bowl = circle(64, 64, 40, "#3d3438") + circle(64, 64, 31, "#c7803a", width=4) + circle(64, 64, 23, "#5a2a18", width=4)
+    fire = flame(6, 27, 14, 0, "#ff6a1f", 4) + flame(5, 17, 9, 25, "#ffb02e", 0) + dot(64, 64, 6, "#fff0a0")
+    return ground() + tongues + bowl + ACCENT(38), fire
 
 
 def tower_electric():
-    coil = "".join(
-        circle(64, 64, r, fill, width=4) for r, fill in ((32, "#e08a3c"), (25, "#5d6478"), (21, "#e08a3c"), (15, "#5d6478"))
-    )
-    arcs = "".join(
-        f'<g transform="rotate({a} 64 64)">'
-        + path("M64 50 L57 39 L69 33 L61 18", stroke=INK, width=9) + path("M64 50 L57 39 L69 33 L61 18", stroke="#fff27a", width=4)
-        + circle(61, 16, 5, "#ffe23d", width=3)
-        + "</g>"
-        for a in (45, 135, 225, 315)
-    )
-    orb = dot(64, 64, 19, "#fff27a", 0.4) + circle(64, 64, 12, "#ffe23d") + dot(60, 60, 4, "#fffbe0")
-    return parapet(44, 8) + ACCENT(44), coil + arcs + orb
+    """A square plate with a copper ball on each corner."""
+    plate = path("M28 28 h72 q6 0 6 6 v60 q0 6 -6 6 h-72 q-6 0 -6 -6 v-60 q0 -6 6 -6 Z", "#5d6478") + path("M34 34 h60 v60 h-60 Z", "#767e94", width=3.5)
+    rods = "".join(path(f"M64 64 L{polar(a, 56)}", width=11) + path(f"M64 64 L{polar(a, 56)}", stroke="#e08a3c", width=4) for a in (45, 135, 225, 315))
+    balls = "".join(circle(*(float(v) for v in polar(a, 56).split()), 11, "#ffe23d", width=4) + dot(*(float(v) for v in polar(a, 58).split()), 3, "#fffbe0") for a in (45, 135, 225, 315))
+    coil = "".join(circle(64, 64, r, fill, width=4) for r, fill in ((24, "#e08a3c"), (17, "#5d6478")))
+    bolt = path("M70 44 L54 66 h10 l-6 18 L76 60 h-10 Z", "#fff27a", width=3.5)
+    return ground() + plate + rods + ACCENT(40) + balls, coil + bolt
 
 
 # --- enemies (128) ---------------------------------------------------------
@@ -1101,25 +1120,31 @@ def document(width, body, height=None):
 
 
 def tower_sniper():
-    """A long gun on a watch deck."""
-    sight = circle(64, 64, 30, "none", width=9) + ellipse(64, 64, 30, 30, "none", stroke="#7d9b55", width=4)
-    gun = (
-        path("M59 70 L60 6 h8 L69 70 Z", "#4d5568", width=4) + path("M57 6 h14 v10 h-14 Z", "#2f3646", width=3.5)
-        + path("M52 62 h24 l4 30 h-32 Z", "#5d7a3f", width=4.5) + circle(64, 50, 9, "#9fdcff", width=4) + dot(61, 47, 3, "#ffffff")
+    """A long gun on a tripod."""
+    legs = "".join(
+        path(f"M64 64 L{polar(a, 54)}", width=15) + path(f"M64 64 L{polar(a, 54)}", stroke="#7d9b55", width=7)
+        + circle(*(float(v) for v in polar(a, 54).split()), 9, "#4d5568", width=4)
+        for a in (180, 60, 300)
     )
-    return parapet(44, 8) + sight + ACCENT(44), gun
+    deck = circle(64, 64, 26, STONE) + circle(64, 64, 17, FLOOR, width=3.5)
+    gun = (
+        path("M60 70 L61 2 h6 L68 70 Z", "#4d5568", width=4) + path("M56 2 h16 v9 h-16 Z", "#2f3646", width=3.5)
+        + path("M52 58 h24 l5 34 h-34 Z", "#5d7a3f", width=4.5) + circle(64, 46, 10, "#9fdcff", width=4) + dot(61, 43, 3, "#ffffff")
+    )
+    return ground() + legs + deck + ACCENT(26), gun
 
 
 def tower_bomb():
-    """A squat mortar with its stock of bombs."""
-    stock = "".join(
-        circle(x, y, 9, "#3a3f4d", width=4) + dot(x - 3, y - 3, 2.5, "#ffffff") for x, y in ((34, 74), (42, 90), (94, 74), (86, 90))
+    """A fat mortar behind its sandbags."""
+    bags = "".join(
+        turned(ellipse(64, 15, 19, 12, "#d8b77a", width=4) + path("M54 13 h20", stroke="#a8844d", width=3), a) for a in range(0, 360, 40)
     )
+    pit = circle(64, 64, 42, "#8a6a45")
     mortar = (
-        path("M46 72 L50 30 h28 L82 72 Z", "#5d6478", width=5) + ellipse(64, 30, 17, 9, "#2a2e3a", width=4.5)
-        + path("M48 54 h32", stroke="#e0ab2f", width=6) + circle(64, 70, 18, "#7a3a3a") + circle(64, 70, 7, "#e0ab2f", width=4)
+        path("M38 76 L42 30 h44 L90 76 Z", "#4d5568", width=5) + ellipse(64, 30, 24, 13, "#1d1b26", width=5) + ellipse(64, 30, 14, 7, "#3a3340", width=0)
+        + path("M42 50 h44", stroke="#e0ab2f", width=7) + circle(64, 74, 20, "#c1452f") + circle(64, 74, 8, "#ffd84a", width=4)
     )
-    return parapet(46, 9) + stock + ACCENT(46), mortar
+    return ground() + pit + bags + ACCENT(40), mortar
 
 
 def shot_sniper():
@@ -1522,20 +1547,23 @@ PLAINS_DECOR = [wheat, wheat_b, haystack, windmill, apple_tree, fence, sunflower
 
 
 def tower_teleport():
-    """A swirling gate."""
-    swirl = "".join(
-        f'<g transform="rotate({a} 64 64)">' + path("M64 64 Q84 52 82 36 Q74 22 58 30", stroke="#d9a0ff", width=8) + "</g>" for a in (0, 120, 240)
+    """A gate between four pointed stones."""
+    stones = "".join(
+        shaped(((a - 17, 36), (a, 62), (a + 17, 36)), "#4b2a6b") + flat(f"M{polar(a - 8, 38)} L{polar(a, 54)} L{polar(a, 38)} Z", "#8a5fb5")
+        for a in (45, 135, 225, 315)
     )
-    return parapet(44, 8) + ACCENT(44), circle(64, 64, 34, "#4b2a6b") + dot(64, 64, 26, "#7b46a8") + swirl + circle(64, 64, 9, "#f3dcff", width=4)
+    swirl = "".join(turned(path("M64 64 Q84 52 82 36 Q74 22 58 30", stroke="#d9a0ff", width=8), a) for a in (0, 120, 240))
+    gate = circle(64, 64, 38, "#6b3f96") + circle(64, 64, 29, "#2a1440", width=4)
+    return ground() + stones + gate + ACCENT(40), dot(64, 64, 22, "#7b46a8") + swirl + circle(64, 64, 9, "#f3dcff", width=4)
 
 
 def tower_magic():
-    """A crystal ball on a rune stone."""
-    runes = "".join(
-        f'<g transform="rotate({a} 64 64)">' + path("M60 30 l8 6 l-8 6", stroke="#ffe66d", width=4.5) + "</g>" for a in range(0, 360, 60)
-    )
-    orb = dot(64, 64, 27, "#8fffd8", 0.35) + circle(64, 64, 19, "#3fd9b0") + dot(57, 57, 6, "#e6fff6")
-    return parapet(44, 8) + ACCENT(44), circle(64, 64, 35, "#2e5e58") + runes + orb
+    """A crystal ball on a five pointed star."""
+    star = shaped([(a, 62 if i % 2 == 0 else 32) for i, a in enumerate(range(0, 360, 36))], "#2e8f7a")
+    inner = shaped([(a, 46 if i % 2 == 0 else 25) for i, a in enumerate(range(0, 360, 36))], "#3fb89a", width=3)
+    tips = "".join(circle(*(float(v) for v in polar(a, 56).split()), 6, "#ffe66d", width=3) for a in range(0, 360, 72))
+    orb = dot(64, 64, 27, "#8fffd8", 0.45) + circle(64, 64, 20, "#3fd9b0") + dot(57, 57, 6, "#e6fff6") + dot(72, 70, 3, "#e6fff6")
+    return ground() + star + inner + tips + ACCENT(30), orb
 
 
 def shot_teleport():
@@ -2124,6 +2152,55 @@ def walk_sheet(build, size):
     )
 
 
+def placed(body, x, y, size, canvas=128):
+    """A drawing put in a larger picture, its top left corner at (x, y)."""
+    return f'<svg x="{x}" y="{y}" width="{size}" height="{size}" viewBox="0 0 {canvas} {canvas}" overflow="visible">{body}</svg>'
+
+
+def walker(build, x, y, size, view="side", step=1):
+    """A creature caught mid stride, heading right."""
+    global VIEW, STEP
+    VIEW, STEP = view, step
+    body = build()
+    VIEW, STEP = "still", 0
+    return placed(body, x, y, size)
+
+
+def title_scene():
+    """Behind the first screen: the road, the monsters on their way and the towers waiting."""
+    global ACCENT
+    ACCENT = moss
+    grass = '<rect width="1280" height="720" fill="#86ad55"/>'
+    patches = "".join(
+        ellipse(x, y, rx, ry, "#97bd63", stroke="none")
+        for x, y, rx, ry in ((200, 130, 190, 80), (1050, 160, 220, 95), (640, 330, 330, 190), (130, 450, 150, 90), (1180, 420, 160, 100))
+    )
+    road = "M-60 620 C200 560 330 690 560 640 S920 560 1340 630"
+    track = path(road, stroke="#6b4a32", width=104) + path(road, stroke="#c9a26b", width=86)
+    random.seed(4)
+    trees = []
+    for x, y in [(x, y) for y in (-40, 30, 110) for x in range(-40, 1280, 92)] + [(x, y) for y in (190, 290, 390) for x in (-50, 40, 1150, 1240)]:
+        # The middle stays calm, for the logo and the buttons.
+        if 260 < x < 900 and y > 20:
+            continue
+        build = random.choice((tree_pine, tree_pine_b, tree_oak, tree_oak_b))
+        trees.append((y + random.randint(-18, 18), x + random.randint(-24, 24), build))
+    forest = "".join(placed(build(), x, y, 150, 160) for y, x, build in sorted(trees, key=lambda t: t[0]))
+
+    def tower(build, x, y, size, turn=0):
+        base, top = build()
+        return placed(base, x, y, size) + placed(f'<g transform="rotate({turn} 64 64)">{top}</g>', x, y, size)
+
+    towers = tower(tower_lvl2, 110, 330, 190, 140) + tower(tower_ice, 1000, 320, 180) + tower(tower_fire, 250, 440, 150) + tower(tower_lvl1, 910, 448, 150, 215)
+    march = (
+        walker(enemy_a, 70, 535, 140) + walker(enemy_b, 230, 540, 140, step=-1) + walker(enemy_fast, 400, 570, 140)
+        + walker(enemy_c, 560, 550, 140) + walker(enemy_armored, 720, 535, 140, step=-1) + walker(enemy_boss, 900, 490, 210)
+        + walker(enemy_swarm, 1120, 500, 100, view="frontside")
+    )
+    scenery = placed(bush(), 30, 640, 110, 160) + placed(rock_a(), 1160, 650, 100, 160) + placed(flowers(), 640, 650, 90, 160) + placed(mushroom_a(), 360, 640, 80, 160)
+    return grass + patches + forest + track + towers + march + scenery
+
+
 def write_map(folder, name, landscape):
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{name}.svg").write_text(document(1280, landscape, 720))
@@ -2156,6 +2233,7 @@ def main():
         print(f"{world}: {len(enemies)} enemies, {len(decor)} pieces of scenery")
     for build in SPRITES["shots"][1] + [shot_sniper, shot_bomb, shot_teleport, shot_magic, puff]:
         write(OUT / "shots", build.__name__, 128, build)
+    (OUT / "ui" / "title.svg").write_text(document(1280, title_scene(), 720))
 
 
 if __name__ == "__main__":
