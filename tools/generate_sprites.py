@@ -189,7 +189,7 @@ def tower_ice():
     )
     stone = shaped([(a + 30, 44) for a in range(0, 360, 60)], STONE) + shaped([(a + 30, 33) for a in range(0, 360, 60)], "#e8f8ff", width=3.5)
     heart = "".join(facet(a, 30, 34, "#9adcff", "#ffffff") for a in (0, 90, 180, 270)) + circle(64, 64, 8, "#ffffff", width=3.5)
-    return ground() + spikes + stone + ACCENT(40), heart
+    return ground() + circle(64, 64, 48, "#2f86b5") + spikes + stone + ACCENT(40), heart
 
 
 def flame(points, outer, inner, twist, color, width):
@@ -212,7 +212,7 @@ def tower_fire():
     )
     bowl = circle(64, 64, 40, "#3d3438") + circle(64, 64, 31, "#c7803a", width=4) + circle(64, 64, 23, "#5a2a18", width=4)
     fire = flame(6, 27, 14, 0, "#ff6a1f", 4) + flame(5, 17, 9, 25, "#ffb02e", 0) + dot(64, 64, 6, "#fff0a0")
-    return ground() + tongues + bowl + ACCENT(38), fire
+    return ground() + circle(64, 64, 48, "#c2571f") + tongues + bowl + ACCENT(38), fire
 
 
 def tower_electric():
@@ -222,7 +222,7 @@ def tower_electric():
     balls = "".join(circle(*(float(v) for v in polar(a, 56).split()), 11, "#ffe23d", width=4) + dot(*(float(v) for v in polar(a, 58).split()), 3, "#fffbe0") for a in (45, 135, 225, 315))
     coil = "".join(circle(64, 64, r, fill, width=4) for r, fill in ((24, "#e08a3c"), (17, "#5d6478")))
     bolt = path("M70 44 L54 66 h10 l-6 18 L76 60 h-10 Z", "#fff27a", width=3.5)
-    return ground() + plate + rods + ACCENT(40) + balls, coil + bolt
+    return ground() + circle(64, 64, 48, "#d9b21a") + plate + rods + ACCENT(40) + balls, coil + bolt
 
 
 # --- enemies (128) ---------------------------------------------------------
@@ -1194,7 +1194,7 @@ def tower_sniper():
         path("M60 70 L61 2 h6 L68 70 Z", "#4d5568", width=4) + path("M56 2 h16 v9 h-16 Z", "#2f3646", width=3.5)
         + path("M52 58 h24 l5 34 h-34 Z", "#5d7a3f", width=4.5) + circle(64, 46, 10, "#9fdcff", width=4) + dot(61, 43, 3, "#ffffff")
     )
-    return ground() + legs + deck + ACCENT(26), gun
+    return ground() + circle(64, 64, 48, "#4d6b3a") + legs + deck + ACCENT(26), gun
 
 
 def tower_bomb():
@@ -1207,7 +1207,7 @@ def tower_bomb():
         path("M38 76 L42 30 h44 L90 76 Z", "#4d5568", width=5) + ellipse(64, 30, 24, 13, "#1d1b26", width=5) + ellipse(64, 30, 14, 7, "#3a3340", width=0)
         + path("M42 50 h44", stroke="#e0ab2f", width=7) + circle(64, 74, 20, "#c1452f") + circle(64, 74, 8, "#ffd84a", width=4)
     )
-    return ground() + pit + bags + ACCENT(40), mortar
+    return ground() + circle(64, 64, 48, "#8a3f3f") + pit + bags + ACCENT(40), mortar
 
 
 def shot_sniper():
@@ -1620,7 +1620,7 @@ def tower_teleport():
     )
     swirl = "".join(turned(path("M64 64 Q84 52 82 36 Q74 22 58 30", stroke="#d9a0ff", width=8), a) for a in (0, 120, 240))
     gate = circle(64, 64, 38, "#6b3f96") + circle(64, 64, 29, "#2a1440", width=4)
-    return ground() + stones + gate + ACCENT(40), dot(64, 64, 22, "#7b46a8") + swirl + circle(64, 64, 9, "#f3dcff", width=4)
+    return ground() + circle(64, 64, 48, "#6b3f96") + stones + gate + ACCENT(40), dot(64, 64, 22, "#7b46a8") + swirl + circle(64, 64, 9, "#f3dcff", width=4)
 
 
 def tower_magic():
@@ -1629,7 +1629,7 @@ def tower_magic():
     inner = shaped([(a, 46 if i % 2 == 0 else 25) for i, a in enumerate(range(0, 360, 36))], "#3fb89a", width=3)
     tips = "".join(circle(*(float(v) for v in polar(a, 56).split()), 6, "#ffe66d", width=3) for a in range(0, 360, 72))
     orb = dot(64, 64, 27, "#8fffd8", 0.45) + circle(64, 64, 20, "#3fd9b0") + dot(57, 57, 6, "#e6fff6") + dot(72, 70, 3, "#e6fff6")
-    return ground() + star + inner + tips + ACCENT(30), orb
+    return ground() + circle(64, 64, 48, "#22836f") + star + inner + tips + ACCENT(30), orb
 
 
 def shot_teleport():
@@ -1663,7 +1663,7 @@ def swamp_a():
 
 def swamp_b():
     """A young crocodile walking upright."""
-    skin, shade, belly = "#3fa08a", "#2b7263", "#e3d98a"
+    skin, shade, belly = "#2f8f9f", "#1f6270", "#e3d98a"
     legs = "".join(limb(thick(f"M{x} 88 L{x + dx} 108", skin, width=15, inner=8) + ellipse(x + dx * 2, 111, 12, 7, shade, width=4), side) for x, dx, side in ((52, -4, -1), (76, 4, 1)))
     arms = limb(thick("M46 70 Q28 76 30 90", skin, width=12, inner=6), 1, reach=4, lift=5) + limb(thick("M82 70 Q100 76 98 90", skin, width=12, inner=6), -1, reach=4, lift=5)
     tail = path("M78 90 Q112 108 124 80 Q112 92 90 74 Z", skin, width=4.5)
@@ -1773,7 +1773,7 @@ def swamp_swarm():
 
 def swamp_regen():
     """A lanky swamp troll that heals."""
-    skin, shade = "#8ab86a", "#6a9452"
+    skin, shade = "#9aa88c", "#74836a"
     legs = "".join(limb(thick(f"M{x} 82 L{x + dx} 106", skin, width=13, inner=6) + ellipse(x + dx * 2, 111, 13, 7, "#4f7a40", width=4), side) for x, dx, side in ((54, -4, -1), (74, 4, 1)))
 
     def arm(d, hand, side):
@@ -1958,7 +1958,7 @@ def volcano_a():
 
 def volcano_b():
     """A fire scorpion, its sting raised over its head."""
-    shell, shade = "#d9742a", "#a34f12"
+    shell, shade = "#54406b", "#382a4a"
     legs = "".join(
         limb(thick(d, shade, width=9, inner=3), side, reach=5, lift=5)
         for d, side in (
@@ -2004,17 +2004,17 @@ def volcano_c():
 
 
 def salamander_front():
-    tail = path("M64 66 Q84 40 66 12", width=20) + path("M64 66 Q84 40 66 12", stroke="#e8692a", width=10)
+    tail = path("M64 66 Q84 40 66 12", width=20) + path("M64 66 Q84 40 66 12", stroke="#f2c230", width=10)
     legs = "".join(
-        limb(path(d, width=12) + path(d, stroke="#c4501c", width=5), side)
+        limb(path(d, width=12) + path(d, stroke="#a87f14", width=5), side)
         for d, side in (("M50 74 L30 66 L22 80", 1), ("M78 74 L98 66 L106 80", -1), ("M50 92 L32 96 L28 108", -1), ("M78 92 L96 96 L100 108", 1))
     )
-    spots = "".join(circle(x, y, r, "#ffd23d", width=2.5) for x, y, r in ((56, 70, 5), (72, 80, 5)))
-    head = circle(64, 88, 22, "#e8692a") + face(eyes(55, 73, 84, r=8, look=0) + path("M54 98 Q64 104 74 98", width=4))
-    body = ellipse(64, 72, 22, 27, "#e8692a")
+    spots = "".join(circle(x, y, r, "#2f2830", width=2.5) for x, y, r in ((56, 70, 5), (72, 80, 5)))
+    head = circle(64, 88, 22, "#f2c230") + face(eyes(55, 73, 84, r=8, look=0) + path("M54 98 Q64 104 74 98", width=4))
+    body = ellipse(64, 72, 22, 27, "#f2c230")
     if VIEW == "back":
         # Walking away: the head is at the top and the tail trails behind.
-        parts = legs + circle(64, 48, 22, "#e8692a") + body + spots + group(tail, "rotate(180 64 66)")
+        parts = legs + circle(64, 48, 22, "#f2c230") + body + spots + group(tail, "rotate(180 64 66)")
     else:
         parts = tail + legs + body + spots + head
     return shadow(64, 110, 38, 7) + parts
@@ -2024,14 +2024,14 @@ def salamander_front():
 def volcano_fast():
     """A salamander."""
     legs = "".join(
-        limb(path(d, width=12) + path(d, stroke="#c4501c", width=5), side)
+        limb(path(d, width=12) + path(d, stroke="#a87f14", width=5), side)
         for d, side in (("M44 80 L30 98 L18 96", 1), ("M62 86 L58 104 L46 106", -1), ("M86 82 L96 102 L108 100", 1), ("M92 68 L112 82", -1))
     )
-    tail = swing(path("M38 68 Q10 66 8 40", width=22) + path("M38 68 Q10 66 8 40", stroke="#e8692a", width=12), 38, 68, 1, 10)
-    spots = "".join(circle(x, y, r, "#ffd23d", width=2.5) for x, y, r in ((48, 68, 5), (64, 76, 6), (74, 62, 4)))
+    tail = swing(path("M38 68 Q10 66 8 40", width=22) + path("M38 68 Q10 66 8 40", stroke="#f2c230", width=12), 38, 68, 1, 10)
+    spots = "".join(circle(x, y, r, "#2f2830", width=2.5) for x, y, r in ((48, 68, 5), (64, 76, 6), (74, 62, 4)))
     return (
-        shadow(64, 108, 48, 7) + legs + tail + ellipse(62, 70, 34, 19, "#e8692a")
-        + spots + circle(96, 62, 22, "#e8692a") + eyes(90, 107, 56, r=7.5, look=2.5) + path("M94 74 Q104 80 114 71", width=4)
+        shadow(64, 108, 48, 7) + legs + tail + ellipse(62, 70, 34, 19, "#f2c230")
+        + spots + circle(96, 62, 22, "#f2c230") + eyes(90, 107, 56, r=7.5, look=2.5) + path("M94 74 Q104 80 114 71", width=4)
     )
 
 
@@ -2259,6 +2259,134 @@ def title_scene():
     return grass + patches + forest + track + towers + scenery
 
 
+# --- where the monsters come from, what is defended, and the ground of the boards -----------
+
+#          rock,      shade,     light
+LAIRS = {
+    "forest": ("#8d9488", "#6c7266", "#b4baae"),
+    "mountain": ("#a9b6c6", "#7f8ea3", "#dfe7f0"),
+    "plains": ("#c9a76e", "#a3824e", "#e6cb98"),
+    "swamp": ("#6f7b5e", "#525d44", "#94a07f"),
+    "volcano": ("#4b3e48", "#33292f", "#6d5d68"),
+}
+
+
+def faded(cx, cy, rx, ry, fill, opacity):
+    return f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{fill}" opacity="{opacity}"/>'
+
+
+def lair(world):
+    """The cave the monsters come out of."""
+    rock, shade, light = LAIRS[world]
+    outer = "M14 130 C10 104 22 84 36 74 C40 52 62 40 80 44 C100 38 122 52 126 72 C142 82 150 106 146 130 Z"
+    mouth = "M50 130 C48 96 62 80 80 80 C98 80 112 96 110 130 Z"
+    body = faded(80, 132, 70, 10, "#000000", 0.22) + path(outer, rock, width=6)
+    body += flat("M126 72 C142 82 150 106 146 130 L118 130 C124 110 122 90 112 78 Z", shade)
+    body += flat("M40 70 C46 56 60 48 74 48 C62 54 52 62 48 74 Z", light)
+    body += path("M30 104 L40 98 M120 100 L130 108 M64 58 L72 62", width=3.5, extra='opacity="0.5"')
+    body += path(mouth, "#2a2433", width=6)
+    body += flat("M56 130 C56 104 66 90 80 90 C94 90 104 104 104 130 Z", "#ff8a2a" if world == "volcano" else "#3b3346", 0.55 if world == "volcano" else 0.9)
+    # Eyes in the dark: the monsters are waiting inside.
+    for x, y, r in ((70, 108, 5.5), (88, 108, 5.5), (96, 122, 3.5), (104, 122, 3.5)):
+        body += dot(x, y, r, "#ffd84a") + dot(x + 1, y + 0.5, r * 0.45, INK)
+    body += path("M64 101 L75 104 M94 101 L83 104", stroke="#ffd84a", width=3)
+    if world == "forest":
+        for x, y, s in ((40, 74, 1), (112, 62, 0.8), (130, 92, 0.7)):
+            body += circle(x, y, 8 * s, "#6ca636", width=4) + circle(x + 8 * s, y + 3 * s, 6 * s, "#6ca636", width=4) + dot(x - 2, y - 2, 3 * s, "#9fd166")
+        body += path("M50 130 C44 122 40 126 34 120 M110 130 C116 124 122 128 128 122", stroke="#6b4225", width=5)
+    if world == "mountain":
+        body += path("M36 76 C40 54 62 42 80 46 C100 40 120 52 126 72 C118 70 112 76 104 70 C96 76 88 66 80 72 C70 64 62 74 54 68 C48 76 42 72 36 76 Z", "#ffffff", width=5)
+        body += path("M60 80 L62 90 M80 80 L80 94 M98 82 L96 90", stroke="#bfeaff", width=4)
+    if world == "plains":
+        body += path("M48 132 L52 84 M112 132 L108 84 M44 86 L116 86", width=13)
+        body += path("M48 132 L52 84 M112 132 L108 84 M44 86 L116 86", stroke="#9b6a3c", width=7)
+        body += circle(124, 122, 6, "#ffd84a", width=3)
+    if world == "swamp":
+        for x, drop in ((58, 20), (70, 28), (88, 16), (100, 26)):
+            body += path(f"M{x} 82 C{x - 3} {82 + drop / 2} {x + 3} {82 + drop / 2} {x} {82 + drop}", stroke="#4f8a3a", width=4.5)
+            body += dot(x, 82 + drop, 3.5, "#6ca636")
+        body += circle(130, 118, 8, "#9b59c9", width=4) + path("M124 118 h12", stroke="#ffffff", width=2.5)
+    if world == "volcano":
+        body += path("M58 130 C64 124 72 128 80 124 C88 128 96 124 102 130", stroke="#ffd84a", width=4)
+        body += path("M118 60 L124 74 L116 86", stroke="#ff8a2a", width=3.5) + path("M30 100 L40 108", stroke="#ff8a2a", width=3.5)
+    return body
+
+
+def home(world):
+    """The house to defend, with the flag of its hearts."""
+    body = faded(84, 136, 66, 9, "#000000", 0.22)
+    for i, x in enumerate(range(22, 146, 12)):
+        h = 30 + (i % 2) * 4
+        body += path(f"M{x} 136 V{136 - h} L{x + 5} {130 - h} L{x + 10} {136 - h} V136 Z", "#b98a55", width=4)
+    body += path("M18 118 H150", width=8) + path("M18 118 H150", stroke="#8a5a33", width=3)
+    body += path("M46 128 V82 H118 V128 Z", "#f3ead2", width=6) + flat("M100 84 H116 V126 H100 Z", "#ddd0ae")
+    body += path("M36 86 L82 46 L128 86 Z", "#d6453d", width=6) + flat("M82 52 L122 86 L110 86 L82 62 Z", "#a8322c")
+    body += flat("M48 82 L80 54 L74 54 L44 80 Z", "#ff8a7a", 0.8) + path("M98 58 V40 H110 V68", "#8d9488", width=5)
+    body += path("M70 128 V104 C70 96 94 96 94 104 V128 Z", "#8a5a33", width=5) + dot(89, 116, 2.5, "#ffd84a")
+    body += path("M102 96 H114 V110 H102 Z", "#ffd84a", width=4)
+    body += path("M134 116 V26", width=6) + path("M134 116 V26", stroke="#d7dce5", width=2.5)
+    body += path("M134 28 C146 24 154 34 166 28 L160 44 L166 58 C154 64 146 54 134 58 Z", "#ffffff", width=5, extra='transform="translate(-8 0)"')
+    body += path("M141 51 C129 43 133 33 141 39 C149 33 153 43 141 51 Z", "#e2483a", width=3.5)
+    if world == "mountain":
+        body += path("M38 84 L82 48 L126 84 C116 80 108 88 98 80 C90 88 80 78 72 84 C62 78 54 88 38 84 Z", "#ffffff", width=4)
+    return body
+
+
+def spot(world):
+    """Where a tower can be built, made of what the world offers."""
+    body = dot(68, 70, 50, "#000000", 0.22)
+    if world == "forest":
+        body += circle(64, 64, 50, "#8a5a33") + circle(64, 64, 41, "#c9a26b", width=4)
+        body += circle(64, 64, 32, "none", width=2.5).replace('fill="none"', 'fill="none" opacity="0.5"') + path("M64 14 l4 12 M108 84 l-11 -5 M22 88 l10 -7", width=4)
+    elif world == "mountain":
+        body += path("M24 34 L58 14 L96 22 L114 58 L102 100 L62 114 L26 98 L14 64 Z", "#9aa3b5", width=6)
+        body += path("M24 34 L58 14 L96 22 L104 40 C86 36 76 46 58 36 C44 46 34 38 24 34 Z", "#ffffff", width=4)
+    elif world == "plains":
+        body += circle(64, 64, 50, "#e8c95a") + "".join(
+            path(f"M{polar(a, 50)} L{polar(a + 8, 36)}", stroke="#a8842d", width=4) for a in range(0, 360, 30)
+        ) + circle(64, 64, 34, "#f2d978", width=4)
+    elif world == "swamp":
+        body += path("M64 64 L100 28 C112 40 118 52 116 70 C112 100 90 116 64 116 C34 116 12 94 12 64 C12 34 34 12 64 12 C72 12 78 13 84 16 Z", "#4f9b47", width=6)
+        body += path("M64 64 L30 40 M64 64 L28 84 M64 64 L60 104 M64 64 L98 88", stroke="#8fd166", width=4)
+    else:
+        hexagon = "M" + " L".join(polar(a, 52) for a in range(30, 390, 60)) + " Z"
+        body += path(hexagon, "#453842", width=6) + circle(64, 64, 38, "none", width=8) + circle(64, 64, 38, "none", width=3.5).replace(f'stroke="{INK}"', 'stroke="#ff8a2a"')
+    return body + circle(64, 64, 24, "#f3ead2", width=4)
+
+
+def ground_tile(world):
+    """A tile of 256: the colour of the world and quiet details, none across an edge."""
+    base = {"mountain": "#c2cbd4", "plains": "#aebd62", "swamp": "#728560", "volcano": "#64505a"}[world]
+    rng = random.Random(world)
+    body = f'<rect width="256" height="256" fill="{base}"/>'
+    at = lambda margin: (rng.uniform(margin, 256 - margin), rng.uniform(margin, 256 - margin))
+    for _ in range(9):
+        x, y = at(34)
+        tone = {"mountain": "#d5dde6", "plains": "#b8c76c", "swamp": "#7b8f68", "volcano": "#6c5761"}[world]
+        body += faded(round(x), round(y), rng.randint(14, 32), rng.randint(8, 18), tone, 0.7)
+    for _ in range(16):
+        x, y = (round(v) for v in at(14))
+        if world == "mountain":
+            body += f'<path d="M{x - 6} {y} q6 -5 12 0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>' + dot(x + 8, y + 9, 1.8, "#97a5b8")
+        elif world == "plains":
+            body += f'<path d="M{x - 5} {y - 6} L{x} {y} L{x + 1} {y - 8} M{x} {y} L{x + 6} {y - 5}" fill="none" stroke="#8a9c46" stroke-width="2.5" stroke-linecap="round"/>'
+        elif world == "swamp":
+            body += faded(x, y, 7, 4, "#5f7d70", 0.8) + dot(x - 2, y - 1, 1.5, "#a9c8b8") if rng.random() < 0.5 else f'<path d="M{x} {y} v-8 M{x + 4} {y} l3 -6" fill="none" stroke="#5e7348" stroke-width="2.5" stroke-linecap="round"/>'
+        else:
+            body += f'<path d="M{x - 9} {y} l6 3 l5 -5 l7 2" fill="none" stroke="#4a3a44" stroke-width="2.5" stroke-linecap="round"/>' + (dot(x + 9, y + 6, 1.8, "#d9713a") if rng.random() < 0.35 else "")
+    return body
+
+
+def pond():
+    """The landmark of the forest clearings."""
+    water = "M20 96 C18 70 50 58 84 62 C120 60 146 78 142 100 C140 124 108 134 78 130 C46 132 22 120 20 96 Z"
+    pads = "".join(ellipse(x, y, 13, 8, "#4f9b47", width=3) for x, y in ((60, 108), (108, 92), (88, 114)))
+    return (
+        path(water, "#c9b98a", width=12) + path(water, "#c9b98a", stroke="none") + path("M30 96 C30 78 52 68 84 72 C112 70 134 82 132 100 C130 116 106 122 80 120 C52 122 30 114 30 96 Z", "#62b4d8", width=4)
+        + faded(62, 86, 20, 6, "#a4dcf0", 1) + pads + circle(112, 90, 5, "#f3a3d0", width=2.5)
+    )
+
+
 def write_map(folder, name, landscape):
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{name}.svg").write_text(document(1280, landscape, 720))
@@ -2288,6 +2416,13 @@ def main():
                 (folder / "walk" / f"{name}.svg").write_text(walk_sheet(build, 224 if name == "enemy_final" else 160))
         for build in decor:
             write(folder / "decor", build.__name__, 160, build)
+        for name, size, drawing in (("lair", 160, lair), ("home", 160, home), ("spot", 128, spot)):
+            write(folder / "decor", name, size, lambda: drawing(world))
+        if world == "forest":
+            write(folder / "decor", "pond", 160, pond)
+        else:
+            (folder / "ground").mkdir(exist_ok=True)
+            (folder / "ground" / "ground.svg").write_text(document(256, ground_tile(world)))
         SOLID.clear()
         write_map(folder / "maps", f"map_{world}", landscape())
         boss = json.loads((ROOT / "src/data/levels.json").read_text())["worlds"][list(worlds).index(world)]["mapBoss"]

@@ -1,8 +1,6 @@
 // World units around the path and spots; the top one leaves room for the HUD, the bottom one for the
 // preview of the next wave.
 const MARGIN = { left: 50, right: 50, top: 100, bottom: 100 };
-// Height under the HUD where there is no room for a label above a marker.
-const TOP_BAND = 120;
 export const ASPECT = 16 / 9;
 
 /** The 16:9 world rectangle that frames a level as closely as possible. */
@@ -19,9 +17,19 @@ export function frameLevel(level) {
   return { x: (left + right - width) / 2, y: (top + bottom - height) / 2, width, height };
 }
 
-/** Where to write the name of a marker, from its centre: above it, or beside it near the edges. */
-export function labelOffset([x, y], view, size) {
-  if (y - view.y >= TOP_BAND * size) return [0, -34];
-  const rightEdge = x + 100 * size > view.x + view.width;
-  return [rightEdge ? -58 : 58, 0];
+/**
+ * Where to stand the cave or the house at the end `end` of a road coming from `next`: a little
+ * beyond it, but wholly on screen.
+ */
+export function markerPoint(end, next, view, size) {
+  const length = Math.hypot(next[0] - end[0], next[1] - end[1]) || 1;
+  const beyond = 8 * size;
+  const x = end[0] - ((next[0] - end[0]) / length) * beyond;
+  const y = end[1] - ((next[1] - end[1]) / length) * beyond - 22 * size;
+  const margin = 52 * size;
+  return [
+    Math.min(Math.max(x, view.x + margin), view.x + view.width - margin),
+    // The counters and buttons of the HUD take the top of the screen.
+    Math.min(Math.max(y, view.y + view.height * 0.14 + 40 * size), view.y + view.height - margin),
+  ];
 }

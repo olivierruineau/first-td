@@ -2,9 +2,11 @@ import Phaser from 'phaser';
 import { canEvolve, pickTarget } from '../core/tower.js';
 import { ELEMENTS, TOWER } from '../data/rules.js';
 import { growForest } from '../view/forest.js';
-import { frameLevel, labelOffset } from '../view/layout.js';
+import { frameLevel, markerPoint } from '../view/layout.js';
+import { drawRoad } from '../view/road.js';
 import { facing, walkFrame } from '../view/walk.js';
 import { WORLD_LOOK } from '../view/worlds.js';
+import { animateScenery } from './ambient.js';
 import { preloadAssets, worldLoaded } from './assets.js';
 import { DEPTH } from './depth.js';
 import * as effects from './effects.js';
@@ -78,8 +80,11 @@ export class LevelScene extends Phaser.Scene {
       ? this.add.tileSprite(view.x, view.y, view.width, view.height, look.ground.texture)
       : this.add.rectangle(view.x, view.y, view.width, view.height, look.ground.color);
     ground.setOrigin(0).setDepth(DEPTH.ground);
-    this.drawPath(level.path, look.path);
-    this.drawScenery(growForest(level, view, look.scenery), look.floor);
+    drawRoad(this.add.graphics().setDepth(DEPTH.path), level.path, level.world, this.size);
+    this.drawEnds(level.path);
+    const pieces = this.drawScenery(growForest(level, view, look.scenery), look.floor);
+    animateScenery(this, level.world, pieces, view);
+    this.waveSeen = -1;
     if (level.flight) this.drawFlight(level.flight);
     this.spots = level.spots.map(([x, y], index) => this.createSpot(x, y, index));
     this.range = this.add.graphics().setDepth(DEPTH.range);
@@ -99,18 +104,19 @@ export class LevelScene extends Phaser.Scene {
 
   drawScenery({ groves, pieces }, { color, alpha }) {
     const floor = this.add.graphics().setDepth(DEPTH.floor);
-    floor.fillStyle(color, alpha);
+    floor.fillStyle(color, alpha * 0.8);
     for (const { x, y, radius } of groves) {
-      floor.fillEllipse(x, y, (radius + 22) * 2, (radius * 0.75 + 20) * 2);
+      floor.fillPoints(patch(x, y, radius + 24, radius * 0.75 + 20), true);
     }
     // Pieces come back to front, which is also the order they are added in.
-    for (const { name, x, y, scale, flip } of pieces) {
-      this.add
+    return pieces.map(({ name, x, y, scale, flip }) => ({
+      name,
+      image: this.add
         .image(x, y, this.skin(name))
         .setDisplaySize(160 * scale, 160 * scale)
         .setFlipX(flip)
-        .setDepth(DEPTH.decor);
-    }
+        .setDepth(DEPTH.decor),
+    }));
   }
 
   /** Where the eagles fly, so that towers can be placed under it. */
@@ -124,35 +130,23 @@ export class LevelScene extends Phaser.Scene {
     }
   }
 
-  drawPath(points, [edge, dirt]) {
-    const g = this.add.graphics().setDepth(DEPTH.path);
-    const stroke = (width, color) => {
-      g.fillStyle(color);
-      g.lineStyle(width, color);
-      for (let i = 0; i < points.length; i++) {
-        g.fillCircle(...points[i], width / 2);
-        if (i) g.lineBetween(...points[i - 1], ...points[i]);
-      }
+  /** The cave the monsters leave and the house they are after. */
+  drawEnds(path) {
+    const stand = (end, next, name, size) => {
+      const [x, y] = markerPoint(end, next, this.view, this.size);
+      return this.add
+        .image(x, y, this.skin(name))
+        .setDisplaySize(size * this.size, size * this.size)
+        .setDepth(DEPTH.spot - 0.1);
     };
-    stroke(38 * this.size, edge);
-    stroke(30 * this.size, dirt);
-    this.marker(points[0], 0x2fa84f, 'Départ');
-    this.marker(points.at(-1), 0xd6453d, 'Arrivée');
-  }
-
-  marker([x, y], color, label) {
-    this.add
-      .circle(x, y, 19 * this.size, color)
-      .setStrokeStyle(4, 0xffffff)
-      .setDepth(DEPTH.path);
-    const [dx, dy] = labelOffset([x, y], this.view, this.size);
-    this.label(x + dx * this.size, y + dy * this.size, label, 15 * this.size).setDepth(DEPTH.top);
+    this.lair = stand(path[0], path[1], 'lair', 96);
+    this.home = stand(path.at(-1), path.at(-2), 'home', 100);
   }
 
   label(x, y, text, size) {
     return this.add
       .text(x, y, text, {
-        fontFamily: 'system-ui, sans-serif',
+        fontFamily: 'Fredoka, system-ui, sans-serif',
         fontStyle: 'bold',
         fontSize: `${size}px`,
         color: '#ffffff',
@@ -164,12 +158,13 @@ export class LevelScene extends Phaser.Scene {
   }
 
   createSpot(x, y, index) {
+    const side = SPOT_RADIUS * 2.5 * this.size;
     const base = this.add
-      .circle(x, y, SPOT_RADIUS * this.size, 0xf3ead2)
-      .setStrokeStyle(4, 0x4a3b2a)
+      .image(x, y, this.skin('spot'))
+      .setDisplaySize(side, side)
       .setDepth(DEPTH.spot);
     const plus = this.add.graphics({ x, y }).setDepth(DEPTH.spot);
-    plus.fillStyle(0x2f7d32).fillRect(-12, -4, 24, 8).fillRect(-4, -12, 8, 24);
+    plus.fillStyle(0x2f7d32).fillRect(-10, -3.5, 20, 7).fillRect(-3.5, -10, 7, 20);
     plus.setScale(this.size);
     this.tweens.add({
       targets: plus,
@@ -193,6 +188,10 @@ export class LevelScene extends Phaser.Scene {
     // A restart requested by the app only takes effect on the next frame.
     if (!this.spots || session !== this.app.session) return;
     for (const event of session.advance(delta / 1000)) this.react(event);
+    if (session.world.waveIndex > this.waveSeen) {
+      this.waveSeen = session.world.waveIndex;
+      this.rouse();
+    }
     this.syncSpots(session.world);
     if (!session.paused) this.aim(delta);
     this.syncEnemies(session.world.enemies);
@@ -230,9 +229,28 @@ export class LevelScene extends Phaser.Scene {
     }
     if (type === 'kill' && enemy.type === 'boss') this.app.ui.hud.toast('Boss vaincu !');
     if (type === 'leak') {
+      this.shudder(this.home, 9);
       this.cameras.main.shake(220, 0.006);
       this.app.ui.hud.hurt();
       this.float(enemy.x, enemy.y, `-${enemy.livesCost}`, '#ff6b5e', 26);
+    }
+  }
+
+  shudder(image, angle) {
+    this.tweens.add({
+      targets: image,
+      angle: { from: -angle, to: angle },
+      duration: 70,
+      yoyo: true,
+      repeat: 2,
+      onComplete: () => image.setAngle(0),
+    });
+  }
+
+  rouse() {
+    this.shudder(this.lair, 4);
+    for (const side of [-1, 1]) {
+      effects.smoke(this, this.lair.x + side * 24 * this.size, this.lair.y, 34 * this.size);
     }
   }
 
@@ -261,7 +279,8 @@ export class LevelScene extends Phaser.Scene {
     this.spots.forEach((spot, i) => {
       const tower = world.towers[i];
       spot.plus.setVisible(!tower && affordable);
-      spot.base.setFillStyle(affordable ? 0xf3ead2 : 0xb9b09a);
+      if (affordable) spot.base.clearTint();
+      else spot.base.setTint(0x9a9aa4);
       if (spot.tower !== tower) {
         if (spot.tower && !tower) {
           effects.sellOff(this, [spot.body, spot.top], spot.x, spot.y, () =>
@@ -544,4 +563,13 @@ export class LevelScene extends Phaser.Scene {
       this.range.strokePath();
     }
   }
+}
+
+/** A patch of ground with a ragged edge, always the same for the same place. */
+function patch(x, y, rx, ry) {
+  return Array.from({ length: 24 }, (_, i) => {
+    const angle = (i / 24) * Math.PI * 2;
+    const ragged = 1 + 0.14 * Math.sin(i * 2.4 + x) + 0.08 * Math.sin(i * 5.3 + y);
+    return { x: x + Math.cos(angle) * rx * ragged, y: y + Math.sin(angle) * ry * ragged };
+  });
 }

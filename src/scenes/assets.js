@@ -25,6 +25,14 @@ const vectors = [
     ),
     128,
   ),
+  ...Object.entries(
+    import.meta.glob('../../assets/sprites/*/ground/*.svg', {
+      eager: true,
+      query: '?url',
+      import: 'default',
+    }),
+    // Tiles keep their own size.
+  ).map(([path, url]) => [`${path.match(/sprites\/(\w+)\/ground/)[1]}/ground`, url, 256]),
   ...sprites(
     import.meta.glob('../../assets/sprites/*/decor/*.svg', {
       eager: true,
