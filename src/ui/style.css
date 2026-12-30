@@ -1129,3 +1129,305 @@ button.about {
     min-height: 32px;
   }
 }
+
+/* The first screens stand before the title scene. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.menu.title > :not(.backdrop) {
+  position: relative;
+}
+
+.menu.title {
+  justify-content: flex-start;
+  padding-top: 4cqw;
+  gap: 1.4cqw;
+}
+
+.logo {
+  display: flex;
+  gap: 0.25em;
+  font-size: 4em;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.logo span {
+  color: #ffd23d;
+  -webkit-text-stroke: 0.16em #1d1b26;
+  paint-order: stroke fill;
+  text-shadow: 0 0.1em 0 #1d1b26;
+  rotate: -3deg;
+  animation: bob 2.4s ease-in-out infinite alternate;
+}
+
+.logo span + span {
+  color: #ff6a3d;
+  rotate: 3deg;
+  animation-delay: -1.2s;
+}
+
+@keyframes bob {
+  to {
+    translate: 0 -0.08em;
+  }
+}
+
+/* A wooden sign to write on. */
+.board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6cqw;
+  margin-top: 4cqw;
+  padding: 2cqw 4cqw;
+  border: 0.25em solid #1d1b26;
+  border-radius: 1em;
+  background: #8a5c35;
+  box-shadow:
+    inset 0 0 0 0.25em #b07c49,
+    0 0.35em 0 rgb(29 27 38 / 60%);
+}
+
+/* Market, achievements and help: the forest behind, dimmed, and signs and parchments on it. */
+.menu[data-menu='upgrades'],
+.menu[data-menu='achievements'],
+.menu[data-menu='guide'] {
+  background:
+    linear-gradient(rgb(29 36 28 / 82%), rgb(29 36 28 / 82%)),
+    url('../../assets/sprites/ui/title.svg') center / cover;
+}
+
+.heading h1 {
+  padding: 0.1em 0.9em;
+  border: 0.14em solid #1d1b26;
+  border-radius: 0.5em;
+  background: #8a5c35;
+  box-shadow:
+    inset 0 0 0 0.12em #b07c49,
+    0 0.18em 0 #1d1b26;
+}
+
+.menu[data-menu='guide'] h1 {
+  padding: 0.1em 1.2em;
+  border: 0.14em solid #1d1b26;
+  border-radius: 0.5em;
+  background: #8a5c35;
+  box-shadow:
+    inset 0 0 0 0.12em #b07c49,
+    0 0.18em 0 #1d1b26;
+}
+
+.upgrade,
+.achievement {
+  border: 0.15em solid #1d1b26;
+  border-radius: 0.7em;
+  background: #f3ead2;
+  color: #2a2233;
+  box-shadow: 0 0.2em 0 #1d1b26;
+}
+
+.upgrade {
+  padding: 0.3em 0.6em 0.5em;
+  font-weight: 700;
+}
+
+.upgrade small,
+.achievement small {
+  color: #6b5a45;
+}
+
+.achievement .bar {
+  color: #fff;
+}
+
+.card {
+  border: 0.15em solid #1d1b26;
+  box-shadow:
+    inset 0 0 0 0.15em rgb(255 255 255 / 25%),
+    0 0.2em 0 #1d1b26;
+}
+
+.topics button {
+  background: #f3ead2;
+  color: #2a2233;
+}
+
+.card-popup {
+  border: 0.22em solid #1d1b26;
+  background: #8a5c35;
+  box-shadow:
+    inset 0 0 0 0.25em #ffd84a,
+    0 0.4em 0 rgb(29 27 38 / 60%);
+}
+
+.card-popup p {
+  text-shadow: 0 0.08em 0 #1d1b26;
+}
+
+.card-popup .count {
+  color: #f3ead2;
+}
+
+/* The end of a level is staged. */
+[data-screen='end'] > :not(.party) {
+  position: relative;
+}
+
+[data-screen='end'] h1 {
+  font-size: 2.6em;
+  font-weight: 900;
+  color: #e6e8ee;
+  -webkit-text-stroke: 0.16em #1d1b26;
+  paint-order: stroke fill;
+  text-shadow: 0 0.1em 0 #1d1b26;
+}
+
+[data-screen='end'].won h1 {
+  color: #ffd23d;
+  animation: stamp 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+
+.stars.drop b {
+  display: inline-block;
+  font-weight: inherit;
+  animation: drop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: calc(var(--i) * 0.3s + 0.3s);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    translate: 0 -1em;
+    scale: 2.4;
+    rotate: -90deg;
+  }
+}
+
+.party {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.party i {
+  position: absolute;
+  top: -4%;
+  width: 0.55em;
+  height: 0.9em;
+  border-radius: 0.1em;
+  animation: confetti linear 2 both;
+}
+
+@keyframes confetti {
+  to {
+    translate: 3em 62cqw;
+    rotate: 2.5turn;
+  }
+}
+
+.party .taunt {
+  position: absolute;
+  bottom: 3%;
+  width: 11cqw;
+  height: 11cqw;
+  animation: taunt 0.5s ease-in-out infinite alternate;
+}
+
+.taunt.n0 {
+  left: 3%;
+}
+
+.taunt.n1 {
+  left: 15%;
+  animation-delay: -0.25s;
+}
+
+.taunt.n2 {
+  right: 15%;
+  animation-delay: -0.1s;
+}
+
+.taunt.n3 {
+  right: 2%;
+  animation-delay: -0.35s;
+}
+
+@keyframes taunt {
+  from {
+    rotate: -8deg;
+  }
+
+  to {
+    translate: 0 -12%;
+    rotate: 8deg;
+  }
+}
+
+@media (max-height: 340px) {
+  [data-menu='upgrades'] {
+    gap: 0.6cqw;
+  }
+
+  [data-menu='upgrades'] h1 {
+    padding-block: 0;
+    font-size: 1.2em;
+  }
+
+  [data-menu='upgrades'] .upgrade {
+    gap: 0.1em;
+    padding: 0.1em 0.4em 0.3em;
+  }
+
+  [data-menu='upgrades'] .card {
+    gap: 0.1em;
+    padding: 0.2em 0.35em;
+  }
+
+  [data-menu='upgrades'] button.about {
+    min-height: 0;
+    padding-block: 0.1em;
+  }
+}
+
+/* On the smallest phones both bottom corners of the map have to share the width. */
+@container (max-width: 640px) {
+  .corner {
+    gap: 0.5cqw;
+  }
+
+  .corner.left button,
+  .corner.right button,
+  .corner.right .stat {
+    min-width: 0;
+    padding-inline: 0.45em;
+    font-size: 0.85em;
+  }
+}
+
+/* The list of help cards grows with the game: it scrolls rather than push the rest off screen. */
+.topics {
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding-bottom: 0.3em;
+}
+
+.menu[data-menu='guide'] > :not(.topics) {
+  flex-shrink: 0;
+}

@@ -65,7 +65,8 @@ npm run world -- plains   # reconstruit et équilibre un monde depuis tools/worl
 - `src/data/` — niveaux (`levels.json`) et équilibrage
 - `src/scenes/` — affichage Phaser ; `src/ui/` — menus HTML
 - `tests/` — tests unitaires et d'équilibrage
-- `assets/` — images et sons ; `tools/generate_sprites.py` dessine tours, monstres, tirs et décors
+- `assets/` — images et sons ; `tools/generate_sprites.py` dessine tours, monstres, tirs, décors et la scène
+  de l'écran d'accueil
   (les planches `walk/` portent les 5 directions et 3 pas de chaque monstre, choisis par `src/view/walk.js`)
 - `tools/` — aussi la mesure d'équilibrage
 

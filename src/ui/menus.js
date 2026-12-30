@@ -23,6 +23,11 @@ import {
 import { achievementsPage } from './achievements.js';
 import { CARDS } from './tutorialCards.js';
 
+import TITLE from '../../assets/sprites/ui/title.svg?url';
+
+const BACKDROP = `<img class="backdrop" src="${TITLE}" alt="" />`;
+const LOGO = '<h1 class="logo"><span>First</span> <span>TD</span></h1>';
+
 // The frame of the map drawings, in which levels.json places the levels and the final boss.
 const MAP = { width: 1280, height: 720 };
 // The map and the final boss drawn for each world, by world id.
@@ -95,28 +100,36 @@ export function createMenus(root) {
           : '';
         return `<div class="row">${button('pick', label, { value: slot, extra: 'class="slot"' })}${remove}</div>`;
       });
-      show('slots', `<h1>First TD</h1>${rows.join('')}`);
+      show('slots', `${BACKDROP}${LOGO}${rows.join('')}`, 'title');
     },
 
     newGame() {
       show(
         'new',
-        `<h1>Nouvelle partie</h1>
-         <p>Choisis la difficulté</p>
-         <div class="row">${difficultyButtons('create')}</div>
-         ${button('slots', 'Retour')}`,
+        `${BACKDROP}
+         <div class="board">
+           <h1>Nouvelle partie</h1>
+           <p>Choisis la difficulté</p>
+           <div class="row">${difficultyButtons('create')}</div>
+           ${button('slots', 'Retour')}
+         </div>`,
+        'title',
       );
     },
 
     confirmDelete(slot) {
       show(
         'delete',
-        `<h1>Supprimer la partie ${slot} ?</h1>
-         <p>La progression sera perdue.</p>
-         <div class="row">
-           ${button('slots', 'Annuler')}
-           ${button('delete', 'Supprimer', { value: slot, extra: 'class="secondary"' })}
+        `${BACKDROP}
+         <div class="board">
+           <h1>Supprimer la partie ${slot} ?</h1>
+           <p>La progression sera perdue.</p>
+           <div class="row">
+             ${button('slots', 'Annuler')}
+             ${button('delete', 'Supprimer', { value: slot, extra: 'class="secondary"' })}
+           </div>
          </div>`,
+        'title',
       );
     },
 

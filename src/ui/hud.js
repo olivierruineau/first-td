@@ -10,10 +10,10 @@ import {
   goldIcon,
   lifeIcon,
   SPRITES,
-  stars,
   WAVE_KINDS,
 } from './dom.js';
 import { medalName } from './achievements.js';
+import { celebration, droppingStars } from './celebration.js';
 
 const TEMPLATE = `
   <div class="hurt"></div>
@@ -37,6 +37,7 @@ const TEMPLATE = `
     ${button('map', 'Quitter')}
   </section>
   <section class="screen" data-screen="end" hidden>
+    <div class="party" data-field="party" aria-hidden="true"></div>
     <h1 data-field="result"></h1>
     <div data-field="reward"></div>
     <p data-field="summary"></p>
@@ -205,7 +206,7 @@ export function createHud(root) {
           .join('');
         const { reward } = session;
         field('reward').innerHTML = reward
-          ? `${stars(reward.stars)}${reward.diamonds ? `<span class="stat">+${diamonds(reward.diamonds)}</span>` : ''}`
+          ? `${droppingStars(reward.stars)}${reward.diamonds ? `<span class="stat">+${diamonds(reward.diamonds)}</span>` : ''}`
           : '';
         field('next').hidden = !world.victory || !!session.opens || session.last;
         const opened = session.opens
@@ -219,6 +220,8 @@ export function createHud(root) {
             ? `Vies restantes : ${world.lives}/${world.maxLives}.${opened}${news}`
             : 'Essaie une autre place pour tes tours !',
         );
+        screen('end').classList.toggle('won', world.victory);
+        field('party').innerHTML = celebration(world.victory, session.level.world);
         const won = newMedals.map(medalName).join(', ');
         write(field('medals'), won ? `🏅 ${won}` : '');
         toast.hidden = true;
