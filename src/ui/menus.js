@@ -21,11 +21,13 @@ import {
   UPGRADE_LABELS,
 } from './dom.js';
 import { achievementsPage } from './achievements.js';
+import { animateStrollers } from './strollers.js';
 import { CARDS } from './tutorialCards.js';
 
 import TITLE from '../../assets/sprites/ui/title.svg?url';
 
-const BACKDROP = `<img class="backdrop" src="${TITLE}" alt="" />`;
+const STROLLERS = '<div class="strollers" aria-hidden="true"></div>';
+const BACKDROP = `<img class="backdrop" src="${TITLE}" alt="" />${STROLLERS}`;
 const LOGO = '<h1 class="logo"><span>First</span> <span>TD</span></h1>';
 
 // The frame of the map drawings, in which levels.json places the levels and the final boss.
@@ -80,6 +82,8 @@ export function createMenus(root) {
     root.innerHTML = `<section class="menu ${extra}" data-menu="${name}">${html}</section>`;
     root.hidden = false;
   };
+  const enliven = (world, options) =>
+    animateStrollers(root.querySelector('.strollers'), world, options);
 
   return {
     hide() {
@@ -101,6 +105,7 @@ export function createMenus(root) {
         return `<div class="row">${button('pick', label, { value: slot, extra: 'class="slot"' })}${remove}</div>`;
       });
       show('slots', `${BACKDROP}${LOGO}${rows.join('')}`, 'title');
+      enliven('forest', { march: true });
     },
 
     newGame() {
@@ -115,6 +120,7 @@ export function createMenus(root) {
          </div>`,
         'title',
       );
+      enliven('forest', { march: true });
     },
 
     confirmDelete(slot) {
@@ -131,6 +137,7 @@ export function createMenus(root) {
          </div>`,
         'title',
       );
+      enliven('forest', { march: true });
     },
 
     /**
@@ -174,6 +181,7 @@ export function createMenus(root) {
            ${legs.map((d) => `<path class="dirt" d="${d}" />`).join('')}
            ${reached.map((d) => `<path class="steps" d="${d}" />`).join('')}
          </svg>
+         ${STROLLERS}
          <div class="boss${beaten ? ' beaten' : ''}" style="${percent(boss)}">
            <img src="${BOSSES[world.id]}" alt="Boss de fin" />
            <span>${beaten ? 'Vaincu !' : 'Boss'}</span>
@@ -194,6 +202,7 @@ export function createMenus(root) {
          </div>`,
         entering ? `from-${entering}` : '',
       );
+      enliven(world.id);
     },
 
     /** Every card read so far, to read again. */

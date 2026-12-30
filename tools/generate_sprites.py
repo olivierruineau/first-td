@@ -2157,17 +2157,8 @@ def placed(body, x, y, size, canvas=128):
     return f'<svg x="{x}" y="{y}" width="{size}" height="{size}" viewBox="0 0 {canvas} {canvas}" overflow="visible">{body}</svg>'
 
 
-def walker(build, x, y, size, view="side", step=1):
-    """A creature caught mid stride, heading right."""
-    global VIEW, STEP
-    VIEW, STEP = view, step
-    body = build()
-    VIEW, STEP = "still", 0
-    return placed(body, x, y, size)
-
-
 def title_scene():
-    """Behind the first screen: the road, the monsters on their way and the towers waiting."""
+    """Behind the first screen: the road and the towers waiting. The game adds the monsters."""
     global ACCENT
     ACCENT = moss
     grass = '<rect width="1280" height="720" fill="#86ad55"/>'
@@ -2192,13 +2183,8 @@ def title_scene():
         return placed(base, x, y, size) + placed(f'<g transform="rotate({turn} 64 64)">{top}</g>', x, y, size)
 
     towers = tower(tower_lvl2, 110, 330, 190, 140) + tower(tower_ice, 1000, 320, 180) + tower(tower_fire, 250, 440, 150) + tower(tower_lvl1, 910, 448, 150, 215)
-    march = (
-        walker(enemy_a, 70, 535, 140) + walker(enemy_b, 230, 540, 140, step=-1) + walker(enemy_fast, 400, 570, 140)
-        + walker(enemy_c, 560, 550, 140) + walker(enemy_armored, 720, 535, 140, step=-1) + walker(enemy_boss, 900, 490, 210)
-        + walker(enemy_swarm, 1120, 500, 100, view="frontside")
-    )
     scenery = placed(bush(), 30, 640, 110, 160) + placed(rock_a(), 1160, 650, 100, 160) + placed(flowers(), 640, 650, 90, 160) + placed(mushroom_a(), 360, 640, 80, 160)
-    return grass + patches + forest + track + towers + march + scenery
+    return grass + patches + forest + track + towers + scenery
 
 
 def write_map(folder, name, landscape):
