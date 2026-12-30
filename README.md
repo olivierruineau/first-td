@@ -37,6 +37,11 @@ de la carte. Ce qui se déduit de la sauvegarde (niveaux, étoiles, diamants dé
 passé ; monstres, tours, or et vagues en avance sont comptés depuis leur arrivée. Règles dans
 `src/core/achievements.js`, textes dans `src/ui/achievements.js`.
 
+## Habillage
+
+Police Fredoka (licence OFL, paquet `@fontsource/fredoka`). Les couleurs de l'interface sont les
+variables en tête de `src/ui/style.css`.
+
 ## Installer sur un téléphone
 
 - Android (Chrome) : menu ⋮ puis « Installer l'application ».

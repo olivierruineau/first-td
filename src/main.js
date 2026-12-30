@@ -13,7 +13,10 @@ import levels from './data/levels.json';
 import { createSaves, SLOT_COUNT } from './game/saves.js';
 import { createSession } from './game/session.js';
 import { LevelScene } from './scenes/LevelScene.js';
+import { setBackdrop } from './ui/backdrop.js';
 import { createUI } from './ui/ui.js';
+import '@fontsource/fredoka/latin-500.css';
+import '@fontsource/fredoka/latin-700.css';
 import './ui/style.css';
 
 const MUTE_KEY = 'first-td:muted';
@@ -100,6 +103,7 @@ function showSlots() {
   // A new version has taken over: its files are not the ones of this page.
   if (app.stale) return location.reload();
   leaveLevel();
+  setBackdrop();
   app.ui.menus.slots(Array.from({ length: SLOT_COUNT }, (_, i) => saves.load(i + 1)));
 }
 
@@ -116,6 +120,7 @@ function showMap({ entering = null, announce = false } = {}) {
     entering,
     announce,
   };
+  setBackdrop(world.id);
   app.ui.menus.map(app.profile, page, musicLabel());
 }
 
@@ -125,6 +130,7 @@ function openLevel(id) {
   app.levelId = id;
   const level = levels.levels[id - 1];
   app.worldId = level.world;
+  setBackdrop(level.world);
   const opens = openedBy(id);
   const session = createSession(level, app.profile, () => {
     persist();
