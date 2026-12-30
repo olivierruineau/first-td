@@ -568,6 +568,37 @@ def puff():
     return outline + fill + shade + dot(52, 40, 8, "#ffffff")
 
 
+# --- effects (128) -----------------------------------------------------------
+
+
+def burst_shape(points, outer, inner, turn=0):
+    d = " L".join(
+        f"{64 + (outer if i % 2 == 0 else inner) * math.cos(math.radians(i * 180 / points + turn)):.1f} "
+        f"{64 + (outer if i % 2 == 0 else inner) * math.sin(math.radians(i * 180 / points + turn)):.1f}"
+        for i in range(points * 2)
+    )
+    return f"M{d} Z"
+
+
+def fx_boom():
+    return path(burst_shape(10, 58, 34, 9), "#ff7a1f", width=6) + path(burst_shape(8, 36, 20), "#ffd84a", width=0) + dot(60, 60, 12, "#fff6c8")
+
+
+def fx_shard():
+    return path("M64 10 L82 64 L64 118 L46 64 Z", "#bfeaff", width=9) + flat("M64 20 L76 64 L64 64 Z", "#ffffff")
+
+
+def fx_star():
+    return path(burst_shape(5, 58, 26, -90), "#ffd84a", width=8) + dot(54, 50, 8, "#fff6c8")
+
+
+def status_flame():
+    return (
+        path("M64 8 C84 34 102 54 98 82 C96 104 80 114 64 114 C48 114 32 104 30 82 C28 64 40 54 48 40 C52 56 58 60 62 62 C60 44 56 28 64 8 Z", "#ff6a1f", width=8)
+        + flat("M64 54 C76 70 84 80 82 94 C80 104 72 108 64 108 C56 108 48 102 48 92 C48 80 58 74 64 54 Z", "#ffd84a")
+    )
+
+
 # --- scenery (160) ---------------------------------------------------------
 
 
@@ -2262,7 +2293,7 @@ def main():
         boss = json.loads((ROOT / "src/data/levels.json").read_text())["worlds"][list(worlds).index(world)]["mapBoss"]
         solid[world] = [*SOLID, (boss[0], boss[1] + 20, 130, 100)]
         print(f"{world}: {len(enemies)} enemies, {len(decor)} pieces of scenery")
-    for build in SPRITES["shots"][1] + [shot_sniper, shot_bomb, shot_teleport, shot_magic, puff]:
+    for build in SPRITES["shots"][1] + [shot_sniper, shot_bomb, shot_teleport, shot_magic, puff, fx_boom, fx_shard, fx_star, status_flame]:
         write(OUT / "shots", build.__name__, 128, build)
     (OUT / "ui" / "title.svg").write_text(document(1280, title_scene(), 720))
     (ROOT / "src/data/scenery.json").write_text(json.dumps(solid, separators=(",", ":")) + "\n")

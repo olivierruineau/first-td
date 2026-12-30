@@ -266,6 +266,12 @@ export function createHud(root) {
       write(field('sound'), muted ? 'Son coupé' : 'Son');
     },
 
+    /** The gold counter swells as coins reach it. */
+    bumpGold() {
+      const pill = field('gold').parentElement;
+      pill.animate([{ scale: '1.18' }, { scale: '1' }], 160);
+    },
+
     hurt() {
       hurt.getAnimations().forEach((a) => a.cancel());
       hurt.animate([{ opacity: 1 }, { opacity: 0 }], 500);
