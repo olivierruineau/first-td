@@ -257,7 +257,7 @@ export function createWorld(level, options = {}) {
       );
       if (!outcome) continue;
       spent.add(projectile);
-      if (outcome === 'hit') emit('hit');
+      if (outcome === 'hit') emit('hit', { enemy: projectile.target });
     }
 
     for (const enemy of world.enemies) enemy.gone = enemy.removed;

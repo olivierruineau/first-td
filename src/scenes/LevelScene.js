@@ -6,20 +6,9 @@ import { frameLevel, labelOffset } from '../view/layout.js';
 import { facing, walkFrame } from '../view/walk.js';
 import { WORLD_LOOK } from '../view/worlds.js';
 import { preloadAssets, worldLoaded } from './assets.js';
+import { DEPTH } from './depth.js';
+import * as effects from './effects.js';
 
-const DEPTH = {
-  ground: 0,
-  floor: 0.5,
-  path: 1,
-  decor: 2,
-  spot: 3,
-  range: 4,
-  enemy: 5,
-  tower: 6,
-  flying: 6.5,
-  shot: 7,
-  top: 8,
-};
 const ENEMY_VARIANTS = ['enemy_a', 'enemy_b', 'enemy_c'];
 // Drawn size of each sprite canvas, in world units.
 // `stride` is the distance walked between two poses.
@@ -218,18 +207,25 @@ export class LevelScene extends Phaser.Scene {
       this.app.ui.hud.toast('BOSS FINAL !');
       this.cameras.main.shake(350, 0.005);
     }
-    if (type === 'frost') this.burst(x, y, radius, 0x80d8ff);
-    if (type === 'blast') this.burst(x, y, radius, 0xff9a2e);
-    if (type === 'warp') this.warp(from, to);
-    if (type === 'chain') this.lightning(points);
+    if (type === 'frost') effects.frost(this, x, y, radius);
+    if (type === 'blast') effects.blast(this, x, y, radius);
+    if (type === 'warp') effects.warp(this, from, to);
+    if (type === 'chain') effects.lightning(this, points);
     if (type === 'shot') {
       this.fire(tower, target);
       this.play('shoot', 0.25);
     }
-    if (type === 'hit') this.play('impact', 0.3);
+    if (type === 'hit') {
+      this.play('impact', 0.3);
+      const struck = this.enemySprites.get(enemy);
+      if (struck) struck.flashUntil = this.time.now + 60;
+    }
     if (type === 'victory' || type === 'defeat') this.play(type, 0.8);
     if (type === 'kill') {
-      this.vanish(enemy);
+      const size = ENEMY_STYLE[enemy.final ? 'final' : enemy.type].size * this.size;
+      effects.vanish(this, this.enemySprites.get(enemy), enemy, size, () =>
+        this.app.ui.hud.bumpGold(),
+      );
       this.float(enemy.x, enemy.y - 12 * this.size, `+${enemy.gold}`, '#ffd84a', 17);
     }
     if (type === 'kill' && enemy.type === 'boss') this.app.ui.hud.toast('Boss vaincu !');
@@ -238,83 +234,6 @@ export class LevelScene extends Phaser.Scene {
       this.app.ui.hud.hurt();
       this.float(enemy.x, enemy.y, `-${enemy.livesCost}`, '#ff6b5e', 26);
     }
-  }
-
-  /** A fallen monster goes up in smoke and drops its gold. */
-  vanish({ x, y, type, final, gold }) {
-    const size = ENEMY_STYLE[final ? 'final' : type].size * this.size;
-    this.smoke(x, y, size, 0, 0);
-    for (let i = 0; i < 5; i++) {
-      const angle = (i / 5) * Math.PI * 2 + Math.random();
-      this.smoke(x, y, size * 0.45, Math.cos(angle) * size * 0.6, Math.sin(angle) * size * 0.4);
-    }
-    const count = final ? 9 : Phaser.Math.Clamp(Math.ceil(gold / 3), 1, 5);
-    for (let i = 0; i < count; i++) this.coin(x, y, size);
-  }
-
-  smoke(x, y, size, dx, dy) {
-    const cloud = this.add
-      .image(x, y, 'puff')
-      .setDisplaySize(size * 0.5, size * 0.5)
-      .setDepth(DEPTH.shot);
-    this.tweens.add({
-      targets: cloud,
-      x: x + dx,
-      y: y + dy - size * 0.2,
-      displayWidth: size * 1.1,
-      displayHeight: size * 1.1,
-      alpha: 0,
-      duration: 500,
-      ease: 'Quad.easeOut',
-      onComplete: () => cloud.destroy(),
-    });
-  }
-
-  /** Pops up, falls beside the body, then fades. */
-  coin(x, y, spread) {
-    const side = 18 * this.size;
-    const coin = this.add.image(x, y, 'coin').setDisplaySize(side, side).setDepth(DEPTH.top);
-    const fall = y + (0.15 + Math.random() * 0.25) * spread;
-    this.tweens.add({
-      targets: coin,
-      x: x + (Math.random() - 0.5) * spread * 1.3,
-      duration: 420,
-    });
-    this.tweens.chain({
-      targets: coin,
-      tweens: [
-        { y: y - (25 + Math.random() * 20) * this.size, duration: 210, ease: 'Quad.easeOut' },
-        { y: fall, duration: 210, ease: 'Quad.easeIn' },
-        { alpha: 0, delay: 500, duration: 300 },
-      ],
-      onComplete: () => coin.destroy(),
-    });
-  }
-
-  /** A short flash showing how far a slow or an explosion reaches. */
-  burst(x, y, radius, color) {
-    this.fade(this.add.circle(x, y, radius, color, 0.3).setDepth(DEPTH.range), 320);
-  }
-
-  /** Where an enemy left from and where it lands. */
-  warp(from, to) {
-    for (const point of [from, to]) this.burst(point.x, point.y, 24 * this.size, 0xd9a0ff);
-    const trail = this.add.graphics().setDepth(DEPTH.shot);
-    trail.lineStyle(4 * this.size, 0xd9a0ff, 0.8).lineBetween(from.x, from.y, to.x, to.y);
-    this.fade(trail, 260);
-  }
-
-  lightning(points) {
-    const bolt = this.add.graphics().setDepth(DEPTH.shot);
-    bolt.lineStyle(5 * this.size, 0xfff06a);
-    for (let i = 1; i < points.length; i++) {
-      bolt.lineBetween(points[i - 1].x, points[i - 1].y, points[i].x, points[i].y);
-    }
-    this.fade(bolt, 180);
-  }
-
-  fade(shape, duration) {
-    this.tweens.add({ targets: shape, alpha: 0, duration, onComplete: () => shape.destroy() });
   }
 
   float(x, y, text, color, size) {
@@ -344,8 +263,14 @@ export class LevelScene extends Phaser.Scene {
       spot.plus.setVisible(!tower && affordable);
       spot.base.setFillStyle(affordable ? 0xf3ead2 : 0xb9b09a);
       if (spot.tower !== tower) {
-        spot.body?.destroy();
-        spot.top?.destroy();
+        if (spot.tower && !tower) {
+          effects.sellOff(this, [spot.body, spot.top], spot.x, spot.y, () =>
+            this.app.ui.hud.bumpGold(),
+          );
+        } else {
+          spot.body?.destroy();
+          spot.top?.destroy();
+        }
         spot.pips?.destroy();
         spot.aura?.destroy();
         spot.aura = null;
@@ -358,12 +283,17 @@ export class LevelScene extends Phaser.Scene {
       if (!tower) return;
       const look = tower.element ? `tower_${tower.element}` : `tower_lvl${tower.level}`;
       if (spot.look !== look) {
+        const before = spot.look;
         spot.look = look;
         spot.body.setTexture(this.skin(`${look}_base`));
         spot.top.setTexture(this.skin(`${look}_top`));
         // Elements are round: only weapons point somewhere.
         if (!AIMED.includes(tower.element)) spot.top.setRotation(0);
         this.drawPips(spot, tower);
+        const parts = [spot.body, spot.top];
+        if (!before) effects.dropIn(this, parts, spot.x, spot.y);
+        else if (tower.element) effects.empower(this, tower.element, spot.x, spot.y);
+        else effects.improve(this, parts, spot.x, spot.y);
         // The towers inside this circle hit harder.
         if (tower.element === 'magic') {
           spot.aura = this.add
@@ -403,7 +333,18 @@ export class LevelScene extends Phaser.Scene {
   fire(tower, target) {
     const spot = this.spots.find((s) => s.tower === tower);
     if (!spot) return;
-    if (AIMED.includes(tower.element)) spot.top.setRotation(this.bearing(tower, target));
+    if (AIMED.includes(tower.element)) {
+      spot.top.setRotation(this.bearing(tower, target));
+      const angle = this.bearing(tower, target) - Math.PI / 2;
+      const reach = 28 * this.size;
+      effects.pop(
+        this,
+        spot.x + Math.cos(angle) * reach,
+        spot.y + Math.sin(angle) * reach,
+        18 * this.size,
+        90,
+      );
+    }
     const size = TOWER_SIZE * this.size;
     spot.top.setDisplaySize(size * 1.12, size * 1.12);
     this.time.delayedCall(70, () => spot.top.active && spot.top.setDisplaySize(size, size));
@@ -445,11 +386,12 @@ export class LevelScene extends Phaser.Scene {
         // Bosses are too big to walk under the towers.
         .setDepth(['eagle', 'boss'].includes(enemy.type) ? DEPTH.flying : DEPTH.enemy);
       sprite.walk = sprite.texture.key;
+      sprite.once('destroy', () => sprite.flame?.destroy());
       return sprite;
     });
     for (const [enemy, sprite] of this.enemySprites) this.animate(enemy, sprite);
     this.overlay.clear();
-    for (const enemy of enemies) this.drawStatus(enemy);
+    for (const enemy of enemies) this.drawStatus(enemy, this.enemySprites.get(enemy));
   }
 
   /** Turns a monster where its road leads and moves its legs as it goes. */
@@ -462,24 +404,35 @@ export class LevelScene extends Phaser.Scene {
       sprite.setDisplaySize(size * this.size, size * this.size);
     }
     if (enemy.hidden) return;
+    // White for an instant when struck, blue while frozen.
+    const look = sprite.flashUntil > this.time.now ? 'struck' : enemy.slowTime > 0 ? 'cold' : '';
+    if (sprite.look !== look) {
+      sprite.look = look;
+      if (look === 'struck') effects.fillWhite(sprite);
+      else effects.tint(sprite, look === 'cold' ? 0x9fd8ff : null);
+    }
     const ahead = enemy.route.sample(enemy.progress + 4);
     const behind = enemy.route.sample(enemy.progress - 4);
     const { row, flip } = facing(ahead.x - behind.x, ahead.y - behind.y);
     sprite.setFrame(walkFrame(row, enemy.progress, stride)).setFlipX(flip);
   }
 
-  /** Rings for the effects in progress, and the health bar once hurt. */
-  drawStatus(enemy) {
-    if (enemy.hidden) return;
+  /** Flames and frost on those that suffer them, and the health bar once hurt. */
+  drawStatus(enemy, sprite) {
     const k = this.size;
-    const boss = enemy.type === 'boss';
     const size = ENEMY_STYLE[enemy.final ? 'final' : enemy.type].size;
-    const ring = size * 0.38 * k;
+    this.flame(enemy, sprite, size);
+    if (enemy.hidden) return;
     if (enemy.slowTime > 0) {
-      this.overlay.lineStyle(3, 0x80d8ff).strokeCircle(enemy.x, enemy.y, ring);
-    }
-    if (enemy.dotTime > 0) {
-      this.overlay.lineStyle(3, 0xff7319).strokeCircle(enemy.x, enemy.y, ring + 4);
+      // Flakes turning around the frozen.
+      const turn = this.time.now / 400;
+      for (let i = 0; i < 3; i++) {
+        const a = turn + (i * Math.PI * 2) / 3;
+        const x = enemy.x + Math.cos(a) * size * 0.34 * k;
+        const y = enemy.y - 4 * k + Math.sin(a) * size * 0.13 * k;
+        this.overlay.fillStyle(0x1d1b26).fillCircle(x, y, 3.8 * k);
+        this.overlay.fillStyle(0xffffff).fillCircle(x, y, 2.4 * k);
+      }
     }
     if (enemy.affinity) {
       this.mark(enemy.affinity.mark, enemy.x + size * 0.34 * k, enemy.y - size * 0.3 * k, k);
@@ -498,11 +451,44 @@ export class LevelScene extends Phaser.Scene {
         .fillRect(px - 5.5, py - 2, 11, 4)
         .fillRect(px - 2, py - 5.5, 4, 11);
     }
-    const width = (enemy.final ? 80 : boss ? 52 : 32) * k;
+    this.healthBar(enemy, size);
+  }
+
+  /** A flickering flame on the head of a burning monster. */
+  flame(enemy, sprite, size) {
+    if (!sprite) return;
+    const burning = enemy.dotTime > 0 && !enemy.hidden;
+    if (!burning) {
+      sprite.flame?.setVisible(false);
+      return;
+    }
+    const k = this.size;
+    sprite.flame ??= this.add.image(0, 0, 'status_flame').setDepth(DEPTH.shot);
+    const flicker = 1 + 0.14 * Math.sin(this.time.now / 60);
+    sprite.flame
+      .setVisible(true)
+      .setPosition(enemy.x + size * 0.2 * k, enemy.y - size * 0.28 * k)
+      .setDisplaySize(22 * k * flicker, (22 * k) / flicker);
+  }
+
+  /** Rounded and outlined: green, then yellow, then red. */
+  healthBar(enemy, size) {
+    const k = this.size;
+    const share = Math.max(enemy.hp / enemy.maxHp, 0);
+    const width = (enemy.final ? 80 : enemy.type === 'boss' ? 52 : 34) * k;
+    const height = 7 * k;
     const x = enemy.x - width / 2;
-    const y = enemy.y - size * 0.5 * k;
-    this.overlay.fillStyle(0x1a1f2e).fillRect(x - 1, y - 1, width + 2, 7);
-    this.overlay.fillStyle(0x5ee06a).fillRect(x, y, width * Math.max(enemy.hp / enemy.maxHp, 0), 5);
+    const y = enemy.y - size * 0.55 * k;
+    const color = share > 0.6 ? 0x5ee06a : share > 0.3 ? 0xffd84a : 0xff6b5e;
+    this.overlay
+      .fillStyle(0x1d1b26)
+      .fillRoundedRect(x - 2 * k, y - 2 * k, width + 4 * k, height + 4 * k, 4 * k);
+    this.overlay.fillStyle(0x3a3546).fillRoundedRect(x, y, width, height, 2.5 * k);
+    if (share > 0) {
+      this.overlay
+        .fillStyle(color)
+        .fillRoundedRect(x, y, Math.max(width * share, 5 * k), height, 2.5 * k);
+    }
   }
 
   /** Marks the creatures of an element: snowflake, drop of water or flame. */
