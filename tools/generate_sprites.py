@@ -947,6 +947,34 @@ def snow(r):
     return tuft(305, 0.85) + tuft(140, 0.65)
 
 
+# Where the monsters strolling on a map cannot go, as ellipses (x, y, rx, ry). Filled by the map
+# being drawn.
+SOLID = []
+# Low enough to be walked through.
+PASSABLE = {"flowers", "mushroom_a", "fern_a", "snowdrift", "wheat", "wheat_b", "sunflowers", "flowers_p", "cattails", "lilypads", "bubbles", "ash_pile"}
+
+
+def footprint(build, x, y, scale):
+    """Notes that a piece of scenery drawn at (x, y) is in the way."""
+    if build.__name__ not in PASSABLE:
+        SOLID.append((round(x), round(y + 8 * scale), round(62 * scale + 12), round(56 * scale + 10)))
+
+
+def pool_of(x, y, rx, ry):
+    SOLID.append((round(x), round(y), round(rx + 22), round(ry + 16)))
+
+
+def river(start, *curves):
+    """Circles along a chain of Bézier curves, each given by its two controls and its end."""
+    at = start
+    for c1, c2, end in curves:
+        for i in range(25):
+            t, u = i / 24, 1 - i / 24
+            x, y = (u**3 * at[k] + 3 * u * u * t * c1[k] + 3 * u * t * t * c2[k] + t**3 * end[k] for k in (0, 1))
+            SOLID.append((round(x), round(y), 40, 34))
+        at = end
+
+
 def map_mountain():
     data = json.loads((ROOT / "src/data/levels.json").read_text())["worlds"][1]
     boss = data["mapBoss"]
@@ -968,6 +996,7 @@ def map_mountain():
         if not free(x, y, gap) or any(math.hypot(x - px, y - py) < spacing for px, py, _ in pieces):
             return False
         flip = -scale if rng.random() < 0.5 else scale
+        footprint(build, x, y, scale)
         pieces.append((x, y, f'<g transform="translate({x:.0f} {y:.0f}) scale({flip:.2f} {scale:.2f}) translate(-80 -80)">{build()}</g>'))
         return True
 
@@ -1002,6 +1031,7 @@ def map_mountain():
         for _ in range(55)
     )
     px, py, prx, pry = lake
+    pool_of(px, py, prx, pry)
     water = (
         ellipse(px, py, prx + 9, pry + 9, "#ffffff", stroke="none") + ellipse(px, py, prx, pry, "#a9ddf2")
         + path(f"M{px - 70} {py - 8} L{px - 30} {py + 6} L{px - 6} {py - 6} M{px + 24} {py + 14} L{px + 60} {py - 4}", stroke="#ffffff", width=4)
@@ -1054,6 +1084,7 @@ def map_forest():
         if not free(x, y, gap) or any(math.hypot(x - px, y - py) < spacing for px, py, _ in pieces):
             return False
         flip = -scale if rng.random() < 0.5 else scale
+        footprint(build, x, y, scale)
         pieces.append((x, y, f'<g transform="translate({x:.0f} {y:.0f}) scale({flip:.2f} {scale:.2f}) translate(-80 -80)">{build()}</g>'))
         return True
 
@@ -1098,6 +1129,7 @@ def map_forest():
         f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{r + 34:.0f}" ry="{r * 0.7 + 30:.0f}" fill="#3f6b32" opacity="0.38"/>' for x, y, r in groves
     )
     px, py, prx, pry = pond
+    pool_of(px, py, prx, pry)
     water = (
         ellipse(px, py, prx + 9, pry + 9, "#c9b98a", stroke="none")
         + ellipse(px, py, prx, pry, "#62b4d8")
@@ -1500,10 +1532,12 @@ def landscape(data, seed, ground, patches, lair, big, medium, small, extra="", w
         if not free(x, y, gap) or any(math.hypot(x - px, y - py) < spacing for px, py, _ in pieces):
             return False
         flip = -scale if rng.random() < 0.5 and build not in (cart, windmill) else scale
+        footprint(build, x, y, scale)
         pieces.append((x, y, f'<g transform="translate({x:.0f} {y:.0f}) scale({flip:.2f} {scale:.2f}) translate(-80 -80)">{build()}</g>'))
         return True
 
     for build, x, y in landmarks:
+        footprint(build, x, y, 0.95)
         pieces.append((x, y, f'<g transform="translate({x} {y}) scale(0.95) translate(-80 -80)">{build()}</g>'))
     centres = []
     for _ in range(2500):
@@ -1534,6 +1568,7 @@ def landscape(data, seed, ground, patches, lair, big, medium, small, extra="", w
     pool = ""
     if water:
         px, py, prx, pry, fill, rim = water
+        pool_of(px, py, prx, pry)
         pool = ellipse(px, py, prx + 9, pry + 9, rim, stroke="none") + ellipse(px, py, prx, pry, fill) + ellipse(px - prx * 0.3, py - pry * 0.3, prx * 0.3, pry * 0.18, "#ffffff", stroke="none", extra='opacity="0.45"')
     den = ellipse(boss[0], boss[1] + 18, 128, 100, lair, stroke="none", extra='opacity="0.8"') + ellipse(boss[0], boss[1] + 26, 96, 72, "#000000", stroke="none", extra='opacity="0.22"')
     return f'<rect width="1280" height="720" fill="{ground}"/>{spots}{extra}{den}{pool}' + "".join(p[2] for p in pieces)
@@ -1847,9 +1882,12 @@ def lily(r):
 
 def map_swamp():
     data = json.loads((ROOT / "src/data/levels.json").read_text())["worlds"][3]
+    spots = ((220, 170, 130, 62), (540, 610, 150, 58), (800, 150, 120, 56), (1110, 540, 130, 80), (100, 640, 90, 44), (420, 130, 80, 38))
+    for spot in spots:
+        pool_of(*spot)
     pools = "".join(
         ellipse(x, y, rx, ry, "#4f8490", stroke="#3f5a44", width=8) + ellipse(x - rx * 0.3, y - ry * 0.3, rx * 0.3, ry * 0.18, "#a9d6dc", stroke="none", extra='opacity="0.6"')
-        for x, y, rx, ry in ((220, 170, 130, 62), (540, 610, 150, 58), (800, 150, 120, 56), (1110, 540, 130, 80), (100, 640, 90, 44), (420, 130, 80, 38))
+        for x, y, rx, ry in spots
     )
     return landscape(
         data, seed=11, ground="#728560", patches=("#849a6c", "#5e6f4e"), lair="#4a5a3c", extra=pools,
@@ -2104,6 +2142,9 @@ def map_volcano():
         path(d, stroke="#3a2226", width=46) + path(d, stroke="#f2601c", width=32) + path(d, stroke="#ffb02e", width=12)
         for d in ("M-20 190 C140 230 200 120 360 160 S560 60 620 -20", "M520 740 C560 620 720 640 780 560 S1020 620 1100 520 S1220 500 1300 430")
     )
+    # The same curves: an S command mirrors the control point before it.
+    river((-20, 190), ((140, 230), (200, 120), (360, 160)), ((520, 200), (560, 60), (620, -20)))
+    river((520, 740), ((560, 620), (720, 640), (780, 560)), ((840, 480), (1020, 620), (1100, 520)), ((1180, 420), (1220, 500), (1300, 430)))
     return landscape(
         data, seed=13, ground="#64505a", patches=("#76606a", "#4d3c46"), lair="#3a2830", extra=rivers,
         big=(basalt, obsidian, cone), medium=(charred_tree, charred_tree, vent), small=(ash_pile, ember_crystal, lava_pool, obsidian, ash_pile),
@@ -2157,17 +2198,8 @@ def placed(body, x, y, size, canvas=128):
     return f'<svg x="{x}" y="{y}" width="{size}" height="{size}" viewBox="0 0 {canvas} {canvas}" overflow="visible">{body}</svg>'
 
 
-def walker(build, x, y, size, view="side", step=1):
-    """A creature caught mid stride, heading right."""
-    global VIEW, STEP
-    VIEW, STEP = view, step
-    body = build()
-    VIEW, STEP = "still", 0
-    return placed(body, x, y, size)
-
-
 def title_scene():
-    """Behind the first screen: the road, the monsters on their way and the towers waiting."""
+    """Behind the first screen: the road and the towers waiting. The game adds the monsters."""
     global ACCENT
     ACCENT = moss
     grass = '<rect width="1280" height="720" fill="#86ad55"/>'
@@ -2192,13 +2224,8 @@ def title_scene():
         return placed(base, x, y, size) + placed(f'<g transform="rotate({turn} 64 64)">{top}</g>', x, y, size)
 
     towers = tower(tower_lvl2, 110, 330, 190, 140) + tower(tower_ice, 1000, 320, 180) + tower(tower_fire, 250, 440, 150) + tower(tower_lvl1, 910, 448, 150, 215)
-    march = (
-        walker(enemy_a, 70, 535, 140) + walker(enemy_b, 230, 540, 140, step=-1) + walker(enemy_fast, 400, 570, 140)
-        + walker(enemy_c, 560, 550, 140) + walker(enemy_armored, 720, 535, 140, step=-1) + walker(enemy_boss, 900, 490, 210)
-        + walker(enemy_swarm, 1120, 500, 100, view="frontside")
-    )
     scenery = placed(bush(), 30, 640, 110, 160) + placed(rock_a(), 1160, 650, 100, 160) + placed(flowers(), 640, 650, 90, 160) + placed(mushroom_a(), 360, 640, 80, 160)
-    return grass + patches + forest + track + towers + march + scenery
+    return grass + patches + forest + track + towers + scenery
 
 
 def write_map(folder, name, landscape):
@@ -2215,6 +2242,7 @@ def main():
         "swamp": (lily, SWAMP_ENEMIES, SWAMP_DECOR, map_swamp),
         "volcano": (ember, VOLCANO_ENEMIES, VOLCANO_DECOR, map_volcano),
     }
+    solid = {}
     for world, (accent, enemies, decor, landscape) in worlds.items():
         folder = OUT / world
         ACCENT = accent
@@ -2229,11 +2257,15 @@ def main():
                 (folder / "walk" / f"{name}.svg").write_text(walk_sheet(build, 224 if name == "enemy_final" else 160))
         for build in decor:
             write(folder / "decor", build.__name__, 160, build)
+        SOLID.clear()
         write_map(folder / "maps", f"map_{world}", landscape())
+        boss = json.loads((ROOT / "src/data/levels.json").read_text())["worlds"][list(worlds).index(world)]["mapBoss"]
+        solid[world] = [*SOLID, (boss[0], boss[1] + 20, 130, 100)]
         print(f"{world}: {len(enemies)} enemies, {len(decor)} pieces of scenery")
     for build in SPRITES["shots"][1] + [shot_sniper, shot_bomb, shot_teleport, shot_magic, puff]:
         write(OUT / "shots", build.__name__, 128, build)
     (OUT / "ui" / "title.svg").write_text(document(1280, title_scene(), 720))
+    (ROOT / "src/data/scenery.json").write_text(json.dumps(solid, separators=(",", ":")) + "\n")
 
 
 if __name__ == "__main__":

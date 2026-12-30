@@ -1431,3 +1431,21 @@ button.about {
 .menu[data-menu='guide'] > :not(.topics) {
   flex-shrink: 0;
 }
+
+/* Monsters strolling behind the buttons. */
+.strollers,
+.menu.title > .strollers {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.strollers i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-size: 300% 500%;
+}
