@@ -7,6 +7,7 @@ import {
   createProfile,
   isLevelUnlocked,
 } from './core/profile.js';
+import { canEvolve } from './core/tower.js';
 import { medalCount } from './core/achievements.js';
 import { levelCards, markSeen, unlockedCards, unseen } from './core/tutorial.js';
 import levels from './data/levels.json';
@@ -53,6 +54,8 @@ const app = {
   session: null,
   // Kept from one level to the next.
   speed: 1,
+  // A new world has just opened and its map has not been shown yet.
+  arriving: false,
 };
 
 const persist = () => saves.save(app.slot, app.profile);
@@ -74,6 +77,14 @@ function setMuted(muted) {
 function redraw() {
   const scene = app.game?.scene.getScene('level');
   if (scene?.sys.isActive()) scene.scene.restart();
+}
+
+/** A first victory on the last level of a world leads to the next one, whatever comes after. */
+function reachNewWorld() {
+  const { session } = app;
+  if (!session?.world.victory || !session.opens) return;
+  app.worldId = session.opens.id;
+  app.arriving = true;
 }
 
 /** Shows the cards not read yet among `ids`, and remembers each one once read. */
@@ -167,6 +178,15 @@ function onSpot(method, ...args) {
   session.selected = null;
 }
 
+// The next choice appears under the finger: a double tap must not buy it too.
+let chosenAt = 0;
+function tooSoon() {
+  const now = performance.now();
+  if (now - chosenAt < 350) return true;
+  chosenAt = now;
+  return false;
+}
+
 /** Applies a purchase to the profile and redraws the upgrade screen. */
 function buy(purchase) {
   if (purchase(app.profile)) persist();
@@ -196,10 +216,17 @@ app.ui = createUI(document.querySelector('#ui'), {
   slots: showSlots,
   // Leaving the last level of a world for the first time leads to the next one.
   map() {
-    const { session } = app;
-    const opened = session?.world.victory ? session.opens : null;
-    if (opened) app.worldId = opened.id;
-    showMap(opened ? { entering: 'right', announce: true } : {});
+    reachNewWorld();
+    const { arriving } = app;
+    app.arriving = false;
+    showMap(arriving ? { entering: 'right', announce: true } : {});
+  },
+  // From the result of a level straight to the market.
+  shop() {
+    reachNewWorld();
+    leaveLevel();
+    setBackdrop(app.worldId);
+    app.ui.menus.upgrades(app.profile);
   },
   world(id) {
     const from = WORLDS.findIndex((w) => w.id === app.worldId);
@@ -255,11 +282,20 @@ app.ui = createUI(document.querySelector('#ui'), {
   },
   'next-wave': () => app.session.world.callNextWave(),
   build: () => onSpot('build'),
-  evolve: () => onSpot('evolve'),
+  // The menu stays for what comes next, unless there is nothing left to choose.
+  evolve() {
+    const { session } = app;
+    if (session.selected === null || tooSoon()) return;
+    session.world.evolve(session.selected);
+    const tower = session.world.towers[session.selected];
+    if (!canEvolve(tower) && !session.unlockedElements.length) session.selected = null;
+  },
   // Selling takes a second tap, so that a slip does not lose a tower.
   'ask-sell': () => app.ui.hud.askSell(app.session.selected),
   sell: () => onSpot('sell'),
-  element: (id) => onSpot('specialize', id),
+  element(id) {
+    if (!tooSoon()) onSpot('specialize', id);
+  },
 });
 
 app.ui.hud.setMusic(musicLabel());

@@ -197,9 +197,8 @@ export function createMenus(root) {
            ${button('slots', 'Menu')}${button('music', musicLabel)}${button('guide', 'Aide')}
          </div>
          <div class="corner right">
-           <span class="stat">${diamonds(profile.diamonds)}</span>
            ${button('achievements', `Succès${medalsBadge}`)}
-           ${button('upgrades', 'Améliorations')}
+           ${button('upgrades', `Améliorations ${diamonds(profile.diamonds)}`)}
          </div>`,
         entering ? `from-${entering}` : '',
       );
