@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import SOLID from '../../src/data/scenery.json' with { type: 'json' };
 import {
-  AREA,
+  createGround,
   createMarcher,
   createStroller,
   roadY,
@@ -12,19 +13,25 @@ import {
 const seeded = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 describe('monsters between the levels', () => {
-  it('wander about without leaving the picture, each their own way', () => {
-    const random = seeded(3);
-    const strollers = [0, 1, 2].map((lane) => createStroller(random, lane, 3));
-    const visited = strollers.map(() => new Set());
-    for (let i = 0; i < 60 * 300; i++) {
-      strollers.forEach((stroller, k) => {
-        stepStroller(stroller, 1 / 60, random);
-        expect(stroller.x >= AREA.left && stroller.x <= AREA.right).toBe(true);
-        expect(stroller.y >= AREA.top && stroller.y <= AREA.bottom).toBe(true);
-        visited[k].add(`${Math.round(stroller.x / 200)},${Math.round(stroller.y / 150)}`);
-      });
+  it('wander each their own way, never through a mountain, a wood or water', () => {
+    for (const [world, obstacles] of Object.entries(SOLID)) {
+      const ground = createGround(obstacles);
+      expect(ground.roomy.length, world).toBeGreaterThan(80);
+      const random = seeded(3);
+      const strollers = [0, 1, 2, 3, 4].map((lane) => createStroller(random, ground, lane, 5));
+      const visited = new Set();
+      let inTheWay = 0;
+      for (let i = 0; i < 60 * 240; i++) {
+        strollers.forEach((stroller, k) => {
+          stepStroller(stroller, 1 / 60, ground, random);
+          if (!ground.open(stroller.x, stroller.y)) inTheWay++;
+          visited.add(`${k}:${Math.round(stroller.x / 120)},${Math.round(stroller.y / 100)}`);
+        });
+      }
+      expect(inTheWay, world).toBe(0);
+      // They really move about.
+      expect(visited.size, world).toBeGreaterThan(25);
     }
-    for (const places of visited) expect(places.size).toBeGreaterThan(6);
   });
 
   it('march along the title road and come round again', () => {

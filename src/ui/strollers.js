@@ -1,5 +1,13 @@
+import SOLID from '../data/scenery.json';
 import { facing, walkFrame } from '../view/walk.js';
-import { createMarcher, createStroller, roadY, stepMarcher, stepStroller } from '../view/wander.js';
+import {
+  createGround,
+  createMarcher,
+  createStroller,
+  roadY,
+  stepMarcher,
+  stepStroller,
+} from '../view/wander.js';
 
 const SHEETS = Object.fromEntries(
   Object.entries(
@@ -15,6 +23,9 @@ const SHEETS = Object.fromEntries(
 );
 // Bosses stay where they are on the maps, and splinters only come from a blob.
 const NOT_WANDERING = ['final', 'boss', 'splitlet'];
+// These pass over mountains, woods and water.
+const FLYING = ['swarm', 'eagle', 'swamp/fast'];
+const flies = (world, name) => FLYING.includes(name) || FLYING.includes(`${world}/${name}`);
 const PARADE = ['a', 'b', 'fast', 'c', 'armored', 'boss', 'swarm'];
 // Widths as shares of the screen, in cqw.
 const SIZES = { swarm: 5, fast: 6, boss: 11, eagle: 8 };
@@ -49,24 +60,30 @@ function sprite(container, world, name) {
  */
 export function animateStrollers(container, world, { march = false } = {}) {
   const names = march ? PARADE : namesOf(world);
-  const actors = names.map((name, i) => ({
-    draw: sprite(container, world, name),
-    state: march
-      ? createMarcher(Math.random, i, names.length)
-      : createStroller(Math.random, i, names.length),
-  }));
+  const land = march ? null : createGround(SOLID[world]);
+  const sky = march ? null : createGround();
+  const actors = names.map((name, i) => {
+    const ground = !march && flies(world, name) ? sky : land;
+    return {
+      draw: sprite(container, world, name),
+      ground,
+      state: march
+        ? createMarcher(Math.random, i, names.length)
+        : createStroller(Math.random, ground, i, names.length),
+    };
+  });
   let last = null;
   function frame(time) {
     if (!container.isConnected) return;
     const dt = last === null ? 0 : Math.min((time - last) / 1000, 0.1);
     last = time;
-    for (const { draw, state } of actors) {
+    for (const { draw, state, ground } of actors) {
       if (march) {
         stepMarcher(state, dt);
         const { x, offset, walked } = state;
         draw(x, roadY(x) + offset, 20, roadY(x + 20) - roadY(x), walked, false);
       } else {
-        stepStroller(state, dt, Math.random);
+        stepStroller(state, dt, ground, Math.random);
         const { x, y, dx, dy, walked, pause } = state;
         draw(x, y, dx, dy, walked, pause > 0);
       }
