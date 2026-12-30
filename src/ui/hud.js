@@ -56,7 +56,11 @@ const TEMPLATE = `
     <p data-field="summary"></p>
     <p data-field="medals"></p>
     ${button('next-level', 'Niveau suivant ▶', { extra: 'class="go" data-field="next"' })}
-    <div class="row">${button('restart', 'Rejouer')}${button('map', 'Carte')}</div>
+    <div class="row">
+      ${button('restart', 'Rejouer')}
+      ${button('shop', 'Améliorations', { extra: 'data-field="shop"' })}
+      ${button('map', 'Carte')}
+    </div>
   </section>
 `;
 
@@ -234,6 +238,8 @@ export function createHud(root) {
             : 'Essaie une autre place pour tes tours !',
         );
         screen('end').classList.toggle('won', world.victory);
+        // What there is to spend, on the way to the market.
+        field('shop').innerHTML = `Améliorations ${diamonds(session.diamonds())}`;
         field('party').innerHTML = celebration(world.victory, session.level.world);
         const won = newMedals.map(medalName).join(', ');
         write(field('medals'), won ? `🏅 ${won}` : '');

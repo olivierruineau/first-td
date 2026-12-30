@@ -18,6 +18,8 @@ export function createSession(level, profile, onProgress = () => {}) {
     level,
     world,
     unlockedElements: elements,
+    /** Diamonds in the purse of whoever is playing. */
+    diamonds: () => profile.diamonds,
     /** Elements this victory has just made available. */
     newElements: [],
     /** Medals earned during this play. */

@@ -1628,3 +1628,13 @@ body {
   background-position: center;
   background-size: cover;
 }
+
+/* Three choices side by side under the result. */
+[data-screen='end'] .row {
+  gap: 1cqw;
+}
+
+[data-screen='end'] .row button {
+  min-width: 6em;
+  white-space: nowrap;
+}
