@@ -1657,3 +1657,7 @@ button.export {
 .menu.title > button.export {
   position: absolute;
 }
+
+[data-screen='end'] [data-field='summary'] {
+  max-width: 82%;
+}
