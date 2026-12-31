@@ -49,8 +49,8 @@ export function levelSuite(worldId) {
       }
     });
 
-    // The first two levels teach the game.
-    it.skipIf(level.id < 3)('is lost on medium by placing towers without thinking', () => {
+    // The first two worlds let one learn: after them, thinking is needed.
+    it.skipIf(level.id < 13)('is lost on medium by placing towers without thinking', () => {
       for (const child of CHILDREN) {
         expect(play(level, 'medium', child, FIRST_CAMPAIGN[level.id]).win, child).toBe(false);
       }

@@ -4,3 +4,5 @@ build/sw.template.js
 src/data/scenery.json
 # Written by tools/difficulty.mjs.
 tests/support/strategies.json
+# Recorded games.
+tests/support/real-plays.json
