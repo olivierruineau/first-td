@@ -25,9 +25,11 @@ import { animateStrollers } from './strollers.js';
 import { CARDS } from './tutorialCards.js';
 
 import TITLE from '../../assets/sprites/ui/title.svg?url';
+import WORKSHOP from '../../assets/sprites/ui/workshop.svg?url';
 
 const STROLLERS = '<div class="strollers" aria-hidden="true"></div>';
 const BACKDROP = `<img class="backdrop" src="${TITLE}" alt="" />${STROLLERS}`;
+const dimmed = (picture, shade) => `<img class="backdrop ${shade}" src="${picture}" alt="" />`;
 const LOGO = '<h1 class="logo"><span>First</span> <span>TD</span></h1>';
 
 // The frame of the map drawings, in which levels.json places the levels and the final boss.
@@ -92,7 +94,7 @@ export function createMenus(root) {
     },
 
     /** `profiles` holds one profile or null per save slot. */
-    slots(profiles) {
+    slots(profiles, plays = 0) {
       const rows = profiles.map((profile, i) => {
         const slot = i + 1;
         const count = profile?.completedLevels.length;
@@ -104,7 +106,10 @@ export function createMenus(root) {
           : '';
         return `<div class="row">${button('pick', label, { value: slot, extra: 'class="slot"' })}${remove}</div>`;
       });
-      show('slots', `${BACKDROP}${LOGO}${rows.join('')}`, 'title');
+      const save = plays
+        ? button('export', `Envoyer les parties jouées (${plays})`, { extra: 'class="export"' })
+        : '';
+      show('slots', `${BACKDROP}${LOGO}${rows.join('')}${save}`, 'title');
       enliven('forest', { march: true });
     },
 
@@ -206,20 +211,20 @@ export function createMenus(root) {
     },
 
     /** Every card read so far, to read again. */
-    guide(seen) {
+    guide(seen, world) {
       const cards = Object.entries(CARDS)
         .filter(([id]) => seen.includes(id))
         .map(([id, { title }]) => button('card', title, { value: id }));
       show(
         'guide',
-        `<h1>Aide</h1>
+        `${dimmed(MAPS[world], 'far')}<h1>Aide</h1>
          <div class="topics">${cards.join('') || '<p>Joue un niveau pour découvrir le jeu !</p>'}</div>
          ${button('map', 'Retour à la carte')}`,
       );
     },
 
-    achievements(profile) {
-      show('achievements', achievementsPage(profile));
+    achievements(profile, world) {
+      show('achievements', dimmed(MAPS[world], 'far') + achievementsPage(profile));
     },
 
     upgrades(profile) {
@@ -274,7 +279,7 @@ export function createMenus(root) {
         .join('');
       show(
         'upgrades',
-        `<div class="row heading">
+        `${dimmed(WORKSHOP, 'near')}<div class="row heading">
            ${button('map', '‹ Carte')}
            <h1>Améliorations</h1>
            <span class="stat">${diamonds(profile.diamonds)}</span>

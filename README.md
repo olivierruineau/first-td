@@ -42,6 +42,12 @@ passé ; monstres, tours, or et vagues en avance sont comptés depuis leur arriv
 Police Fredoka (licence OFL, paquet `@fontsource/fredoka`). Les couleurs de l'interface sont les
 variables en tête de `src/ui/style.css`.
 
+## Rejouer des parties
+
+L'application garde les 120 dernières parties (actions du joueur) sur l'appareil. Le bouton « Envoyer
+les parties jouées » de l'accueil en fait un fichier, que `node tools/replay.mjs <fichier>` rejoue à
+l'identique : vies perdues par vague, pouvoirs choisis, or inemployé (`--details` pour chaque action).
+
 ## Installer sur un téléphone
 
 - Android (Chrome) : menu ⋮ puis « Installer l'application ».

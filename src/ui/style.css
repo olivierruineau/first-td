@@ -1209,13 +1209,20 @@ button.about {
     0 0.35em 0 rgb(29 27 38 / 60%);
 }
 
-/* Market, achievements and help: the forest behind, dimmed, and signs and parchments on it. */
-.menu[data-menu='upgrades'],
-.menu[data-menu='achievements'],
-.menu[data-menu='guide'] {
-  background:
-    linear-gradient(rgb(29 36 28 / 82%), rgb(29 36 28 / 82%)),
-    url('../../assets/sprites/ui/title.svg') center / cover;
+/* Market, achievements and help stand before a picture, dimmed so that the signs stand out. */
+.menu > .backdrop.near,
+.menu > .backdrop.far {
+  filter: brightness(0.55);
+}
+
+.menu > .backdrop.far {
+  filter: brightness(0.35);
+}
+
+.menu[data-menu='upgrades'] > :not(.backdrop),
+.menu[data-menu='achievements'] > :not(.backdrop),
+.menu[data-menu='guide'] > :not(.backdrop) {
+  position: relative;
 }
 
 .heading h1 {
@@ -1637,4 +1644,16 @@ body {
 [data-screen='end'] .row button {
   min-width: 6em;
   white-space: nowrap;
+}
+
+/* For whoever wants to study how the games went. */
+button.export {
+  position: absolute;
+  right: 1.5cqw;
+  bottom: 1.5cqw;
+  font-size: 0.8em;
+}
+
+.menu.title > button.export {
+  position: absolute;
 }
