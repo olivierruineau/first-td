@@ -119,7 +119,8 @@ export function createWorld(level, options = {}) {
     const type = stats.type ?? 'standard';
     const enemy = createEnemy(type === 'eagle' ? flight : path, {
       ...stats,
-      hp: stats.hp * DIFFICULTY_HP[difficulty] * hpScale,
+      // Most levels set their own toughness: see tools/difficulty.mjs.
+      hp: stats.hp * (level.hp?.[difficulty] ?? DIFFICULTY_HP[difficulty]) * hpScale,
       affinity: affinities[type],
     });
     world.enemies.push(enemy);

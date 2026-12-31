@@ -8,19 +8,21 @@ import { createSession } from '../../src/game/session.js';
 describe('replay', () => {
   it('sees a whole play again from what the player did', () => {
     const level = levels.levels[2];
-    const profile = { ...createProfile(), completedLevels: [1, 2], upgradeLevel: 1 };
+    const profile = { ...createProfile('simple'), completedLevels: [1, 2], upgradeLevel: 1 };
     const session = createSession(level, profile);
     session.speed = 2;
     for (let frame = 0; !session.world.ended && frame < 60 * 600; frame++) {
+      // One purchase at a time, the first tower going all the way first.
       if (frame % 90 === 0) {
-        const spot = (frame / 90) % level.spots.length;
-        session.world.build(spot);
-        session.world.evolve(spot);
-        session.world.evolve(spot);
-        session.world.specialize(spot, 'ice');
+        level.spots.some(
+          (_, spot) =>
+            session.world.specialize(spot, 'ice') ||
+            session.world.evolve(spot) ||
+            session.world.build(spot),
+        );
         session.world.callNextWave();
       }
-      if (frame === 900) session.world.sell(0);
+      if (frame === 2700) session.world.sell(0);
       session.advance(1 / 60);
     }
     const entry = session.takeReplay();

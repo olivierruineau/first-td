@@ -106,7 +106,11 @@
           }
         }
       ],
-      "world": "forest"
+      "world": "forest",
+      "hp": {
+        "medium": 1.5,
+        "hard": 1.8
+      }
     },
     {
       "id": 2,
@@ -228,7 +232,11 @@
           }
         }
       ],
-      "world": "forest"
+      "world": "forest",
+      "hp": {
+        "medium": 1.42,
+        "hard": 1.65
+      }
     },
     {
       "id": 3,
@@ -367,7 +375,12 @@
           }
         }
       ],
-      "world": "forest"
+      "world": "forest",
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.67,
+        "hard": 1.87
+      }
     },
     {
       "id": 4,
@@ -532,7 +545,12 @@
           }
         }
       ],
-      "world": "forest"
+      "world": "forest",
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.78,
+        "hard": 1.99
+      }
     },
     {
       "id": 5,
@@ -731,7 +749,12 @@
           }
         }
       ],
-      "world": "forest"
+      "world": "forest",
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.72,
+        "hard": 1.92
+      }
     },
     {
       "id": 6,
@@ -927,7 +950,12 @@
           }
         }
       ],
-      "world": "forest"
+      "world": "forest",
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.44,
+        "hard": 1.61
+      }
     },
     {
       "id": 7,
@@ -1080,7 +1108,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.58,
+        "hard": 1.83
+      }
     },
     {
       "id": 8,
@@ -1255,7 +1288,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.74,
+        "hard": 2.01
+      }
     },
     {
       "id": 9,
@@ -1423,7 +1461,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.37,
+        "hard": 1.53
+      }
     },
     {
       "id": 10,
@@ -1619,7 +1662,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.82,
+        "hard": 2.11
+      }
     },
     {
       "id": 11,
@@ -1831,7 +1879,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.31,
+        "hard": 1.47
+      }
     },
     {
       "id": 12,
@@ -2050,7 +2103,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.17,
+        "hard": 1.31
+      }
     },
     {
       "id": 13,
@@ -2225,7 +2283,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.82,
+        "hard": 2.1
+      }
     },
     {
       "id": 14,
@@ -2394,7 +2457,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.42,
+        "hard": 1.61
+      }
     },
     {
       "id": 15,
@@ -2569,7 +2637,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.5,
+        "hard": 1.73
+      }
     },
     {
       "id": 16,
@@ -2752,7 +2825,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.78,
+        "hard": 2.23
+      }
     },
     {
       "id": 17,
@@ -2968,7 +3046,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.55,
+        "hard": 1.78
+      }
     },
     {
       "id": 18,
@@ -3179,7 +3262,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.5,
+        "hard": 1.73
+      }
     },
     {
       "id": 19,
@@ -3368,7 +3456,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.68,
+        "hard": 1.94
+      }
     },
     {
       "id": 20,
@@ -3559,7 +3652,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.94,
+        "medium": 1.72,
+        "hard": 2.15
+      }
     },
     {
       "id": 21,
@@ -3760,7 +3858,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.69,
+        "hard": 1.95
+      }
     },
     {
       "id": 22,
@@ -3957,7 +4060,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.93,
+        "medium": 1.69,
+        "hard": 2.01
+      }
     },
     {
       "id": 23,
@@ -4184,7 +4292,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.91,
+        "medium": 1.43,
+        "hard": 1.65
+      }
     },
     {
       "id": 24,
@@ -4403,7 +4516,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.89,
+        "medium": 1.26,
+        "hard": 1.45
+      }
     },
     {
       "id": 25,
@@ -4593,7 +4711,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.74,
+        "hard": 2
+      }
     },
     {
       "id": 26,
@@ -4780,7 +4903,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.94,
+        "medium": 1.38,
+        "hard": 1.59
+      }
     },
     {
       "id": 27,
@@ -4977,7 +5105,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.9,
+        "hard": 2.29
+      }
     },
     {
       "id": 28,
@@ -5186,7 +5319,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.93,
+        "medium": 1.6,
+        "hard": 1.84
+      }
     },
     {
       "id": 29,
@@ -5413,7 +5551,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.86,
+        "medium": 1.59,
+        "hard": 1.83
+      }
     },
     {
       "id": 30,
@@ -5653,7 +5796,12 @@
             "final": true
           }
         }
-      ]
+      ],
+      "hp": {
+        "simple": 0.95,
+        "medium": 1.8,
+        "hard": 2.07
+      }
     }
   ],
   "worlds": [
