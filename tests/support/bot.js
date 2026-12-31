@@ -209,7 +209,8 @@ function act(world, spots, elements, towersBeforeUpgrading = 99, maxElements = I
 export function playLevel(level, difficulty, player, options = {}) {
   const offered = Object.keys(ELEMENTS).filter((id) => ELEMENTS[id].introLevel <= level.id);
   // `choice` restricts which of the offered elements the player picks.
-  const elements = options.choice ? offered.filter((id) => options.choice.includes(id)) : offered;
+  // In the order of the choice: the first towers get the first powers.
+  const elements = options.choice ? options.choice.filter((id) => offered.includes(id)) : offered;
   const world = createWorld(level, { ...options, difficulty, unlockedElements: offered });
   const { delay, spots, towersBeforeUpgrading } = PLAYERS[player];
   const order = spots(level);

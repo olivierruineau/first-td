@@ -11,6 +11,7 @@ import { canEvolve } from './core/tower.js';
 import { medalCount } from './core/achievements.js';
 import { levelCards, markSeen, unlockedCards, unseen } from './core/tutorial.js';
 import levels from './data/levels.json';
+import { createReplays, sendReplays } from './game/replays.js';
 import { createSaves, SLOT_COUNT } from './game/saves.js';
 import { createSession } from './game/session.js';
 import { LevelScene } from './scenes/LevelScene.js';
@@ -27,6 +28,7 @@ const SPEEDS = [1, 2];
 const touch = matchMedia('(pointer: coarse)');
 const portrait = matchMedia('(orientation: portrait) and (pointer: coarse)');
 const saves = createSaves(localStorage);
+const replays = createReplays(localStorage);
 const music = createMusic(window.AudioContext ?? window.webkitAudioContext);
 
 const WORLDS = levels.worlds;
@@ -87,6 +89,12 @@ function reachNewWorld() {
   app.arriving = true;
 }
 
+/** Keeps the actions of the level being left, once. */
+function keepReplay() {
+  const entry = app.session?.takeReplay();
+  if (entry) replays.add(entry);
+}
+
 /** Shows the cards not read yet among `ids`, and remembers each one once read. */
 function teach(ids, options = {}) {
   const due = unseen(app.profile, ids);
@@ -105,6 +113,7 @@ function leaveLevel() {
   app.ui.tutorial.hide();
   if (!app.session) return;
   persist();
+  keepReplay();
   app.session = null;
   app.ui.hud.hide();
   redraw();
@@ -115,7 +124,10 @@ function showSlots() {
   if (app.stale) return location.reload();
   leaveLevel();
   setBackdrop();
-  app.ui.menus.slots(Array.from({ length: SLOT_COUNT }, (_, i) => saves.load(i + 1)));
+  app.ui.menus.slots(
+    Array.from({ length: SLOT_COUNT }, (_, i) => saves.load(i + 1)),
+    replays.all().length,
+  );
 }
 
 function showMap({ entering = null, announce = false } = {}) {
@@ -137,7 +149,10 @@ function showMap({ entering = null, announce = false } = {}) {
 
 function openLevel(id) {
   // What was counted in a level left to start again is kept.
-  if (app.session) persist();
+  if (app.session) {
+    persist();
+    keepReplay();
+  }
   app.levelId = id;
   const level = levels.levels[id - 1];
   app.worldId = level.world;
@@ -145,6 +160,7 @@ function openLevel(id) {
   const opens = openedBy(id);
   const session = createSession(level, app.profile, () => {
     persist();
+    keepReplay();
     // What the victory opens is shown over the result, once it has been read.
     teach(unlockedCards(app.profile), { delayed: true });
   });
@@ -246,11 +262,12 @@ app.ui = createUI(document.querySelector('#ui'), {
     if (isLevelUnlocked(app.profile, id)) openLevel(id);
   },
   upgrades: () => app.ui.menus.upgrades(app.profile),
-  guide: () => app.ui.menus.guide(app.profile.seen),
+  guide: () => app.ui.menus.guide(app.profile.seen, app.worldId),
+  export: () => sendReplays(replays.all()),
   achievements() {
     app.profile.medalsSeen = medalCount(app.profile);
     persist();
-    app.ui.menus.achievements(app.profile);
+    app.ui.menus.achievements(app.profile, app.worldId);
   },
   card: (id) => app.ui.tutorial.show([id]),
   'next-card': () => app.ui.tutorial.next(),
@@ -319,6 +336,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     pause();
     if (app.session) persist();
+    // The page may never come back.
+    if (app.session?.world.ended) keepReplay();
     // Out of sight is a good moment to get the new version, unless a level is being played.
     else if (app.stale) location.reload();
   }

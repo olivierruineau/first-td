@@ -2387,6 +2387,46 @@ def pond():
     )
 
 
+def gear(cx, cy, r, color):
+    teeth = "".join(
+        f'<g transform="rotate({a} {cx} {cy})">' + path(f"M{cx - r * 0.2} {cy - r - r * 0.25} h{r * 0.4} v{r * 0.4} h{-r * 0.4} Z", color, width=4) + "</g>"
+        for a in range(0, 360, 40)
+    )
+    return teeth + circle(cx, cy, r, color) + circle(cx, cy, r * 0.35, "#4a3424", width=4)
+
+
+def workshop():
+    """Behind the market: the wall of a workshop, its tools and its bench."""
+    rng = random.Random(5)
+    body = '<rect width="1280" height="720" fill="#8a6242"/>'
+    for row, y in enumerate(range(0, 620, 78)):
+        body += f'<rect x="0" y="{y}" width="1280" height="78" fill="{("#8f6745", "#835c3d")[row % 2]}" stroke="#5a3d28" stroke-width="5"/>'
+        x = rng.randint(80, 300)
+        while x < 1280:
+            body += path(f"M{x} {y} v78", stroke="#5a3d28", width=5) + dot(x - 12, y + 14, 4, "#4a3424") + dot(x + 12, y + 64, 4, "#4a3424")
+            x += rng.randint(260, 420)
+    # A shelf with jars and bombs.
+    body += path("M40 170 h330 v18 h-330 Z", "#6b4527") + path("M70 188 l20 34 M340 188 l-20 34", width=9)
+    for x, color in ((90, "#62b4d8"), (160, "#8fd166"), (225, "#d9a0ff")):
+        body += path(f"M{x - 24} 104 h48 v66 h-48 Z", color, width=5) + path(f"M{x - 28} 94 h56 v14 h-56 Z", "#b98a55", width=4) + flat(f"M{x - 16} 112 h8 v48 h-8 Z", "#ffffff", 0.45)
+    body += circle(300, 146, 25, "#3a3f4d") + path("M310 122 q10 -18 24 -14", stroke="#c9a26b", width=5) + dot(336, 106, 7, "#ffb02e")
+    # Tools on the wall: a saw, a hammer, a wrench.
+    body += path("M960 96 L1150 96 L1150 140 " + " ".join(f"L{x} 122 L{x - 12} 140" for x in range(1138, 960, -24)) + " Z", "#c3c6cc") + path("M1150 88 h44 v58 h-44 Z", "#8a5a33")
+    body += path("M1010 190 v150", width=24) + path("M1010 190 v150", stroke="#a8743f", width=14) + path("M970 176 h80 v34 h-80 Z", "#8290a3")
+    body += path("M1130 200 v140", width=22) + path("M1130 200 v140", stroke="#c3c6cc", width=12) + circle(1130, 190, 28, "#c3c6cc") + path("M1116 164 l14 24 l14 -24 Z", "#835c3d", width=4)
+    # A blueprint of a tower, pinned.
+    body += path("M520 40 h240 v170 h-240 Z", "#2f6f9f") + "".join(circle(640, 125, r, "none", width=3).replace(f'stroke="{INK}"', 'stroke="#cfe8ff"') for r in (58, 40, 14))
+    body += path("M640 60 v36 M575 125 h25 M680 125 h25 M545 190 h60 M545 178 h90", stroke="#cfe8ff", width=4) + dot(532, 52, 8, "#d6453d") + dot(748, 52, 8, "#d6453d")
+    body += gear(1205, 300, 40, "#8290a3") + gear(1148, 352, 26, "#b0723c") + gear(80, 320, 46, "#b0723c") + gear(148, 366, 24, "#8290a3")
+    # The bench, with an anvil and a crate.
+    body += path("M-20 590 h1320 v40 h-1320 Z", "#b98a55", width=6) + path("M-20 630 h1320 v110 h-1320 Z", "#6b4527", width=6)
+    body += "".join(path(f"M{x} 640 v90", stroke="#4a3424", width=8) for x in range(90, 1280, 220))
+    body += path("M120 590 l14 -40 h-50 q-30 -6 -30 -28 h170 l-10 26 h-40 l16 42 Z", "#5d6478", width=6) + flat("M62 526 h160 l-4 8 h-150 Z", "#9aa3b8")
+    body += path("M1060 590 v-90 h120 v90 Z", "#a8743f", width=6) + path("M1060 500 l120 90 M1180 500 l-120 90", stroke="#6b4527", width=8)
+    body += dot(640, 0, 250, "#ffd84a", 0.1) + dot(640, 0, 140, "#ffd84a", 0.12)
+    return body
+
+
 def write_map(folder, name, landscape):
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{name}.svg").write_text(document(1280, landscape, 720))
@@ -2431,6 +2471,7 @@ def main():
     for build in SPRITES["shots"][1] + [shot_sniper, shot_bomb, shot_teleport, shot_magic, puff, fx_boom, fx_shard, fx_star, status_flame]:
         write(OUT / "shots", build.__name__, 128, build)
     (OUT / "ui" / "title.svg").write_text(document(1280, title_scene(), 720))
+    (OUT / "ui" / "workshop.svg").write_text(document(1280, workshop(), 720))
     (ROOT / "src/data/scenery.json").write_text(json.dumps(solid, separators=(",", ":")) + "\n")
 
 

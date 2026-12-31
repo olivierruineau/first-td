@@ -2,6 +2,7 @@ import { FIXED_DT } from '../config.js';
 import { medals, newMedals, recordPerfect, tally } from '../core/achievements.js';
 import { createClock } from '../core/clock.js';
 import { recordVictory, unlockedElements } from '../core/profile.js';
+import { record } from '../core/replay.js';
 import { createWorld } from '../core/world.js';
 
 /**
@@ -13,11 +14,14 @@ export function createSession(level, profile, onProgress = () => {}) {
   const elements = unlockedElements(profile);
   // The profile carries everything bought with diamonds, under the names the world expects.
   const world = createWorld(level, { ...profile, unlockedElements: elements });
+  const takeReplay = record(world, level, { ...profile, unlockedElements: elements });
   const clock = createClock(FIXED_DT);
   const session = {
     level,
     world,
     unlockedElements: elements,
+    /** What the player did, to play it again later; only the first time it is asked for. */
+    takeReplay,
     /** Diamonds in the purse of whoever is playing. */
     diamonds: () => profile.diamonds,
     /** Elements this victory has just made available. */
