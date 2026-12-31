@@ -64,6 +64,13 @@ const TEMPLATE = `
   </section>
 `;
 
+/** What to try after a defeat. Before any power there is nothing surer to say than to move. */
+function defeatTip({ unlockedElements, level }) {
+  if (!unlockedElements.length) return 'Essaie une autre place pour tes tours !';
+  const power = level.world === 'forest' ? 'la glace' : 'un pouvoir';
+  return `Astuce : monte une tour à fond et donne-lui ${power} avant d’en poser d’autres.`;
+}
+
 /** Everything shown over a level being played. */
 export function createHud(root) {
   root.innerHTML = TEMPLATE;
@@ -235,7 +242,7 @@ export function createHud(root) {
           field('summary'),
           world.victory
             ? `Vies restantes : ${world.lives}/${world.maxLives}.${opened}${news}`
-            : 'Essaie une autre place pour tes tours !',
+            : defeatTip(session),
         );
         screen('end').classList.toggle('won', world.victory);
         // What there is to spend, on the way to the market.
