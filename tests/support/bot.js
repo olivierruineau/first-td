@@ -1,153 +1,54 @@
 // Automated players used to check the balance of the levels.
 import { distance } from '../../src/core/math.js';
 import { createPath } from '../../src/core/path.js';
+import {
+  buyDiamondUpgrade,
+  buyElementUpgrade,
+  buyUpgrade,
+  createProfile,
+  recordVictory,
+} from '../../src/core/profile.js';
 import { canEvolve } from '../../src/core/tower.js';
 import { createWorld } from '../../src/core/world.js';
 import { ELEMENTS } from '../../src/data/rules.js';
+import levels from '../../src/data/levels.json' with { type: 'json' };
 
 const MAX_FRAMES = 60 * 900;
 
-/** Diamonds of one win of each earlier level, spent along the way, per level id. */
-export const FIRST_CAMPAIGN = {
-  1: { upgradeLevel: 0, elementLevels: {} },
-  2: { upgradeLevel: 0, elementLevels: {} },
-  3: { upgradeLevel: 1, elementLevels: {} },
-  4: { upgradeLevel: 1, elementLevels: {} },
-  5: { upgradeLevel: 1, elementLevels: { ice: 1 } },
-  6: { upgradeLevel: 2, elementLevels: { ice: 1 } },
-  7: { upgradeLevel: 3, rangeLevel: 0, elementLevels: { ice: 1 } },
-  8: { upgradeLevel: 3, rangeLevel: 1, elementLevels: { ice: 1 } },
-  9: { upgradeLevel: 3, rangeLevel: 1, elementLevels: { ice: 1, fire: 1 } },
-  10: { upgradeLevel: 3, rangeLevel: 2, elementLevels: { ice: 1, fire: 1 } },
-  11: { upgradeLevel: 4, rangeLevel: 2, elementLevels: { ice: 1, fire: 1, electric: 1 } },
-  12: { upgradeLevel: 4, rangeLevel: 2, elementLevels: { ice: 1, fire: 1, electric: 1 } },
-  13: {
-    upgradeLevel: 4,
-    rangeLevel: 2,
-    rateLevel: 0,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  14: {
-    upgradeLevel: 4,
-    rangeLevel: 2,
-    rateLevel: 1,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  15: {
-    upgradeLevel: 4,
-    rangeLevel: 3,
-    rateLevel: 1,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  16: {
-    upgradeLevel: 4,
-    rangeLevel: 3,
-    rateLevel: 1,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  17: {
-    upgradeLevel: 4,
-    rangeLevel: 3,
-    rateLevel: 2,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  18: {
-    upgradeLevel: 4,
-    rangeLevel: 3,
-    rateLevel: 2,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  19: {
-    upgradeLevel: 5,
-    rangeLevel: 3,
-    rateLevel: 2,
-    purseLevel: 0,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  20: {
-    upgradeLevel: 5,
-    rangeLevel: 3,
-    rateLevel: 2,
-    purseLevel: 1,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  21: {
-    upgradeLevel: 5,
-    rangeLevel: 3,
-    rateLevel: 2,
-    purseLevel: 1,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  22: {
-    upgradeLevel: 5,
-    rangeLevel: 3,
-    rateLevel: 2,
-    purseLevel: 1,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  23: {
-    upgradeLevel: 5,
-    rangeLevel: 3,
-    rateLevel: 2,
-    purseLevel: 2,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  24: {
-    upgradeLevel: 5,
-    rangeLevel: 3,
-    rateLevel: 2,
-    purseLevel: 2,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  25: {
-    upgradeLevel: 5,
-    rangeLevel: 3,
-    rateLevel: 2,
-    purseLevel: 2,
-    heartLevel: 0,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  26: {
-    upgradeLevel: 5,
-    rangeLevel: 3,
-    rateLevel: 3,
-    purseLevel: 2,
-    heartLevel: 1,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  27: {
-    upgradeLevel: 5,
-    rangeLevel: 3,
-    rateLevel: 3,
-    purseLevel: 2,
-    heartLevel: 1,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  28: {
-    upgradeLevel: 5,
-    rangeLevel: 3,
-    rateLevel: 3,
-    purseLevel: 2,
-    heartLevel: 1,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  29: {
-    upgradeLevel: 5,
-    rangeLevel: 3,
-    rateLevel: 3,
-    purseLevel: 3,
-    heartLevel: 2,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-  30: {
-    upgradeLevel: 5,
-    rangeLevel: 3,
-    rateLevel: 3,
-    purseLevel: 3,
-    heartLevel: 2,
-    elementLevels: { ice: 1, fire: 1, electric: 1 },
-  },
-};
+// What a player buys first with their diamonds.
+const SHOPPING = [
+  (profile) => buyUpgrade(profile),
+  ...['ice', 'bomb', 'electric', 'sniper'].map((id) => (profile) => buyElementUpgrade(profile, id)),
+  (profile) => buyDiamondUpgrade(profile, 'range'),
+  (profile) => buyDiamondUpgrade(profile, 'rate'),
+  ...['fire', 'teleport', 'magic'].map((id) => (profile) => buyElementUpgrade(profile, id)),
+  (profile) => buyDiamondUpgrade(profile, 'purse'),
+  (profile) => buyDiamondUpgrade(profile, 'hearts'),
+];
+
+/**
+ * What a good player owns on arriving at each level: every level before won with three stars, and
+ * the diamonds spent as they come.
+ */
+function campaign() {
+  const profile = createProfile();
+  return Object.fromEntries(
+    levels.levels.map((level) => {
+      const owned = {
+        upgradeLevel: profile.upgradeLevel,
+        rangeLevel: profile.rangeLevel,
+        rateLevel: profile.rateLevel,
+        purseLevel: profile.purseLevel,
+        heartLevel: profile.heartLevel,
+        elementLevels: { ...profile.elementLevels },
+      };
+      recordVictory(profile, level, 'medium', 1, 1);
+      while (SHOPPING.some((buy) => buy(profile)));
+      return [level.id, owned];
+    }),
+  );
+}
+export const FIRST_CAMPAIGN = campaign();
 
 /** The diamond upgrades a child is expected to have bought: not the elements. */
 export const childUpgrades = (level) => {
@@ -169,6 +70,40 @@ const byCoverage = (level) => {
 };
 
 const inOrder = (level) => level.spots.map((_, i) => i);
+
+/**
+ * Orders a thoughtful player might fill the spots in: by the road each covers once upgraded, packed
+ * around the best one so that powers combine, and a few others that are the same at every run.
+ */
+export function spotOrders(level) {
+  const path = createPath(level.path);
+  const road = [];
+  for (let d = 0; d < path.length; d += 6) road.push(path.sample(d));
+  const all = inOrder(level);
+  const covered = level.spots.map(([x, y]) =>
+    road.map((point) => distance(point, { x, y }) <= level.towerRange * 1.4),
+  );
+  const count = (flags) => flags.filter(Boolean).length;
+  const byReach = [...all].sort((a, b) => count(covered[b]) - count(covered[a]) || a - b);
+
+  const packed = [byReach[0]];
+  while (packed.length < all.length) {
+    const shared = (i) =>
+      count(covered[i].map((yes, k) => yes && packed.some((j) => covered[j][k])));
+    const rest = all.filter((i) => !packed.includes(i));
+    packed.push(rest.sort((a, b) => shared(b) - shared(a) || a - b)[0]);
+  }
+
+  let seed = level.id * 7919;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const shuffled = Array.from({ length: 8 }, () =>
+    all
+      .map((i) => [random() + byReach.indexOf(i) / all.length, i])
+      .sort((a, b) => a[0] - b[0])
+      .map(([, i]) => i),
+  );
+  return [byReach, packed, ...shuffled];
+}
 
 /**
  * `child` players act every 3 seconds and pick spots without thinking about coverage;
@@ -212,8 +147,10 @@ export function playLevel(level, difficulty, player, options = {}) {
   // In the order of the choice: the first towers get the first powers.
   const elements = options.choice ? options.choice.filter((id) => offered.includes(id)) : offered;
   const world = createWorld(level, { ...options, difficulty, unlockedElements: offered });
-  const { delay, spots, towersBeforeUpgrading } = PLAYERS[player];
-  const order = spots(level);
+  const { delay, spots } = PLAYERS[player];
+  const towersBeforeUpgrading =
+    options.towersBeforeUpgrading ?? PLAYERS[player].towersBeforeUpgrading;
+  const order = options.order ?? spots(level);
   const period = Math.max(1, delay * 60);
   let bossEscaped = false;
   // Everything a player can do depends on the gold: with the same amount as last time, after doing
@@ -225,6 +162,8 @@ export function playLevel(level, difficulty, player, options = {}) {
       act(world, order, elements, towersBeforeUpgrading, options.maxElements);
       idleGold = world.gold === before ? before : null;
     }
+    // A player who never waits is paid for it.
+    if (options.callEarly && world.waveIndex >= 0) world.callNextWave();
     world.step();
     if (world.events.length) {
       bossEscaped ||= world.takeEvents().some((e) => e.type === 'leak' && e.enemy.final);

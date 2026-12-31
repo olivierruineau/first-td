@@ -18,6 +18,7 @@
     "format:check": "prettier --check src tests tools build public/manifest.webmanifest index.html package.json eslint.config.js vite.config.js",
     "check": "npm run lint && npm run format:check && npm test && npm run build",
     "balance": "node tools/balance.mjs",
+    "difficulty": "node tools/difficulty.mjs",
     "world": "node tools/build-world.mjs"
   },
   "devDependencies": {

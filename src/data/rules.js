@@ -1,5 +1,5 @@
 // Balance constants. Level-specific values are in levels.json.
-// Enemy health. Set high on purpose: a real child did better than the bots of the balance test.
+// Enemy health. Each level may set its own in levels.json (see tools/difficulty.mjs).
 export const DIFFICULTY_HP = { simple: 0.95, medium: 1.3, hard: 1.65 };
 
 export const ENEMY_RADIUS = 8;
@@ -66,12 +66,12 @@ export const ELEMENTS = {
     introLevel: 13,
     cost: 70,
     rangeMultiplier: 1.6,
-    damageMultiplier: 5,
+    damageMultiplier: 3.5,
     fireRateMultiplier: 0.5,
     pierce: true,
   },
   // Wide enough to reach the neighbours of a wave, which walk about 100 apart.
-  bomb: { introLevel: 15, cost: 75, radius: 120, damageRatio: 1 },
+  bomb: { introLevel: 15, cost: 75, radius: 100, damageRatio: 0.7 },
   teleport: { introLevel: 19, cost: 80, distance: 180, cooldown: 2, damageMultiplier: 1.8 },
   magic: { introLevel: 21, cost: 70, radius: 170, boost: 0.5, damageMultiplier: 1.7 },
 };
@@ -91,5 +91,5 @@ export const STAR_DIAMONDS = 5;
 
 // Diamonds: each element upgrade makes its effect this much stronger.
 // Elements that do not multiply the damage still gain `damageShare` of the bonus on their blows.
-export const ELEMENT_UPGRADE = { bonus: 0.25, damageShare: 0.4, maxLevel: 3, baseCost: 20 };
-export const PERMANENT_UPGRADE = { damageBonus: 0.15, maxLevel: 5, baseCost: 15 };
+export const ELEMENT_UPGRADE = { bonus: 0.12, damageShare: 0.4, maxLevel: 3, baseCost: 20 };
+export const PERMANENT_UPGRADE = { damageBonus: 0.08, maxLevel: 5, baseCost: 15 };

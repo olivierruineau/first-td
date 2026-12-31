@@ -99,6 +99,7 @@ serrés) et boss. Chaque niveau finit par un boss.
 
 ## Équilibrage
 
-Les tests de `tests/scenarios/` vérifient que la difficulté monte régulièrement d'un niveau à l'autre
-(`progression-*`) et, niveau par niveau (`balance-*`), qu'un joueur lent, qui place ses tours sans réfléchir, gagne chaque niveau en Moyen mais y perd
-des vies.
+La vie des monstres se règle niveau par niveau (`hp` dans `levels.json`), par `npm run difficulty` :
+placer ses tours au hasard suffit en Simple mais pas en Moyen, qui demande de choisir. Les tests
+(`tests/scenarios/balance-*`) le vérifient sur chaque niveau. À relancer après tout changement des
+règles, des niveaux ou des améliorations.
