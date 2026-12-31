@@ -10,12 +10,20 @@ import { DIFFICULTY_HP, ELEMENTS } from '../src/data/rules.js';
 const LEVELS = new URL('../src/data/levels.json', import.meta.url);
 const STRATEGIES = new URL('../tests/support/strategies.json', import.meta.url);
 const WORKERS = 4;
-// How far above the thoughtless player each world's medium may go.
-const CEILING = { forest: 1.25, mountain: 1.35, plains: 1.45, swamp: 1.55, volcano: 1.65 };
-// Share of what the best player can beat that medium asks for.
-const DEMAND = 0.85;
-// The first levels teach the game: they stay within anyone's reach.
-const LESSONS = { 1: { medium: 1.5, hard: 1.8 }, 2: { medium: 1.42, hard: 1.65 } };
+// The forest teaches the game, with few choices to make: set by hand from real first games, where an
+// ordinary try held up to about 1.3 and a clever one to 1.8.
+const FOREST = {
+  1: { medium: 1.1, hard: 1.35 },
+  2: { medium: 1.15, hard: 1.4 },
+  3: { medium: 1.15, hard: 1.4 },
+  4: { medium: 1.2, hard: 1.45 },
+  5: { medium: 1.25, hard: 1.5 },
+  6: { medium: 1.2, hard: 1.4 },
+};
+// Share of what the best play found can beat that medium asks for, rising from world to world.
+const DEMAND = { mountain: 0.76, plains: 0.81, swamp: 0.84, volcano: 0.85 };
+// From this level on, placing towers without thinking must not win medium.
+const THINK_FROM = 13;
 const POWERS = [
   null,
   [],
@@ -97,16 +105,13 @@ function measure(level) {
 }
 
 function choose(level, { id, thoughtless, best }) {
-  if (LESSONS[id]) return LESSONS[id];
+  let medium = FOREST[id]?.medium ?? best * DEMAND[level.world];
+  // A step of 3 %: the measure is a little low.
+  if (id >= THINK_FROM) medium = Math.max(medium, Math.min(thoughtless * 1.03, best * 0.92));
+  // Hard asks for a fifth more, without going past what was found winnable.
+  const hard = FOREST[id]?.hard ?? Math.max(medium * 1.1, Math.min(medium * 1.2, best * 0.98));
   // Easy stays within reach of whoever places towers anyhow.
-  const simple = Math.min(DIFFICULTY_HP.simple, thoughtless * 0.85);
-  // Medium: out of that reach, and within that of the best play found, when there is room between.
-  const floor = thoughtless * 1.05;
-  const ceiling = Math.min(best * DEMAND, thoughtless * CEILING[level.world]);
-  // The measure is a little low: a step of 3 % makes sure the careless do not slip through.
-  const medium = Math.max(ceiling, Math.min(floor, Math.max(best * 0.98, thoughtless * 1.03)));
-  // Hard asks for a quarter more, without going past what was found winnable.
-  const hard = Math.max(medium * 1.12, Math.min(medium * 1.25, best * 0.98));
+  const simple = Math.min(DIFFICULTY_HP.simple, medium * 0.8, thoughtless * 0.85);
   return {
     simple: Number(simple.toFixed(2)),
     medium: Number(medium.toFixed(2)),
