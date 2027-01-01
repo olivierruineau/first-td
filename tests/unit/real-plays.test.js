@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import levels from '../../src/data/levels.json' with { type: 'json' };
 import { createWorld } from '../../src/core/world.js';
-// Forest games of a real player, on medium: one tower upgraded fully and freezing, then the others.
+// Games of a real player, on medium: one tower upgraded fully and freezing, then the others.
 import PLAYS from '../support/real-plays.json' with { type: 'json' };
 
 /** The same purchases and wave calls, at the same moments or as soon as they can be done. */
@@ -23,8 +23,8 @@ function playAgain({ level, options, actions }) {
   return world;
 }
 
-describe('the forest', () => {
-  it.each(PLAYS)('is still won as a real player did at level $level', (play) => {
+describe('the levels', () => {
+  it.each(PLAYS)('are still won as a real player did at level $level', (play) => {
     expect(playAgain(play).victory).toBe(true);
   });
 });
