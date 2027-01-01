@@ -108,9 +108,9 @@
       ],
       "world": "forest",
       "hp": {
-        "simple": 0.88,
-        "medium": 1.1,
-        "hard": 1.35
+        "simple": 0.95,
+        "medium": 1.2,
+        "hard": 1.45
       }
     },
     {
@@ -379,9 +379,9 @@
       ],
       "world": "forest",
       "hp": {
-        "simple": 0.92,
-        "medium": 1.15,
-        "hard": 1.4
+        "simple": 0.95,
+        "medium": 1.35,
+        "hard": 1.55
       }
     },
     {
@@ -550,8 +550,8 @@
       "world": "forest",
       "hp": {
         "simple": 0.95,
-        "medium": 1.2,
-        "hard": 1.45
+        "medium": 1.35,
+        "hard": 1.55
       }
     },
     {
@@ -754,8 +754,8 @@
       "world": "forest",
       "hp": {
         "simple": 0.95,
-        "medium": 1.25,
-        "hard": 1.5
+        "medium": 1.45,
+        "hard": 1.65
       }
     },
     {
@@ -955,8 +955,8 @@
       "world": "forest",
       "hp": {
         "simple": 0.95,
-        "medium": 1.2,
-        "hard": 1.4
+        "medium": 1.35,
+        "hard": 1.45
       }
     },
     {
