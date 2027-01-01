@@ -20,6 +20,9 @@ const FOREST = {
   5: { medium: 1.45, hard: 1.65 },
   6: { medium: 1.35, hard: 1.45 },
 };
+// Levels the bots find much harder than a real player does: medium set from real games, keeping
+// about a fifth to a third of margin.
+const MEASURED = { 9: 1.35, 12: 1.05 };
 // Share of what the best play found can beat that medium asks for, rising from world to world.
 const DEMAND = { mountain: 0.76, plains: 0.81, swamp: 0.84, volcano: 0.85 };
 // From this level on, placing towers without thinking must not win medium.
@@ -105,7 +108,7 @@ function measure(level) {
 }
 
 function choose(level, { id, thoughtless, best }) {
-  let medium = FOREST[id]?.medium ?? best * DEMAND[level.world];
+  let medium = FOREST[id]?.medium ?? MEASURED[id] ?? best * DEMAND[level.world];
   // A step of 3 %: the measure is a little low.
   if (id >= THINK_FROM) medium = Math.max(medium, Math.min(thoughtless * 1.03, best * 0.92));
   // Hard asks for a fifth more, without going past what was found winnable.
