@@ -10,15 +10,15 @@ import { DIFFICULTY_HP, ELEMENTS } from '../src/data/rules.js';
 const LEVELS = new URL('../src/data/levels.json', import.meta.url);
 const STRATEGIES = new URL('../tests/support/strategies.json', import.meta.url);
 const WORKERS = 4;
-// The forest teaches the game, with few choices to make: set by hand from real first games, where an
-// ordinary try held up to about 1.3 and a clever one to 1.8.
+// The forest teaches the game, with few choices to make: set by hand from real games, about 85 to
+// 90 % of what a player who upgrades one tower fully and freezes with it has held.
 const FOREST = {
-  1: { medium: 1.1, hard: 1.35 },
+  1: { medium: 1.2, hard: 1.45 },
   2: { medium: 1.15, hard: 1.4 },
-  3: { medium: 1.15, hard: 1.4 },
-  4: { medium: 1.2, hard: 1.45 },
-  5: { medium: 1.25, hard: 1.5 },
-  6: { medium: 1.2, hard: 1.4 },
+  3: { medium: 1.35, hard: 1.55 },
+  4: { medium: 1.35, hard: 1.55 },
+  5: { medium: 1.45, hard: 1.65 },
+  6: { medium: 1.35, hard: 1.45 },
 };
 // Share of what the best play found can beat that medium asks for, rising from world to world.
 const DEMAND = { mountain: 0.76, plains: 0.81, swamp: 0.84, volcano: 0.85 };
